@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}System Architecture | Scholarship Management{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="mb-4"><span class="badge text-bg-primary">SYSTEM DESIGN</span><h1 class="mt-2">System Architecture</h1>
+  <p class="text-secondary">How the Scholarship Management System connects its users, interface, Python services, data store, processing pipeline and external data source.</p></div>
+  <div class="row g-3">
+    <div class="col-md-3"><div class="card h-100 p-3"><h5>Users</h5><p>Applicants and scholarship administrators. Role checks protect private workflows.</p></div></div>
+    <div class="col-md-3"><div class="card h-100 p-3"><h5>Frontend</h5><p>Flask-rendered HTML, Jinja templates, Bootstrap 5 and responsive CSS.</p></div></div>
+    <div class="col-md-3"><div class="card h-100 p-3"><h5>Python backend</h5><p>Flask routes, validation, scoring, access control and JSON REST endpoints.</p></div></div>
+    <div class="col-md-3"><div class="card h-100 p-3"><h5>Data layer</h5><p>SQLite stores accounts, applications, criteria, audit records and pipeline runs. Passwords are hashed.</p></div></div>
+  </div>
+  <div class="card p-4 mt-3"><h5>External integration: Philippine Standard Geographic Code (PSGC)</h5><p>The backend calls the PSGC API to retrieve Philippine administrative regions. It uses a timeout, caches a successful response and shows a friendly message if the provider is unavailable.</p><button class="btn btn-outline-primary" id="loadRegions" type="button">Load Philippine regions</button><p class="small text-secondary mt-2" id="regionStatus" role="status" aria-live="polite">Click to test the external API integration.</p><ul id="regionList" class="row row-cols-1 row-cols-md-3 mt-2"></ul></div>
+  <div class="card p-4 mt-3"><h5>Runtime flow</h5><div class="mermaid">flowchart TD
+    U[Applicant / Administrator] --> UI[Flask pages]
+    UI --> AUTH[Authentication and role checks]
+    AUTH --> APP[Flask business logic and REST API]
+    APP --> PIPE[Acquire → Validate → Clean → Process → Store → Serve]
+    PIPE --> DB[(SQLite database)]
+    APP --> PSGC[PSGC external API]
+    DB --> DASH[Dashboards, rankings, audit trail and reports]
+    PSGC --> APP</div></div>
+  <p class="small text-secondary mt-3">Security notes: passwords are stored as hashes; SQL uses parameterized queries; secrets are read from environment variables; production must use HTTPS and a strong SECRET_KEY.</p>
+</div>
+<script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs'; mermaid.initialize({startOnLoad:true,theme:'neutral'});</script>
+<script>
+document.getElementById('loadRegions').addEventListener('click', async () => {
+  const status = document.getElementById('regionStatus');
+  const list = document.getElementById('regionList');
+  status.textContent = 'Loading region data…'; list.replaceChildren();
+  try {
+    const response = await fetch('/api/psgc/regions');
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || 'The region service is unavailable.');
+    payload.data.forEach(region => { const item = document.createElement('li'); item.className = 'col mb-2'; item.textContent = region.name; list.appendChild(item); });
+    status.textContent = `Loaded ${payload.data.length} regions from the PSGC API.`;
+  } catch (error) { status.textContent = error.message || 'Could not load regions. Please try again.'; }
+});
+</script>
+{% endblock %}

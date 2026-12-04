@@ -1,0 +1,40 @@
+{% extends "admin_base.html" %}
+{% from "_macros.html" import status_badge, eligibility_badge %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block admin_content %}
+<div class="mb-4"><div class="eyebrow">Scholarship office</div><h3 class="mb-1">Administrator dashboard</h3><p class="text-muted mb-0">A quick view of applications, eligibility, and committee decisions.</p></div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2"><div class="stat-card"><div class="stat-number">{{ stats.total }}</div><div class="stat-label">Total applicants</div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="stat-card"><div class="stat-number">{{ stats.qualified }}</div><div class="stat-label">Qualified</div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="stat-card"><div class="stat-number">{{ stats.not_qualified }}</div><div class="stat-label">Not qualified</div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="stat-card"><div class="stat-number">{{ stats.pending }}</div><div class="stat-label">Awaiting decision</div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="stat-card"><div class="stat-number text-success">{{ stats.approved }}</div><div class="stat-label">Approved</div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="stat-card"><div class="stat-number text-danger">{{ stats.rejected }}</div><div class="stat-label">Rejected</div></div></div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
+    <span class="fw-semibold">Top ranked applicants ({{ criteria.academic_weight|int }}% academic / {{ criteria.financial_weight|int }}% financial need)</span>
+    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('rankings') }}">Full ranking</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Rank</th><th>Applicant</th><th>GWA</th><th>Income</th><th>Eligibility</th><th>Score</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for r in ranked %}
+        <tr>
+          <td><span class="rank-pill">{{ r.rank }}</span></td>
+          <td>{{ r.full_name }}</td><td>{{ "%.2f"|format(r.gwa) }}</td><td>{{ r.annual_income|peso }}</td>
+          <td>{{ eligibility_badge(r.eligible) }}</td><td><strong>{{ "%.2f"|format(r.total_score) }}</strong></td>
+          <td>{{ status_badge(r.status) }}</td>
+          <td><a class="btn btn-sm btn-primary" href="{{ url_for('admin_application_detail', application_id=r.id) }}">Review</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">No qualified applicants yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

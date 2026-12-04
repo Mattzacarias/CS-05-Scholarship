@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{# Layout with the administrator sidebar. Admin pages extend this file. #}
+{% block content %}
+<div class="admin-wrapper">
+  <aside class="admin-sidebar">
+    <div class="sidebar-title">Coordinator Menu</div>
+    <nav class="nav flex-column">
+      <a class="nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}" href="{{ url_for('admin_dashboard') }}">&#128202; Dashboard</a>
+      <a class="nav-link {% if request.endpoint in ('admin_applications', 'admin_application_detail') %}active{% endif %}" href="{{ url_for('admin_applications') }}">&#128193; Applications</a>
+      <a class="nav-link {% if request.endpoint == 'rankings' %}active{% endif %}" href="{{ url_for('rankings') }}">&#127942; Rankings</a>
+      <a class="nav-link {% if request.endpoint == 'admin_settings' %}active{% endif %}" href="{{ url_for('admin_settings') }}">&#9881; Criteria &amp; Weights</a>
+      <a class="nav-link {% if request.endpoint == 'audit_trail' %}active{% endif %}" href="{{ url_for('audit_trail') }}">&#128221; Audit Trail</a>
+    </nav>
+  </aside>
+  <section class="admin-content">
+    {% block admin_content %}{% endblock %}
+  </section>
+</div>
+{% endblock %}

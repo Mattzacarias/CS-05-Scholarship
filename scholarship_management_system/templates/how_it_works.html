@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}How it works | DAYEWISKO{% endblock %}
+{% block content %}
+<div class="container py-5 how-page">
+  <div class="eyebrow">SYSTEM GUIDE</div>
+  <h1 class="mt-2">How DAYEWISKO works</h1>
+  <p class="lead text-secondary">DAYEWISKO helps students submit scholarship applications and helps scholarship administrators screen, rank, and review those applications in one place.</p>
+  <section class="card p-4 my-4"><h2 class="h4">1. Create an account and sign in</h2><p class="mb-0">Students register using their name, email address, and password. Administrators sign in using their assigned administrator account. Each account is directed to the dashboard that matches its role.</p></section>
+  <section class="card p-4 my-4"><h2 class="h4">2. Submit scholarship information</h2><p class="mb-0">Applicants complete the application form with their personal details, contact information, course, year level, general weighted average (GWA), annual family income, and address. The system validates the submitted information before saving it.</p></section>
+  <section class="card p-4 my-4"><h2 class="h4">3. Check eligibility</h2><p class="mb-0">DAYEWISKO evaluates each application using the scholarship criteria configured by the administrator. These may include academic standing, family income, and residency. The applicant can view the result and the reasons associated with eligibility.</p></section>
+  <section class="card p-4 my-4"><h2 class="h4">4. Calculate scores and rank applicants</h2><p class="mb-0">The system calculates academic and financial scores using the configured weights. Applicants who meet the eligibility requirements can be ranked to help the scholarship committee compare applications. A ranking is a decision-support result, not an automatic final award.</p></section>
+  <section class="card p-4 my-4"><h2 class="h4">5. Administrator review and decision</h2><p class="mb-0">Administrators inspect application details, review rankings, and record a decision such as For Review, Approved, or Rejected with a written comment. The system checks eligibility before allowing an approval.</p></section>
+  <section class="card p-4 my-4"><h2 class="h4">6. Track records and activity</h2><p class="mb-0">Applicants can check their application status from their dashboard. Administrators can review application records and the audit trail, which stores decision-related activity.</p></section>
+  <section class="card p-4 my-4"><h2 class="h4">7. Data services and processing</h2><p class="mb-0">The system provides REST API endpoints for application records and connects to the PSGC API to retrieve Philippine region information. Its screening pipeline validates, cleans, processes, stores, and serves application results.</p></section>
+  <div class="d-flex flex-wrap gap-2 mt-4"><a class="btn btn-primary" href="{{ url_for('login') }}">Go to login</a><a class="btn btn-outline-primary" href="{{ url_for('compare') }}">View UI before and after</a><a class="btn btn-outline-secondary" href="{{ url_for('architecture') }}">View architecture</a></div>
+</div>
+{% endblock %}

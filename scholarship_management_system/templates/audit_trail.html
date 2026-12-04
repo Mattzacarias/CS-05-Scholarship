@@ -1,0 +1,23 @@
+{% extends "admin_base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Audit Trail{% endblock %}
+{% block admin_content %}
+<h3 class="text-primary mb-1">Audit trail</h3>
+<p class="text-muted">Every committee decision is recorded here. Entries cannot be edited or deleted from the website.</p>
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Date &amp; time</th><th>Applicant</th><th>Decision</th><th>Administrator</th><th>Reason / comments</th></tr></thead>
+      <tbody>
+      {% for log in logs %}
+        <tr><td class="small">{{ log.created_at }}</td>
+          <td><a href="{{ url_for('admin_application_detail', application_id=log.application_id) }}">{{ log.applicant_name }}</a></td>
+          <td>{{ status_badge(log.decision) }}</td><td>{{ log.admin_name }}</td><td>{{ log.comments }}</td></tr>
+      {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-4">No decisions have been recorded yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

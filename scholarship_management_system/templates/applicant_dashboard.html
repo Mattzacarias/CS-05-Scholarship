@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, eligibility_badge %}
+{% block title %}My Dashboard{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="mb-4"><div class="eyebrow">Applicant portal</div><h3 class="mb-1">Welcome, {{ g.user['full_name'] }}</h3><p class="text-muted mb-0">Review your application details and scholarship eligibility below.</p></div>
+
+  {% if result is none %}
+    <div class="card text-center"><div class="card-body p-4 p-md-5">
+      <h5>You have not submitted a scholarship application yet.</h5>
+      <p class="text-muted">It only takes a few minutes.</p>
+      <a class="btn btn-primary" href="{{ url_for('apply') }}">Start my application</a>
+    </div></div>
+  {% else %}
+    <div class="row g-3">
+      <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+          <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">My application</span>{{ status_badge(result.status) }}
+          </div>
+          <table class="table mb-0">
+            <tr><th>Full name</th><td>{{ result.full_name }}</td></tr>
+            <tr><th>Email</th><td>{{ result.email }}</td></tr>
+            <tr><th>Contact number</th><td>{{ result.contact_number }}</td></tr>
+            <tr><th>Address</th><td>{{ result.address }}</td></tr>
+            <tr><th>Course / Year</th><td>{{ result.course }} &middot; {{ result.year_level }}</td></tr>
+            <tr><th>GWA</th><td>{{ "%.2f"|format(result.gwa) }}</td></tr>
+            <tr><th>Annual family income</th><td>{{ result.annual_income|peso }}</td></tr>
+            <tr><th>Last updated</th><td>{{ result.updated_at }}</td></tr>
+          </table>
+          <div class="card-body">
+            {% if can_edit %}
+              <a class="btn btn-primary" href="{{ url_for('apply') }}">Edit application</a>
+            {% else %}
+              <span class="text-muted small">This application can no longer be edited because a final decision was made.</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="card shadow-sm mb-3">
+          <div class="card-header bg-white fw-semibold">Eligibility result</div>
+          <div class="card-body">
+            <p class="mb-2">{{ eligibility_badge(result.eligible) }}</p>
+            {% if result.eligible %}
+              <p class="mb-0">You meet all of the current scholarship requirements. The committee will make the final decision.</p>
+            {% else %}
+              <p>You do not meet these requirement(s):</p>
+              <ul class="mb-0">{% for reason in result.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+            {% endif %}
+          </div>
+        </div>
+        {% if result.decision_note %}
+          <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold">Committee note</div>
+            <div class="card-body">{{ result.decision_note }}</div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

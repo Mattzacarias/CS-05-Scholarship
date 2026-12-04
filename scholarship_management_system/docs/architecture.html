@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scholarship System Architecture</title><style>body{font:16px Arial,sans-serif;max-width:1100px;margin:40px auto;padding:0 20px;color:#1f2937}h1{color:#183153}.panel{border:1px solid #d8dee8;border-radius:12px;padding:20px;margin:16px 0;background:#f8fafc}.mermaid{overflow:auto}</style></head>
+<body><h1>Scholarship Management System Architecture</h1><p>Case study CS-05 – Scholarship Application Screening and Ranking. The application uses Python Flask, SQLite and a server-side processing pipeline.</p>
+<div class="panel"><h2>System layers and runtime flow</h2><pre class="mermaid">flowchart TD
+ U[Applicants and administrators] --> UI[Flask pages and Bootstrap UI]
+ UI --> AUTH[Authentication and role checks]
+ AUTH --> APP[Python business logic and REST API]
+ APP --> PIPE[Acquire → Validate → Clean → Process → Store → Serve]
+ PIPE --> DB[(SQLite: users, applications, settings, audit, results, run logs)]
+ APP --> PSGC[PSGC external API]
+ DB --> DASH[Dashboards, rankings and audit trail]</pre></div>
+<div class="panel"><h2>Technology layers</h2><p><b>Users:</b> applicants and scholarship coordinators.</p><p><b>Frontend:</b> Jinja templates, Bootstrap 5 and responsive CSS.</p><p><b>Backend:</b> Python 3.11+, Flask routes, validation, scoring and REST endpoints.</p><p><b>Data:</b> SQLite with hashed passwords and parameterized queries.</p><p><b>External API:</b> PSGC region data, called by the Python service with timeout and caching.</p></div>
+<script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';mermaid.initialize({startOnLoad:true,theme:'neutral'});</script></body></html>

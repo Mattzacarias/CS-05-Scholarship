@@ -1,0 +1,141 @@
+"""Website tests: register, login, apply, admin decision and audit trail."""
+import database as db
+
+APPLICATION = {"full_name": "Ana Cruz", "email": "ana@example.com", "contact_number": "0917 123 4567",
+               "address": "Angeles City, Pampanga", "course": "BS IT", "year_level": "2nd Year",
+               "gwa": "1.50", "annual_income": "90000"}
+
+
+def register_and_login(client, email="ana@example.com", password="password123"):
+    client.post("/register", data={"full_name": "Ana Cruz", "email": email,
+                                   "password": password, "confirm_password": password})
+    return client.post("/login", data={"email": email, "password": password}, follow_redirects=True)
+
+
+def make_admin_client(client):
+    db.create_user("Coordinator", "admin@example.com", "adminpass1", "admin")
+    return client.post("/login", data={"email": "admin@example.com", "password": "adminpass1"},
+                       follow_redirects=True)
+
+
+def test_home_page_loads(client):
+    assert client.get("/").status_code == 200
+
+
+def test_password_is_hashed(client):
+    register_and_login(client)
+    user = db.get_user_by_email("ana@example.com")
+    assert user["password_hash"] != "password123"
+    assert user["password_hash"].startswith(("scrypt:", "pbkdf2:"))
+
+
+def test_register_rejects_duplicate_email_and_short_password(client):
+    register_and_login(client)
+    client.post("/logout")  # logged-in users are redirected away from /register
+    response = client.post("/register", data={"full_name": "Other", "email": "ana@example.com",
+                                              "password": "password123", "confirm_password": "password123"})
+    assert b"already registered" in response.data
+    response = client.post("/register", data={"full_name": "Other", "email": "o@example.com",
+                                              "password": "short", "confirm_password": "short"})
+    assert b"at least 8 characters" in response.data
+
+
+def test_wrong_password_is_rejected(client):
+    register_and_login(client)
+    client.post("/logout")
+    response = client.post("/login", data={"email": "ana@example.com", "password": "wrong"}, follow_redirects=True)
+    assert b"Incorrect email or password" in response.data
+
+
+def test_pages_need_login(client):
+    assert client.get("/apply").status_code == 302
+    assert client.get("/admin").status_code == 302
+
+
+def test_applicant_cannot_open_admin_pages(client):
+    register_and_login(client)
+    response = client.get("/admin", follow_redirects=True)
+    assert b"only for scholarship administrators" in response.data
+
+
+def test_submit_application_and_see_eligibility(client):
+    register_and_login(client)
+    response = client.post("/apply", data=APPLICATION, follow_redirects=True)
+    assert b"Application submitted successfully" in response.data
+    assert b"Qualified" in response.data
+
+
+def test_invalid_application_shows_errors(client):
+    register_and_login(client)
+    bad = dict(APPLICATION, gwa="7", annual_income="-5")
+    response = client.post("/apply", data=bad)
+    assert b"GWA cannot be higher than 5.0" in response.data
+    assert b"cannot be negative" in response.data
+    assert db.get_all_applications() == []
+
+
+def test_not_qualified_reason_is_displayed(client):
+    register_and_login(client)
+    response = client.post("/apply", data=dict(APPLICATION, gwa="3.0"), follow_redirects=True)
+    assert b"Not Qualified" in response.data
+    assert b"above the maximum allowed GWA" in response.data
+
+
+def test_full_admin_workflow(client):
+    register_and_login(client)
+    client.post("/apply", data=APPLICATION)
+    client.post("/logout")
+    make_admin_client(client)
+
+    for url in ["/admin", "/admin/applications", "/admin/applications/1", "/admin/rankings",
+                "/admin/settings", "/admin/audit"]:
+        assert client.get(url).status_code == 200, url
+
+    # A decision needs a comment
+    response = client.post("/admin/applications/1/decision", data={"decision": "Approved", "comments": ""},
+                           follow_redirects=True)
+    assert b"write a reason" in response.data
+
+    response = client.post("/admin/applications/1/decision",
+                           data={"decision": "Approved", "comments": "Meets all requirements."},
+                           follow_redirects=True)
+    assert b"Decision saved" in response.data
+    assert db.get_application(1)["status"] == "Approved"
+
+    audit = client.get("/admin/audit")
+    assert b"Meets all requirements." in audit.data and b"Coordinator" in audit.data
+    assert len(db.get_audit_logs()) == 1
+
+    # Approved applications are locked for the applicant
+    client.post("/logout")
+    client.post("/login", data={"email": "ana@example.com", "password": "password123"})
+    response = client.get("/apply", follow_redirects=True)
+    assert b"can no longer be edited" in response.data
+
+
+def test_cannot_approve_unqualified_applicant(client):
+    register_and_login(client)
+    client.post("/apply", data=dict(APPLICATION, gwa="4.0"))
+    client.post("/logout")
+    make_admin_client(client)
+    response = client.post("/admin/applications/1/decision",
+                           data={"decision": "Approved", "comments": "Please approve"}, follow_redirects=True)
+    assert b"cannot be approved" in response.data
+    assert db.get_application(1)["status"] == "Pending"
+    assert db.get_audit_logs() == []
+
+
+def test_changing_criteria_re_evaluates_applicants(client):
+    register_and_login(client)
+    client.post("/apply", data=APPLICATION)
+    client.post("/logout")
+    make_admin_client(client)
+    client.post("/admin/settings", data={"scholarship_type": "standard", "max_gwa": "1.25",
+                                         "max_income": "250000", "required_residency": "",
+                                         "academic_weight": "60", "financial_weight": "40"})
+    page = client.get("/admin/rankings")
+    assert b"Not qualified (1)" in page.data
+
+
+def test_missing_page_shows_404(client):
+    assert client.get("/no-such-page").status_code == 404

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Create account - Scholarship Management System{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <section class="card auth-card">
+    <div class="card-body p-4 p-md-5">
+      <div class="eyebrow mb-2">Applicant registration</div>
+      <h2 class="auth-heading h3 mb-2">Create your account</h2>
+      <p class="auth-intro mb-4">Register to start and manage your scholarship application.</p>
+      <form method="post" novalidate>
+        {{ field('full_name', 'Full name', form, errors, placeholder='Enter your full name') }}
+        {{ field('email', 'Email address', form, errors, type='email', placeholder='you@example.com') }}
+        {{ field('password', 'Password (at least 8 characters)', {}, errors, type='password') }}
+        {{ field('confirm_password', 'Confirm password', {}, errors, type='password') }}
+        <button class="btn btn-primary w-100 mt-1" type="submit">Create account</button>
+      </form>
+      <div class="text-center mt-4 small text-muted">Already have an account? <a class="fw-semibold" href="{{ url_for('login') }}">Log in</a></div>
+    </div>
+  </section>
+</div>
+{% endblock %}

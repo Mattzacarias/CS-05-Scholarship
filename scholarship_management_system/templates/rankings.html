@@ -1,0 +1,48 @@
+{% extends "admin_base.html" %}
+{% from "_macros.html" import status_badge, eligibility_badge %}
+{% block title %}Applicant Rankings{% endblock %}
+{% block admin_content %}
+<div class="eyebrow">Merit review</div><h3 class="mb-1">Applicant rankings</h3>
+<p class="text-muted">Qualified applicants sorted from highest to lowest total score
+  ({{ criteria.academic_weight|int }}% academic performance + {{ criteria.financial_weight|int }}% financial need).
+  Ties are broken by better GWA, then lower income.</p>
+
+<div class="card shadow-sm mb-4">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Rank</th><th>Applicant</th><th>GWA</th><th>Annual income</th><th>Eligibility</th><th>Academic</th><th>Financial</th><th>Total score</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for r in ranked %}
+        <tr>
+          <td><span class="rank-pill">{{ r.rank }}</span></td>
+          <td>{{ r.full_name }}</td><td>{{ "%.2f"|format(r.gwa) }}</td><td>{{ r.annual_income|peso }}</td>
+          <td>{{ eligibility_badge(r.eligible) }}</td>
+          <td>{{ "%.2f"|format(r.academic_score) }}</td><td>{{ "%.2f"|format(r.financial_score) }}</td>
+          <td><strong>{{ "%.2f"|format(r.total_score) }}</strong></td><td>{{ status_badge(r.status) }}</td>
+          <td><a class="btn btn-sm btn-primary" href="{{ url_for('admin_application_detail', application_id=r.id) }}">Decide</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="10" class="text-center text-muted py-4">No qualified applicants to rank yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<h5 class="text-primary">Not qualified ({{ not_qualified|length }})</h5>
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Applicant</th><th>GWA</th><th>Annual income</th><th>Eligibility</th><th>Reason(s)</th></tr></thead>
+      <tbody>
+      {% for r in not_qualified %}
+        <tr><td>{{ r.full_name }}</td><td>{{ "%.2f"|format(r.gwa) }}</td><td>{{ r.annual_income|peso }}</td>
+          <td>{{ eligibility_badge(r.eligible) }}</td><td class="small">{{ r.reasons|join(' ') }}</td></tr>
+      {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-3">Everyone is qualified.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

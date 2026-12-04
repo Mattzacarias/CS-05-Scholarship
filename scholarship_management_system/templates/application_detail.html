@@ -1,0 +1,80 @@
+{% extends "admin_base.html" %}
+{% from "_macros.html" import status_badge, eligibility_badge %}
+{% block title %}Review Application{% endblock %}
+{% block admin_content %}
+<a href="{{ url_for('admin_applications') }}" class="small">&larr; Back to applications</a>
+<div class="d-flex justify-content-between align-items-center mt-2 mb-3">
+  <h3 class="mb-0">{{ r.full_name }}</h3>{{ status_badge(r.status) }}
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-7">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-white fw-semibold">Applicant information</div>
+      <table class="table mb-0">
+        <tr><th>Email</th><td>{{ r.email }}</td></tr>
+        <tr><th>Contact number</th><td>{{ r.contact_number }}</td></tr>
+        <tr><th>Address</th><td>{{ r.address }}</td></tr>
+        <tr><th>Course / Year</th><td>{{ r.course }} &middot; {{ r.year_level }}</td></tr>
+        <tr><th>GWA</th><td>{{ "%.2f"|format(r.gwa) }}</td></tr>
+        <tr><th>Annual family income</th><td>{{ r.annual_income|peso }}</td></tr>
+        <tr><th>Submitted</th><td>{{ r.created_at }}</td></tr>
+      </table>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">Automatic evaluation ({{ criteria.type_label }})</div>
+      <div class="card-body">
+        <p>{{ eligibility_badge(r.eligible) }}</p>
+        {% if r.eligible %}
+          <p>Meets all requirements.</p>
+          <div class="row text-center g-2">
+            <div class="col-4"><div class="mini-box">Academic<br><strong>{{ "%.2f"|format(r.academic_score) }}</strong><br><span class="small text-muted">weight {{ criteria.academic_weight|int }}%</span></div></div>
+            <div class="col-4"><div class="mini-box">Financial need<br><strong>{{ "%.2f"|format(r.financial_score) }}</strong><br><span class="small text-muted">weight {{ criteria.financial_weight|int }}%</span></div></div>
+            <div class="col-4"><div class="mini-box mini-total">Total score<br><strong>{{ "%.2f"|format(r.total_score) }}</strong><br><span class="small">Rank {{ r.rank }} of {{ total_ranked }}</span></div></div>
+          </div>
+        {% else %}
+          <p>Requirement(s) not met:</p>
+          <ul class="mb-0">{% for reason in r.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-5">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-white fw-semibold">Committee decision</div>
+      <div class="card-body">
+        <p class="small text-muted">Scores only help the committee. Nothing is approved automatically.</p>
+        <form method="post" action="{{ url_for('record_decision', application_id=r.id) }}">
+          <div class="mb-3">
+            <label class="form-label" for="decision">Decision</label>
+            <select class="form-select" id="decision" name="decision" required>
+              {% for d in decisions %}<option value="{{ d }}" {% if d == r.status %}selected{% endif %}>{{ d }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="comments">Reason / comments (required)</label>
+            <textarea class="form-control" id="comments" name="comments" rows="4" required></textarea>
+          </div>
+          <button class="btn btn-primary" type="submit">Save decision</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">Decision history</div>
+      <ul class="list-group list-group-flush">
+        {% for log in logs %}
+          <li class="list-group-item">
+            {{ status_badge(log.decision) }} <span class="small text-muted">{{ log.created_at }} &middot; {{ log.admin_name }}</span>
+            <div>{{ log.comments }}</div>
+          </li>
+        {% else %}
+          <li class="list-group-item text-muted">No decisions recorded yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Scholarship Application{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card shadow-sm"><div class="card-body p-4">
+        <div class="eyebrow">Applicant portal</div><h3 class="mb-1">{% if editing %}Update your application{% else %}Scholarship application{% endif %}</h3>
+        <p class="text-muted">All fields are required.</p>
+        <form method="post" novalidate>
+          <div class="row">
+            <div class="col-md-6">{{ field('full_name', 'Full name', form, errors) }}</div>
+            <div class="col-md-6">{{ field('email', 'Email address', form, errors, type='email') }}</div>
+            <div class="col-md-6">{{ field('contact_number', 'Contact number', form, errors, placeholder='0917 123 4567') }}</div>
+            <div class="col-md-6">{{ field('address', 'Address / Residency', form, errors, placeholder='Barangay, City, Province') }}</div>
+            <div class="col-md-6">{{ field('course', 'Course or Program', form, errors, placeholder='BS Information Technology') }}</div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label" for="year_level">Year level</label>
+                <select class="form-select {% if errors.get('year_level') %}is-invalid{% endif %}" id="year_level" name="year_level">
+                  <option value="">Choose...</option>
+                  {% for level in year_levels %}
+                    <option value="{{ level }}" {% if form.get('year_level') == level %}selected{% endif %}>{{ level }}</option>
+                  {% endfor %}
+                </select>
+                {% if errors.get('year_level') %}<div class="invalid-feedback">{{ errors['year_level'] }}</div>{% endif %}
+              </div>
+            </div>
+            <div class="col-md-6">{{ field('gwa', 'General Weighted Average (GWA)', form, errors, type='number', placeholder='1.00 to 5.00', step='0.01') }}</div>
+            <div class="col-md-6">{{ field('annual_income', 'Annual family income (PHP)', form, errors, type='number', placeholder='e.g. 120000', step='0.01') }}</div>
+          </div>
+          <button class="btn btn-primary" type="submit">{% if editing %}Save changes{% else %}Submit application{% endif %}</button>
+          <a class="btn btn-outline-secondary" href="{{ url_for('applicant_dashboard') }}">Cancel</a>
+        </form>
+      </div></div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card shadow-sm"><div class="card-header bg-white fw-semibold">Requirements</div>
+        <ul class="list-group list-group-flush small">
+          <li class="list-group-item">GWA {{ "%.2f"|format(criteria.effective_max_gwa()) }} or better (1.0 = highest)</li>
+          <li class="list-group-item">Family income up to {{ criteria.effective_max_income()|peso }}</li>
+          <li class="list-group-item">Residency: {% if criteria.required_residency %}{{ criteria.required_residency }}{% else %}any location{% endif %}</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

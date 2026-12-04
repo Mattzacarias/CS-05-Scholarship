@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Processing Pipeline | Scholarship Management{% endblock %}
+{% block content %}
+<div class="container py-5"><div class="d-flex justify-content-between align-items-start flex-wrap gap-3"><div><span class="badge text-bg-primary">LIVE PIPELINE</span><h1 class="mt-2">Scholarship Screening Pipeline</h1><p class="text-secondary">Last run: {{ latest.created_at if latest else 'Not yet run' }} · Status: {{ result.status|upper }}</p></div><form method="post" action="{{ url_for('api_run_pipeline') }}"><button class="btn btn-primary" type="submit">Run pipeline again</button></form></div>
+<div class="card p-4 my-3"><div class="mermaid">flowchart LR
+ A[Acquire applications] --> B[Validate required fields and ranges]
+ B --> C[Clean names and remove duplicate emails]
+ C --> D[Process eligibility and weighted score]
+ D --> E[(Store run log in SQLite)]
+ E --> F[Serve rankings and dashboard]
+ B -->|invalid| X[Validation error list]</div></div>
+<div class="row g-3 mb-4"><div class="col-md-4"><div class="card p-3"><div class="text-secondary">Records in</div><h2>{{ result.records_in }}</h2></div></div><div class="col-md-4"><div class="card p-3"><div class="text-secondary">Qualified and ranked</div><h2>{{ result.qualified }}</h2></div></div><div class="col-md-4"><div class="card p-3"><div class="text-secondary">Run duration</div><h2>{{ result.duration_ms }} ms</h2></div></div></div>
+<div class="card p-3"><h5>Stage results</h5><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Stage</th><th>Status</th><th>Records in</th><th>Records out</th><th>Time</th></tr></thead><tbody>{% for stage in result.stages %}<tr><td>{{ stage.name }}</td><td><span class="badge text-bg-{{ 'success' if stage.status == 'done' else 'danger' }}">{{ stage.status }}</span></td><td>{{ stage.records_in }}</td><td>{{ stage.records_out }}</td><td>{{ stage.duration_ms }} ms</td></tr>{% endfor %}</tbody></table></div></div>
+{% if result.validation_errors %}<div class="alert alert-warning mt-3"><strong>Validation notes</strong><ul class="mb-0">{% for error in result.validation_errors %}<li>{{ error.error }}</li>{% endfor %}</ul></div>{% endif %}</div>
+<script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs'; mermaid.initialize({startOnLoad:true,theme:'neutral'});</script>
+{% endblock %}

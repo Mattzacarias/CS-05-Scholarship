@@ -1,0 +1,27 @@
+{% extends "admin_base.html" %}
+{% from "_macros.html" import status_badge, eligibility_badge %}
+{% block title %}All Applications{% endblock %}
+{% block admin_content %}
+<div class="mb-4"><div class="eyebrow">Application management</div><h3 class="mb-1">All applications</h3><p class="text-muted mb-0">Review applicant information, eligibility, and submission status.</p></div>
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Applicant</th><th>Course</th><th>GWA</th><th>Income</th><th>Eligibility</th><th>Status</th><th>Submitted</th><th></th></tr></thead>
+      <tbody>
+      {% for r in results %}
+        <tr>
+          <td>{{ r.full_name }}<div class="small text-muted">{{ r.email }}</div></td>
+          <td>{{ r.course }}<div class="small text-muted">{{ r.year_level }}</div></td>
+          <td>{{ "%.2f"|format(r.gwa) }}</td><td>{{ r.annual_income|peso }}</td>
+          <td>{{ eligibility_badge(r.eligible) }}</td><td>{{ status_badge(r.status) }}</td>
+          <td class="small">{{ r.created_at }}</td>
+          <td><a class="btn btn-sm btn-primary" href="{{ url_for('admin_application_detail', application_id=r.id) }}">View</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">No applications have been submitted yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
