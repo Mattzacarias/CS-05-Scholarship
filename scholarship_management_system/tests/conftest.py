@@ -1,24 +1,16 @@
-"""Shared pytest setup: tests use a temporary database, never your real scholarship.db."""
-import os
-import tempfile
-
-# This must happen BEFORE app.py is imported, so the app uses the temporary database.
-os.environ["DATABASE_PATH"] = os.path.join(tempfile.mkdtemp(), "test_scholarship.db")
-os.environ.pop("ADMIN_EMAIL", None)
-os.environ.pop("ADMIN_PASSWORD", None)
-
+"""A disposable database for each website test, never the live scholarship.db."""
 import pytest
 
 
 @pytest.fixture
-def client():
-    """A fresh empty database and a fake browser (test client) for each test."""
+def client(tmp_path, monkeypatch):
+    monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "test.db"))
+    monkeypatch.setenv("ADMIN_EMAIL", "")
+    monkeypatch.setenv("ADMIN_PASSWORD", "")
+    monkeypatch.setenv("APP_ENV", "development")
+    monkeypatch.setenv("RENDER", "false")
     import database as db
     from app import app
-
-    path = db.get_db_path()
-    if os.path.exists(path):
-        os.remove(path)
     db.init_db()
-    app.config["TESTING"] = True
+    app.config.update(TESTING=True, SESSION_COOKIE_SECURE=False)
     return app.test_client()

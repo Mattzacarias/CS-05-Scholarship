@@ -2,8 +2,66 @@
 {% from "_macros.html" import status_badge %}
 {% block title %}Audit Trail{% endblock %}
 {% block admin_content %}
-<h3 class="text-primary mb-1">Audit trail</h3>
-<p class="text-muted">Every committee decision is recorded here. Entries cannot be edited or deleted from the website.</p>
+<h3 class="text-primary mb-1">System Audit Trail</h3>
+<p class="text-muted">Track applicant, committee and coordinator activities. New activity records are collected from the date logging is enabled.</p>
+
+{% set role_labels = {'applicant': 'Applicant', 'committee': 'Committee Member', 'admin': 'Scholarship Coordinator'} %}
+<div class="row g-3 mb-4">
+  {% for key, title in [('total', 'Total Activities'), ('applicant', 'Applicant Activities'), ('committee', 'Committee Activities'), ('admin', 'Coordinator Activities')] %}
+  <div class="col-6 col-xl-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">{{ title }}</div>
+        <div class="h3 fw-bold mb-0 mt-2">{{ stats[key] }}</div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <h5 class="mb-1">Activity History</h5>
+        <p class="text-muted small mb-0">Showing up to 200 most recent matching activities.</p>
+      </div>
+      <form method="get" action="{{ url_for('audit_trail') }}" class="d-flex align-items-center gap-2">
+        <label for="role" class="form-label mb-0">Role</label>
+        <select name="role" id="role" class="form-select form-select-sm">
+          <option value="" {% if not selected_role %}selected{% endif %}>All roles</option>
+          {% for key, label in role_labels.items() %}
+          <option value="{{ key }}" {% if selected_role == key %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      </form>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Date &amp; time</th><th>Actor</th><th>Role</th><th>Action</th><th>Application</th><th>Review ID</th><th>Description</th></tr></thead>
+      <tbody>
+        {% for item in activities %}
+        <tr>
+          <td class="small">{{ item.created_at }}</td>
+          <td>{{ item.actor_name }}</td>
+          <td>{{ role_labels.get(item.actor_role, item.actor_role) }}</td>
+          <td class="fw-semibold">{{ item.action }}</td>
+          <td>{% if item.application_id is not none %}APP-{{ item.application_id }}{% else %}&mdash;{% endif %}</td>
+          <td>{{ item.review_id if item.review_id is not none else '—' }}</td>
+          <td class="small">{{ item.description }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No matching activities recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<h5 class="mb-1">Coordinator Decision History</h5>
+<p class="text-muted small">Existing decision records, including earlier demo records, are retained separately.</p>
 <div class="card shadow-sm">
   <div class="table-responsive">
     <table class="table table-hover align-middle mb-0">

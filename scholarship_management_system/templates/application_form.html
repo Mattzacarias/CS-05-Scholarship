@@ -8,10 +8,55 @@
       <div class="card shadow-sm"><div class="card-body p-4">
         <div class="eyebrow">Applicant portal</div><h3 class="mb-1">{% if editing %}Update your application{% else %}Scholarship application{% endif %}</h3>
         <p class="text-muted">All fields are required.</p>
+
+<div class="alert alert-warning small">
+
+    <strong>Application Policy</strong>
+
+    <p class="mb-0 mt-2">
+
+        You may update your application while
+        it is waiting for its initial committee review.
+
+        Once claimed for evaluation, editing
+        is restricted.
+
+        Returned applications are reviewed again
+        by the committee and cannot be edited
+        by the applicant.
+
+    </p>
+
+</div>
+
         <form method="post" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <div class="row">
             <div class="col-md-6">{{ field('full_name', 'Full name', form, errors) }}</div>
-            <div class="col-md-6">{{ field('email', 'Email address', form, errors, type='email') }}</div>
+            
+<div class="col-md-6">
+
+    <div class="mb-3">
+
+        <label class="form-label" for="email">
+            Email address
+        </label>
+
+        <input type="email"
+               class="form-control"
+               id="email"
+               name="email"
+               value="{{ g.user['email'] }}"
+               readonly>
+
+        <small class="text-muted">
+            Linked to your registered account.
+        </small>
+
+    </div>
+
+</div>
+
             <div class="col-md-6">{{ field('contact_number', 'Contact number', form, errors, placeholder='0917 123 4567') }}</div>
             <div class="col-md-6">{{ field('address', 'Address / Residency', form, errors, placeholder='Barangay, City, Province') }}</div>
             <div class="col-md-6">{{ field('course', 'Course or Program', form, errors, placeholder='BS Information Technology') }}</div>

@@ -6,6 +6,7 @@
 <div class="row"><div class="col-xl-8">
   <div class="card shadow-sm"><div class="card-body p-4">
     <form method="post" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="mb-3">
         <label class="form-label" for="scholarship_type">Scholarship type</label>
         <select class="form-select {% if errors.get('scholarship_type') %}is-invalid{% endif %}" id="scholarship_type" name="scholarship_type">

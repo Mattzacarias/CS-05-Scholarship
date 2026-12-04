@@ -12,11 +12,194 @@
       <a class="btn btn-primary" href="{{ url_for('apply') }}">Start my application</a>
     </div></div>
   {% else %}
+
+{% if progress %}
+
+    {% set current = progress.display_status %}
+
+    {% set stage = {
+        'Submitted': 1,
+        'Under Committee Review': 1,
+        'Under Re-evaluation': 1,
+        'Awaiting Coordinator Decision': 2,
+        'Approved': 4,
+        'Rejected': 4
+    }.get(current, 0) %}
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <div class="eyebrow">
+                Application Status
+            </div>
+
+            <h4 class="mt-2
+                {% if current == 'Approved' %}
+                    text-success
+                {% elif current == 'Rejected' %}
+                    text-danger
+                {% endif %}">
+
+                {{ current }}
+
+            </h4>
+
+            <p class="text-muted">
+                {{ progress.message }}
+            </p>
+
+            <small class="text-muted">
+
+                Application APP-{{ progress.application_id }}
+
+                &middot;
+
+                Review Cycle {{ progress.review_cycle }}
+
+            </small>
+
+            <hr>
+
+            <h6 class="fw-bold mb-4">
+                Application Progress
+            </h6>
+
+            {% set steps = [
+                'Application Submitted',
+                'Committee Evaluation',
+                'Coordinator Review',
+                'Final Decision'
+            ] %}
+
+            {% for step in steps %}
+
+                <div class="d-flex align-items-center
+                            gap-3 mb-3">
+
+                    <div class="rounded-circle
+                                d-flex
+                                align-items-center
+                                justify-content-center
+                                flex-shrink-0
+
+                        {% if loop.index0 == 3
+                              and current == 'Rejected' %}
+
+                            bg-danger text-white
+
+                        {% elif loop.index0 < stage %}
+
+                            bg-success text-white
+
+                        {% elif loop.index0 == stage %}
+
+                            bg-warning text-dark
+
+                        {% else %}
+
+                            bg-light text-muted border
+
+                        {% endif %}"
+
+                        style="width:40px; height:40px;
+                               font-weight:bold;">
+
+                        {% if loop.index0 == 3
+                              and current == 'Rejected' %}
+
+                            &#10005;
+
+                        {% elif loop.index0 < stage %}
+
+                            &#10003;
+
+                        {% else %}
+
+                            {{ loop.index }}
+
+                        {% endif %}
+
+                    </div>
+
+                    <div>
+
+                        <div class="fw-semibold">
+                            {{ step }}
+                        </div>
+
+                        <small class="text-muted">
+
+                            {% if loop.index0 == 3
+                                  and stage == 4 %}
+
+                                {{ current }}
+
+                            {% elif loop.index0 < stage %}
+
+                                Completed
+
+                            {% elif loop.index0 == stage %}
+
+                                {% if current == 'Submitted' %}
+
+                                    Waiting for committee review
+
+                                {% elif current
+                                    == 'Under Re-evaluation' %}
+
+                                    Additional verification
+
+                                {% else %}
+
+                                    In progress
+
+                                {% endif %}
+
+                            {% else %}
+
+                                Pending
+
+                            {% endif %}
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+            <hr>
+
+            <small class="text-muted">
+
+                Last updated: {{ progress.updated_at }}
+
+            </small>
+
+        </div>
+
+    </div>
+
+{% endif %}
+
     <div class="row g-3">
       <div class="col-lg-7">
         <div class="card shadow-sm h-100">
           <div class="card-header bg-white d-flex justify-content-between align-items-center">
-            <span class="fw-semibold">My application</span>{{ status_badge(result.status) }}
+            <span class="fw-semibold">My application</span><span class="badge
+    {% if progress.display_status == 'Approved' %}
+        bg-success
+    {% elif progress.display_status == 'Rejected' %}
+        bg-danger
+    {% else %}
+        bg-warning text-dark
+    {% endif %}">
+
+    {{ progress.display_status }}
+
+</span>
           </div>
           <table class="table mb-0">
             <tr><th>Full name</th><td>{{ result.full_name }}</td></tr>
@@ -32,7 +215,23 @@
             {% if can_edit %}
               <a class="btn btn-primary" href="{{ url_for('apply') }}">Edit application</a>
             {% else %}
-              <span class="text-muted small">This application can no longer be edited because a final decision was made.</span>
+              
+{% if progress.display_status in ['Approved', 'Rejected'] %}
+
+    <div class="alert alert-secondary mb-0">
+        Application editing is locked because
+        a final decision has been made.
+    </div>
+
+{% else %}
+
+    <div class="alert alert-warning mb-0">
+        Application editing is locked while
+        your application is being evaluated.
+    </div>
+
+{% endif %}
+
             {% endif %}
           </div>
         </div>
@@ -43,16 +242,20 @@
           <div class="card-body">
             <p class="mb-2">{{ eligibility_badge(result.eligible) }}</p>
             {% if result.eligible %}
-              <p class="mb-0">You meet all of the current scholarship requirements. The committee will make the final decision.</p>
+              <p class="mb-0">
+    You meet the current scholarship eligibility
+    requirements. Official approval or rejection
+    is determined by the Scholarship Coordinator.
+</p>
             {% else %}
               <p>You do not meet these requirement(s):</p>
               <ul class="mb-0">{% for reason in result.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
             {% endif %}
           </div>
         </div>
-        {% if result.decision_note %}
+        {% if result.decision_note and progress.display_status in ['Approved', 'Rejected'] %}
           <div class="card shadow-sm">
-            <div class="card-header bg-white fw-semibold">Committee note</div>
+            <div class="card-header bg-white fw-semibold">Scholarship Coordinator Decision Note</div>
             <div class="card-body">{{ result.decision_note }}</div>
           </div>
         {% endif %}

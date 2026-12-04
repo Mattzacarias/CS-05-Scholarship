@@ -84,7 +84,7 @@ See [`docs/pipeline.md`](docs/pipeline.md), the admin-only `/pipeline` page and 
 
 ## 7. RESTful API
 
-All endpoints return JSON except successful DELETE, which returns HTTP 204 with an empty body. Errors use `{"error":"..."}`; validation errors may also include `fields`.
+API endpoints return JSON. Permanent deletion is disabled (409 for coordinators). Errors use `{"error":"..."}`; validation errors may also include `fields`.
 
 | Method | Path | Description | Request body | Response | Role |
 |---|---|---|---|---|---|
@@ -92,9 +92,11 @@ All endpoints return JSON except successful DELETE, which returns HTTP 204 with 
 | POST | `/api/applications` | Submit or update own application | Application JSON fields | 201 with `id` and `data` | Applicant |
 | GET | `/api/applications/{id}` | View one application | None | `{"data":{...}}` | Owner / Admin |
 | PUT | `/api/applications/{id}` | Update an application | Application JSON fields | 200 with updated `data` | Admin |
-| DELETE | `/api/applications/{id}` | Delete an application and its audit rows | None | 204 | Admin |
+| DELETE | `/api/applications/{id}` | Permanent deletion blocked to retain audit history | None | 409 | Admin |
 | GET | `/api/psgc/regions` | Fetch Philippine regions through PSGC | None | `{"data":[...],"source":"PSGC API"}` | Public |
 | POST | `/api/pipeline/run` | Run screening pipeline | None | Pipeline run JSON | Admin |
+
+For POST/PUT/DELETE, obtain a token from `GET /api/csrf-token` in the same cookie session and send it in `X-CSRF-Token`. Fetch a fresh token after login. See `SECURITY_UPDATE.md`.
 
 Application JSON fields: `full_name`, `email`, `contact_number`, `address`, `course`, `year_level`, `gwa`, `annual_income`.
 
@@ -134,11 +136,11 @@ Open `http://127.0.0.1:5000`. Stop the server with `Ctrl+C`. For PowerShell, act
 | `ADMIN_NAME` | Optional first admin display name | `Scholarship Coordinator` |
 | `DATABASE_PATH` | SQLite database path | `scholarship.db` |
 
-Copy `.env.example` to `.env` for local reference. The app reads environment variables; do not commit `.env`, passwords, database files or API keys.
+See `SECURITY_UPDATE.md` for local secret configuration. The app reads environment variables; do not commit `.env`, passwords, database files or API keys.
 
 ## 12. Database and sample data
 
-SQLite tables: `users`, `applications`, `scholarship_settings`, `audit_logs`, `pipeline_results`, and `pipeline_runs`. The seed command is `python -m scripts.seed`. It creates fake sample accounts with hashed passwords: 20 applicant users, 20 administrator users, 20 applications and audit entries for the seeded applications. All seeded accounts use the demo password `DemoPass123!`; these are classroom-only accounts and must not be used in production. The seed script is safe to rerun and skips existing accounts/records.
+SQLite tables: `users`, `applications`, `scholarship_settings`, `audit_logs`, `pipeline_results`, and `pipeline_runs`. The seed command is `python -m scripts.seed`. It creates fake sample accounts with hashed passwords: 20 applicant users, 20 administrator users, 20 applications and initial committee review records. All seeded accounts use the demo password `DemoPass123!`; these are classroom-only accounts and must not be used in production. The seed script skips existing accounts/records but sets demo criteria; run only against a disposable classroom database.
 
 | Role/table | Seed count target |
 |---|---:|
@@ -146,7 +148,7 @@ SQLite tables: `users`, `applications`, `scholarship_settings`, `audit_logs`, `p
 | Administrator users | 20 |
 | Applications | 20 |
 | Processed pipeline results | 20 |
-| Audit entries | 20 |
+| Coordinator audit entries | Only actual coordinator decisions |
 | Pipeline run logs | 20 |
 
 ## 13. Testing
