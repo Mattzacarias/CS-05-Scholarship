@@ -440,4 +440,4 @@ def handle_not_found(error):
 
 if __name__ == "__main__":
     # Local development only. On Render the app is started with: gunicorn app:app
-    app.run(debug=True)
+   app.run(debug=True, port=5001)
