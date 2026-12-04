@@ -9,6 +9,7 @@
       <h2 class="auth-heading h3 mb-2">Create your account</h2>
       <p class="auth-intro mb-4">Register to start and manage your scholarship application.</p>
       <form method="post" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         {{ field('full_name', 'Full name', form, errors, placeholder='Enter your full name') }}
         {{ field('email', 'Email address', form, errors, type='email', placeholder='you@example.com') }}
         {{ field('password', 'Password (at least 8 characters)', {}, errors, type='password') }}

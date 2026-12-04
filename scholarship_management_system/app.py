@@ -8,7 +8,9 @@ PYTHON CONCEPTS DEMONSTRATED IN THIS FILE
   * Dictionaries         : session, form data and result dictionaries
 """
 import os
+import secrets
 from functools import wraps
+from datetime import timedelta
 try:
     from dotenv import load_dotenv
     load_dotenv()
@@ -24,9 +26,22 @@ from models import Applicant, get_criteria, CRITERIA_TYPES
 
 app = Flask(__name__)
 # SECRET_KEY signs the login cookie. On Render, set it as an environment variable.
-app.secret_key = os.environ.get("SECRET_KEY", "dev-only-secret-change-me")
-app.config["SESSION_COOKIE_HTTPONLY"] = True
-app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+# Use a stable private key in .env for development or in the host environment.
+PRODUCTION = (os.environ.get("APP_ENV", "").lower() == "production"
+              or os.environ.get("RENDER", "").lower() == "true")
+secret = os.environ.get("SECRET_KEY", "").strip()
+if PRODUCTION and (len(secret) < 32 or secret == "dev-only-secret-change-me"):
+    raise RuntimeError("Set a strong SECRET_KEY (at least 32 characters) in production.")
+if not secret or secret == "dev-only-secret-change-me":
+    secret = secrets.token_hex(32)
+app.secret_key = secret
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=PRODUCTION,
+    PERMANENT_SESSION_LIFETIME=timedelta(hours=2),
+    SESSION_REFRESH_EACH_REQUEST=False,
+)
 
 EDITABLE_STATUSES = ("Pending", "For Review")  # applicants may edit only in these states
 
@@ -44,6 +59,7 @@ def bootstrap():
     """Runs when the app starts: create tables and (optionally) the first admin."""
     try:
         db.init_db()
+        db.initialize_committee_queue()
         email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
         password = os.environ.get("ADMIN_PASSWORD", "")
         if email and password and not db.admin_exists():
@@ -71,6 +87,54 @@ def load_logged_in_user():
             session.clear()
 
 
+def csrf_token():
+    """Session-bound token used by HTML forms and cookie-authenticated JSON APIs."""
+    token = session.get("csrf_token")
+    if not token:
+        token = secrets.token_hex(32)
+        session["csrf_token"] = token
+    return token
+
+
+@app.context_processor
+def inject_csrf_token():
+    return {"csrf_token": csrf_token}
+
+
+@app.before_request
+def validate_csrf():
+    if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
+        return None
+    if request.path.startswith("/api/") and g.user is None:
+        return jsonify({"error": "Authentication is required."}), 401
+    expected = session.get("csrf_token", "")
+    supplied = request.headers.get("X-CSRF-Token", "") or request.form.get("csrf_token", "")
+    if not expected or not secrets.compare_digest(expected.encode("utf-8"), supplied.encode("utf-8")):
+        if request.path.startswith("/api/"):
+            return jsonify({"error": "Missing or invalid CSRF token."}), 403
+        return render_template("error.html", code=403,
+                               message="Security token missing or expired. Reload the form and try again."), 403
+    return None
+
+
+@app.route("/api/csrf-token")
+def api_csrf_token():
+    # Also available before login; clients must retain the same session cookie.
+    response = jsonify({"csrf_token": csrf_token()})
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.after_request
+def protect_response(response):
+    if g.get("user") is not None or request.path in ("/login", "/register", "/api/csrf-token"):
+        response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "same-origin"
+    return response
+
+
 def login_required(view):
     """A decorator: only logged-in users may open the page."""
     @wraps(view)
@@ -93,6 +157,26 @@ def admin_required(view):
             flash("That page is only for scholarship administrators.", "danger")
             return redirect(url_for("dashboard"))
         return view(*args, **kwargs)
+    return wrapped_view
+
+
+def committee_required(view):
+    """Only committee members can access committee pages."""
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        if g.user is None:
+            flash("Please log in to continue.", "warning")
+            return redirect(url_for("login"))
+
+        if g.user["role"] != "committee":
+            flash(
+                "This page is only for committee members.",
+                "danger"
+            )
+            return redirect(url_for("dashboard"))
+
+        return view(*args, **kwargs)
+
     return wrapped_view
 
 
@@ -153,8 +237,10 @@ def login():
         if user is None:
             flash("Incorrect email or password. Please try again.", "danger")
         else:
+            db.log_session_activity(user["id"], "Login")
             session.clear()
             session["user_id"] = user["id"]
+            session.permanent = True
             flash("Welcome back, %s!" % user["full_name"], "success")
             return redirect(url_for("dashboard"))
     return render_template("login.html")
@@ -162,81 +248,545 @@ def login():
 
 @app.route("/logout", methods=["POST"])
 def logout():
+    if g.user is not None:
+        try:
+            db.log_session_activity(g.user["id"], "Logout")
+        except (ValueError, db.DatabaseError):
+            # Logout must still succeed even if the database is unavailable.
+            app.logger.exception("Could not record logout activity.")
     session.clear()
     flash("You have been logged out.", "info")
     return redirect(url_for("index"))
 
 
+
 @app.route("/dashboard")
 @login_required
 def dashboard():
-    if g.user["role"] == "admin":
+
+    role = g.user["role"]
+
+    if role == "admin":
         return redirect(url_for("admin_dashboard"))
-    return redirect(url_for("applicant_dashboard"))
+
+    elif role == "committee":
+        return redirect(url_for("committee_dashboard"))
+
+    elif role == "applicant":
+        return redirect(url_for("applicant_dashboard"))
+
+    session.clear()
+    flash("Invalid account role. Please log in again.", "danger")
+    return redirect(url_for("login"))
+
 
 
 # ---------------------------------------------------- applicant pages
+
 @app.route("/applicant")
 @login_required
 def applicant_dashboard():
-    if g.user["role"] == "admin":
-        return redirect(url_for("admin_dashboard"))
-    row = db.get_application_by_user(g.user["id"])
+
+    if g.user["role"] != "applicant":
+        flash(
+            "This page is only for applicants.",
+            "danger"
+        )
+        return redirect(url_for("dashboard"))
+
+    row = db.get_application_by_user(
+        g.user["id"]
+    )
+
     criteria = current_criteria()
+
+    progress = db.get_applicant_progress(
+        g.user["id"]
+    )
+
     result = None
+
     if row is not None:
-        result = scoring.evaluate_application(Applicant.from_dict(row), criteria)
-        result["decision_note"] = row["decision_note"]
+
+        result = scoring.evaluate_application(
+            Applicant.from_dict(row),
+            criteria
+        )
+
+        result["decision_note"] = (
+            row["decision_note"]
+        )
+
         result["created_at"] = row["created_at"]
         result["updated_at"] = row["updated_at"]
-    can_edit = row is not None and row["status"] in EDITABLE_STATUSES
-    return render_template("applicant_dashboard.html", result=result,
-                           criteria=criteria, can_edit=can_edit)
+
+    can_edit = (
+        progress is not None
+        and progress["can_edit"]
+    )
+
+    return render_template(
+        "applicant_dashboard.html",
+        result=result,
+        criteria=criteria,
+        can_edit=can_edit,
+        progress=progress
+    )
+
+
 
 
 @app.route("/apply", methods=["GET", "POST"])
 @login_required
 def apply():
-    if g.user["role"] == "admin":
-        flash("Administrators cannot submit scholarship applications.", "warning")
-        return redirect(url_for("admin_dashboard"))
 
-    existing = db.get_application_by_user(g.user["id"])
-    if existing is not None and existing["status"] not in EDITABLE_STATUSES:
-        flash("Your application is already %s, so it can no longer be edited." % existing["status"], "warning")
-        return redirect(url_for("applicant_dashboard"))
+    if g.user["role"] != "applicant":
+        flash(
+            "Only applicants can submit applications.",
+            "warning"
+        )
+        return redirect(url_for("dashboard"))
+
+    existing = db.get_application_by_user(
+        g.user["id"]
+    )
+
+    progress = db.get_applicant_progress(
+        g.user["id"]
+    )
+
+    # Prevent editing during and after evaluation.
+    if existing is not None:
+
+        if progress is None or not progress["can_edit"]:
+
+            flash(
+                "Your application is currently locked "
+                "and can no longer be edited.",
+                "warning"
+            )
+
+            return redirect(
+                url_for("applicant_dashboard")
+            )
 
     if existing is not None:
         form = existing
     else:
-        form = {"full_name": g.user["full_name"], "email": g.user["email"]}
+        form = {
+            "full_name": g.user["full_name"],
+            "email": g.user["email"]
+        }
+
     errors = {}
 
     if request.method == "POST":
-        form = request.form.to_dict()
-        clean, errors = scoring.validate_application(form)
-        if not errors:
-            db.save_application(g.user["id"], clean)
-            if existing is None:
-                flash("Application submitted successfully!", "success")
-            else:
-                flash("Application updated successfully!", "success")
-            return redirect(url_for("applicant_dashboard"))
-        flash("Please fix the highlighted fields and submit again.", "danger")
 
-    return render_template("application_form.html", form=form, errors=errors,
-                           editing=existing is not None, criteria=current_criteria(),
-                           year_levels=scoring.YEAR_LEVELS)
+        form = request.form.to_dict()
+
+        # Keep the application linked to its account.
+        form["email"] = g.user["email"]
+
+        clean, errors = scoring.validate_application(
+            form
+        )
+
+        if not errors:
+
+            try:
+
+                db.save_application(
+                    g.user["id"],
+                    clean
+                )
+
+                if existing is None:
+                    flash(
+                        "Application submitted successfully!",
+                        "success"
+                    )
+                else:
+                    flash(
+                        "Application updated successfully!",
+                        "success"
+                    )
+
+                return redirect(
+                    url_for("applicant_dashboard")
+                )
+
+            except ValueError as error:
+
+                flash(str(error), "warning")
+
+                return redirect(
+                    url_for("applicant_dashboard")
+                )
+
+        flash(
+            "Please fix the highlighted fields.",
+            "danger"
+        )
+
+    return render_template(
+        "application_form.html",
+        form=form,
+        errors=errors,
+        editing=existing is not None,
+        criteria=current_criteria(),
+        year_levels=scoring.YEAR_LEVELS
+    )
+
+
+
+# ---------------------------------------------------- committee pages
+
+
+@app.route("/committee")
+@committee_required
+def committee_dashboard():
+
+    queue = db.get_committee_queue(g.user["id"])
+
+    active_reviews = db.get_my_active_reviews(
+        g.user["id"]
+    )
+
+    completed_reviews = db.get_my_completed_reviews(
+        g.user["id"]
+    )
+
+    stats = {
+        "available": len(queue),
+        "active": len(active_reviews),
+        "completed": len(completed_reviews)
+    }
+
+    return render_template(
+        "committee_dashboard.html",
+        queue=queue,
+        active_reviews=active_reviews,
+        completed_reviews=completed_reviews,
+        stats=stats
+    )
+
+
+@app.route(
+    "/committee/reviews/<int:review_id>/claim",
+    methods=["POST"]
+)
+@committee_required
+def committee_claim(review_id):
+
+    success = db.claim_application(
+        review_id,
+        g.user["id"]
+    )
+
+    if success:
+        flash(
+            "Application claimed successfully.",
+            "success"
+        )
+    else:
+        flash(
+            "This application is no longer available.",
+            "warning"
+        )
+
+    return redirect(url_for("committee_dashboard"))
+
+
+@app.route("/committee/reviews/<int:review_id>",
+           methods=["GET", "POST"])
+@committee_required
+def committee_review(review_id):
+
+    review = db.get_assigned_review(
+        review_id,
+        g.user["id"]
+    )
+
+    if review is None:
+        flash(
+            "This review is unavailable or not assigned to you.",
+            "danger"
+        )
+        return redirect(url_for("committee_dashboard"))
+
+    results, criteria = load_results()
+
+    ranked = scoring.rank_applicants(results)
+
+    result = scoring.evaluate_application(
+        Applicant.from_dict(review),
+        criteria
+    )
+
+    rank = next(
+        (
+            item.get("rank")
+            for item in ranked
+            if item["id"] == review["id"]
+        ),
+        None
+    )
+
+    if request.method == "POST":
+
+        recommendation = request.form.get(
+            "recommendation", ""
+        )
+
+        document_status = request.form.get(
+            "document_status", ""
+        )
+
+        remarks = request.form.get(
+            "remarks", ""
+        ).strip()
+
+        try:
+            db.submit_committee_review(
+                review_id,
+                g.user["id"],
+                recommendation,
+                document_status,
+                remarks
+            )
+
+            flash(
+                "Evaluation successfully submitted "
+                "to the Scholarship Coordinator.",
+                "success"
+            )
+
+            return redirect(
+                url_for("committee_dashboard")
+            )
+
+        except (ValueError, db.DatabaseError) as error:
+            flash(str(error), "danger")
+
+    
+    # Retrieve previous evaluation and return instructions.
+    previous_review = None
+    return_instruction = None
+
+    if review["review_cycle"] > 1:
+
+        review_history = db.get_application_review_history(
+            review["id"]
+        )
+
+        previous_review = next(
+            (
+                item for item in review_history
+                if item["review_cycle"]
+                == review["review_cycle"] - 1
+                and item["review_status"] == "Returned"
+            ),
+            None
+        )
+
+        decision_history = db.get_final_decision_history(
+            review["id"]
+        )
+
+        return_instruction = next(
+            (
+                item for item in decision_history
+                if item["decision"] == "Returned"
+            ),
+            None
+        )
+
+    return render_template(
+        "committee_review.html",
+        review=review,
+        result=result,
+        criteria=criteria,
+        rank=rank,
+        previous_review=previous_review,
+        return_instruction=return_instruction
+    )
+
+
+
+@app.route(
+    "/committee/reviews/<int:review_id>/release",
+    methods=["POST"]
+)
+@committee_required
+def committee_release(review_id):
+
+    try:
+        success = db.release_committee_review(
+            review_id,
+            g.user["id"]
+        )
+
+        if success:
+            flash(
+                "Application returned to the shared queue.",
+                "success"
+            )
+        else:
+            flash(
+                "Unable to release this review.",
+                "warning"
+            )
+
+    except (ValueError, db.DatabaseError) as error:
+        flash(str(error), "danger")
+
+    return redirect(url_for("committee_dashboard"))
 
 
 # -------------------------------------------------------- admin pages
+
 @app.route("/admin")
 @admin_required
 def admin_dashboard():
+
     results, criteria = load_results()
+
     stats = scoring.build_dashboard_stats(results)
+
+    queue = db.get_coordinator_queue()
+
+    return render_template(
+        "coordinator_dashboard.html",
+        stats=stats,
+        queue=queue,
+        criteria=criteria
+    )
+
+
+@app.route("/admin/overview")
+@admin_required
+def admin_overview():
+
+    results, criteria = load_results()
+
+    stats = scoring.build_dashboard_stats(results)
+
     ranked = scoring.rank_applicants(results)
-    return render_template("admin_dashboard.html", stats=stats, ranked=ranked[:10], criteria=criteria)
+
+    return render_template(
+        "admin_dashboard.html",
+        stats=stats,
+        ranked=ranked[:10],
+        criteria=criteria
+    )
+
+
+@app.route(
+    "/admin/reviews/<int:review_id>",
+    methods=["GET", "POST"]
+)
+@admin_required
+def coordinator_review(review_id):
+
+    queue = db.get_coordinator_queue()
+
+    review = next(
+        (
+            item for item in queue
+            if item["review_id"] == review_id
+        ),
+        None
+    )
+
+    if review is None:
+        flash(
+            "This evaluation is no longer available "
+            "for a final decision.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("admin_dashboard")
+        )
+
+    if request.method == "POST":
+
+        decision = request.form.get(
+            "decision", ""
+        )
+
+        comments = request.form.get(
+            "comments", ""
+        ).strip()
+
+        try:
+
+            db.record_decision(
+                application_id=review["id"],
+                decision=decision,
+                admin_id=g.user["id"],
+                admin_name=g.user["full_name"],
+                comments=comments,
+                expected_review_id=review_id
+            )
+
+            if decision == "Returned":
+
+                flash(
+                    "Application returned to the shared "
+                    "committee queue for re-evaluation.",
+                    "success"
+                )
+
+            else:
+
+                flash(
+                    f"Application successfully {decision.lower()}.",
+                    "success"
+                )
+
+            return redirect(
+                url_for("admin_dashboard")
+            )
+
+        except (ValueError, db.DatabaseError) as error:
+            flash(str(error), "danger")
+
+    results, criteria = load_results()
+
+    ranked = scoring.rank_applicants(results)
+
+    result = scoring.evaluate_application(
+        Applicant.from_dict(review),
+        criteria
+    )
+
+    rank = next(
+        (
+            item.get("rank")
+            for item in ranked
+            if item["id"] == review["id"]
+        ),
+        None
+    )
+
+    review_history = db.get_application_review_history(
+        review["id"]
+    )
+
+    decision_history = db.get_final_decision_history(
+        review["id"]
+    )
+
+    return render_template(
+        "coordinator_review.html",
+        review=review,
+        result=result,
+        criteria=criteria,
+        rank=rank,
+        review_history=review_history,
+        decision_history=decision_history
+    )
 
 
 @app.route("/admin/applications")
@@ -262,29 +812,23 @@ def admin_application_detail(application_id):
                            logs=logs, total_ranked=len(ranked), decisions=scoring.DECISIONS)
 
 
-@app.route("/admin/applications/<int:application_id>/decision", methods=["POST"])
+
+@app.route(
+    "/admin/applications/<int:application_id>/decision",
+    methods=["POST"]
+)
 @admin_required
 def record_decision(application_id):
-    decision = request.form.get("decision", "")
-    comments = request.form.get("comments", "").strip()
-    application = db.get_application(application_id)
-    if application is None:
-        abort(404)
 
-    # SELECTION STATEMENTS: validate the committee's decision before saving it.
-    if decision not in scoring.DECISIONS:
-        flash("Please choose a valid decision.", "danger")
-    elif comments == "":
-        flash("Please write a reason or comment for this decision.", "danger")
-    else:
-        eligible, reasons = current_criteria().check_eligibility(Applicant.from_dict(application))
-        if decision == "Approved" and not eligible:
-            flash("This applicant does not meet the requirements, so the application cannot be approved. "
-                  "You may reject it or change the criteria first.", "danger")
-        else:
-            db.record_decision(application_id, decision, g.user["id"], g.user["full_name"], comments)
-            flash("Decision saved: %s is now marked as %s." % (application["full_name"], decision), "success")
-    return redirect(url_for("admin_application_detail", application_id=application_id))
+    flash(
+        "Please use the Coordinator Review Queue "
+        "to make an official decision.",
+        "warning"
+    )
+
+    return redirect(
+        url_for("admin_dashboard")
+    )
 
 
 @app.route("/admin/rankings")
@@ -305,7 +849,7 @@ def admin_settings():
         form = request.form.to_dict()
         clean, errors = scoring.validate_settings(form)
         if not errors:
-            db.save_settings(clean)
+            db.save_settings(clean, actor_id=g.user["id"])
             flash("Scholarship criteria saved. All applicants were re-evaluated automatically.", "success")
             return redirect(url_for("admin_settings"))
         flash("Please fix the highlighted fields.", "danger")
@@ -315,7 +859,16 @@ def admin_settings():
 @app.route("/admin/audit")
 @admin_required
 def audit_trail():
-    return render_template("audit_trail.html", logs=db.get_audit_logs())
+    role = request.args.get("role", "")
+    if role not in ("applicant", "committee", "admin"):
+        role = ""
+    return render_template(
+        "audit_trail.html",
+        logs=db.get_audit_logs(),
+        activities=db.get_activity_logs(role=role or None, limit=200),
+        stats=db.get_activity_stats(),
+        selected_role=role
+    )
 
 
 # ------------------------------------------------------ ELEC4 case-study pages
@@ -331,17 +884,44 @@ def compare():
 def how_it_works():
     return render_template("how_it_works.html")
 
-@app.route("/pipeline")
+@app.route("/pipeline", methods=["GET", "POST"])
 @admin_required
 def pipeline_page():
-    from pipeline.run import run_pipeline
-    result = run_pipeline()
+    if request.method == "POST":
+        from pipeline.run import run_pipeline
+        result = run_pipeline()
+        flash("Pipeline finished." if result["status"] == "done" else "Pipeline failed.",
+              "success" if result["status"] == "done" else "danger")
+        return redirect(url_for("pipeline_page"))
     latest = db.get_latest_pipeline_run()
+    result = dict(latest) if latest else {"status": "not run", "stages": [], "records_in": 0,
+                                         "records_out": 0, "duration_ms": 0}
+    result["qualified"] = sum(1 for row in db.get_processed_results() if row["eligible"])
+    result["validation_errors"] = []
     return render_template("pipeline.html", result=result, latest=latest)
 
 # ------------------------------------------------------ RESTful JSON API
 def api_error(message, status):
     return jsonify({"error": message}), status
+
+
+def serialize_application(row):
+    """Protect internal evaluation information."""
+
+    if row is None:
+        return None
+
+    data = dict(row)
+
+    if g.user["role"] != "admin":
+
+        if data["workflow_status"] not in (
+            "Approved", "Rejected"
+        ):
+            data.pop("decision_note", None)
+
+    return data
+
 
 def api_login_required(view):
     @wraps(view)
@@ -370,22 +950,59 @@ def api_applications():
         else:
             row = db.get_application_by_user(g.user["id"])
             rows = [row] if row else []
-        return jsonify({"data": rows, "count": len(rows)}), 200
+        return jsonify({
+            "data": [
+                serialize_application(row)
+                for row in rows
+            ],
+            "count": len(rows)
+        }), 200
     if g.user["role"] != "applicant":
         return api_error("Only applicant accounts can submit an application.", 403)
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
         return api_error("A JSON object is required.", 400)
+    payload = dict(payload, email=g.user["email"])
     clean, errors = scoring.validate_application(payload)
     if errors:
         return jsonify({"error": "Please correct the application fields.", "fields": errors}), 400
-    existing = db.get_application_by_user(g.user["id"])
-    if existing and existing["status"] not in EDITABLE_STATUSES:
-        return api_error("This application can no longer be edited.", 409)
+    
+    existing = db.get_application_by_user(
+        g.user["id"]
+    )
+
+    progress = db.get_applicant_progress(
+        g.user["id"]
+    )
+
+    if existing and (
+        progress is None
+        or not progress["can_edit"]
+    ):
+        return api_error(
+            "This application can no longer be edited.",
+            409
+        )
+
     clean["email"] = g.user["email"]
-    application_id = db.save_application(g.user["id"], clean)
+
+    try:
+        application_id = db.save_application(
+            g.user["id"],
+            clean
+        )
+    except ValueError as error:
+        return api_error(str(error), 409)
+
     status_code = 200 if existing else 201
-    return jsonify({"message": "Application saved.", "id": application_id, "data": db.get_application(application_id)}), status_code
+
+    return jsonify({
+        "message": "Application saved.",
+        "id": application_id,
+        "data": serialize_application(
+            db.get_application(application_id)
+        )
+    }), status_code
 
 @app.route("/api/applications/<int:application_id>", methods=["GET", "PUT", "DELETE"])
 @api_login_required
@@ -396,12 +1013,17 @@ def api_application_detail(application_id):
     if g.user["role"] != "admin" and row["user_id"] != g.user["id"]:
         return api_error("You do not have permission to access this application.", 403)
     if request.method == "GET":
-        return jsonify({"data": row}), 200
+        return jsonify({
+            "data": serialize_application(row)
+        }), 200
     if g.user["role"] != "admin":
         return api_error("Administrator access is required for this action.", 403)
     if request.method == "DELETE":
-        db.delete_application(application_id)
-        return "", 204
+        return api_error(
+            "Permanent deletion is disabled to preserve "
+            "application records and audit history.",
+            409
+        )
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
         return api_error("A JSON object is required.", 400)
@@ -409,7 +1031,10 @@ def api_application_detail(application_id):
     if errors:
         return jsonify({"error": "Please correct the application fields.", "fields": errors}), 400
     clean["email"] = row["email"]
-    db.save_application(row["user_id"], clean)
+    try:
+        db.save_application(row["user_id"], clean, actor_id=g.user["id"])
+    except ValueError as error:
+        return api_error(str(error), 409)
     return jsonify({"message": "Application updated.", "data": db.get_application(application_id)}), 200
 
 @app.route("/api/psgc/regions", methods=["GET"])
@@ -439,5 +1064,10 @@ def handle_not_found(error):
 
 
 if __name__ == "__main__":
-    # Local development only. On Render the app is started with: gunicorn app:app
-    app.run(debug=True)
+    # Local development only
+    app.run(
+        host="127.0.0.1",
+        port=8000,
+        debug=(not PRODUCTION and os.environ.get("APP_DEBUG", "").lower() in ("1", "true")),
+        use_reloader=False
+    )

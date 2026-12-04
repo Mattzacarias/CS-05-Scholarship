@@ -37,6 +37,7 @@
             <span class="badge bg-light text-primary">{{ g.user['role']|capitalize }}</span></span></li>
           <li class="nav-item">
             <form method="post" action="{{ url_for('logout') }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button class="btn btn-outline-light btn-sm" type="submit">Logout</button>
             </form>
           </li>

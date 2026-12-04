@@ -46,19 +46,8 @@
       <div class="card-header bg-white fw-semibold">Committee decision</div>
       <div class="card-body">
         <p class="small text-muted">Scores only help the committee. Nothing is approved automatically.</p>
-        <form method="post" action="{{ url_for('record_decision', application_id=r.id) }}">
-          <div class="mb-3">
-            <label class="form-label" for="decision">Decision</label>
-            <select class="form-select" id="decision" name="decision" required>
-              {% for d in decisions %}<option value="{{ d }}" {% if d == r.status %}selected{% endif %}>{{ d }}</option>{% endfor %}
-            </select>
-          </div>
-          <div class="mb-3">
-            <label class="form-label" for="comments">Reason / comments (required)</label>
-            <textarea class="form-control" id="comments" name="comments" rows="4" required></textarea>
-          </div>
-          <button class="btn btn-primary" type="submit">Save decision</button>
-        </form>
+        <p class="text-muted">Final decisions must use the completed committee evaluation queue.</p>
+        <a class="btn btn-primary" href="{{ url_for('admin_dashboard') }}">Coordinator Review Queue</a>
       </div>
     </div>
 
