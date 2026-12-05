@@ -1,37 +1,334 @@
+
 {% extends "base.html" %}
-{% block title %}Log in - DAYEWISKO{% endblock %}
+
+{% block title %}Sign In | DAYEWISKO{% endblock %}
+
 {% block content %}
-<div class="auth-shell">
-  <section class="card auth-card">
-    <div class="card-body p-4 p-md-5">
-      <div class="eyebrow mb-2">Welcome back</div>
-      <h2 class="auth-heading h3 mb-2">Log in to your account</h2>
-      <p class="auth-intro mb-4">Access your scholarship dashboard and application details.</p>
-      <form method="post">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <div class="mb-3"><label class="form-label" for="email">Email address</label><input class="form-control" type="email" id="email" name="email" autocomplete="username" placeholder="you@example.com" required autofocus></div>
-        <div class="mb-4"><label class="form-label" for="password">Password</label><input class="form-control" type="password" id="password" name="password" autocomplete="current-password" placeholder="Enter your password" required></div>
-        <button class="btn btn-primary w-100" type="submit">Log in</button>
-      </form>
-      <div class="demo-access mt-4 pt-4 border-top">
-        <div class="text-center mb-3"><div class="eyebrow">Quick demo access</div><p class="small text-muted mb-0">Fill the login form with a sample account. Click Log in when ready.</p></div>
-        <div class="d-grid gap-2">
-          <button class="btn btn-outline-primary" type="button" onclick="fillDemo('admin')">Use Sample Admin</button>
-          <button class="btn btn-outline-primary" type="button" onclick="fillDemo('committee')">Use Sample Committee Member</button>
-          <button class="btn btn-outline-secondary" type="button" onclick="fillDemo('student')">Use Sample Student</button>
-        </div>
-        <p class="small text-muted mt-2 mb-0">Demo password: <code>DemoPass123!</code>. Sample accounts are created by running the project seed script.</p>
-      </div>
-      <div class="text-center mt-4 small text-muted">New to DAYEWISKO? <a class="fw-semibold" href="{{ url_for('register') }}">Create an applicant account</a></div>
-    </div>
-  </section>
+
+<section class="auth-page">
+
+    <div class="container">
+
+        <div class="auth-layout">
+
+            <!-- BRANDING PANEL -->
+            <aside class="auth-brand-panel">
+
+              <div class="auth-official-brand">
+    <img
+        src="{{ url_for('static', filename='images/branding/dayew-isko-logo.png') }}"
+        alt="DAYEW ISKO Scholarship Management System"
+        class="auth-official-logo"
+    >
 </div>
-<script>
-function fillDemo(role) {
-  var emails = {admin: 'demo.admin01@example.test', committee: 'demo.committee01@example.test', student: 'demo.applicant01@example.test'};
-  document.getElementById('email').value = emails[role];
-  document.getElementById('password').value = 'DemoPass123!';
-  document.getElementById('email').focus();
-}
-</script>
+
+            
+
+                <h1>
+                    Your future
+                    <span>starts here.</span>
+                </h1>
+
+                <p>
+                    Access your scholarship account
+                    and take the next step toward
+                    your educational goals.
+                </p>
+
+                <div class="auth-benefits">
+
+                    <div>
+                        <i class="bi bi-check-circle-fill"></i>
+                        Online scholarship application
+                    </div>
+
+                    <div>
+                        <i class="bi bi-check-circle-fill"></i>
+                        Eligibility screening
+                    </div>
+
+                    <div>
+                        <i class="bi bi-check-circle-fill"></i>
+                        Scholarship management
+                    </div>
+
+                    <div>
+                        <i class="bi bi-check-circle-fill"></i>
+                        Application status tracking
+                    </div>
+
+                </div>
+
+                <div class="auth-brand-footer">
+                    Every Potential Deserves Recognition.
+                </div>
+
+            </aside>
+
+
+            <!-- LOGIN PANEL -->
+            <div class="auth-form-panel">
+
+                <div class="auth-form-heading">
+
+                    <span class="auth-form-icon">
+                        <i class="bi bi-person-circle"></i>
+                    </span>
+
+                    <h2>Welcome back!</h2>
+
+                    <p>
+                        Sign in to your DAYEWISKO account.
+                    </p>
+
+                </div>
+
+
+                <!-- LOGIN FORM -->
+<form method="POST"
+      action="{{ url_for('login') }}">
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <!-- Email -->
+                    <div class="mb-3">
+
+                        <label for="email"
+                               class="form-label">
+                            Email address
+                        </label>
+
+                        <div class="auth-input">
+
+                            <i class="bi bi-envelope auth-input-icon"></i>
+
+                            <input type="email"
+                                   class="form-control"
+                                   id="email"
+                                   name="email"
+                                   value="{{ request.form.get('email', '') }}"
+                                   placeholder="Enter your email address"
+                                   autocomplete="username"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Password -->
+                    <div class="mb-4">
+
+                        <label for="password"
+                               class="form-label">
+                            Password
+                        </label>
+
+                        <div class="auth-input">
+
+                            <i class="bi bi-lock auth-input-icon"></i>
+
+                            <input type="password"
+                                   class="form-control auth-password"
+                                   id="password"
+                                   name="password"
+                                   placeholder="Enter your password"
+                                   autocomplete="current-password"
+                                   required>
+
+                            <button type="button"
+                                    class="password-toggle"
+                                    data-password-target="password"
+                                    aria-label="Show password"
+                                    aria-pressed="false">
+
+                                <i class="bi bi-eye"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Sign In Button -->
+                    <button type="submit"
+                            class="btn btn-primary auth-submit">
+
+                        Sign In
+
+                        <i class="bi bi-arrow-right"></i>
+
+                    </button>
+
+                </form>
+
+
+                <!-- QUICK DEMO ACCESS -->
+                <div class="auth-demo">
+
+                    <div class="auth-demo-heading">
+
+                        <i class="bi bi-lightning-charge"></i>
+
+                        <h3>Quick Demo Access</h3>
+
+                    </div>
+
+                    <p class="auth-demo-description">
+                        Select a sample account to automatically
+                        fill the login form, then click Sign In.
+                    </p>
+
+
+                    <!-- SAMPLE ADMIN -->
+                    <button type="button"
+                            class="demo-account"
+                            data-demo-role="admin"
+                            aria-pressed="false">
+
+                        <span class="demo-account-icon demo-admin-icon">
+
+                            <i class="bi bi-shield-check"></i>
+
+                        </span>
+
+                        <span class="demo-account-info">
+
+                          <strong>Sample Coordinator</strong>
+
+                        <small>
+    Review and finalize scholarship decisions
+</small>
+
+                            <small class="demo-email">
+                                demo.admin01@example.test
+                            </small>
+
+                        </span>
+
+                        <i class="bi bi-chevron-right demo-arrow"></i>
+
+                    </button>
+
+
+                    <!-- SAMPLE COMMITTEE -->
+<button type="button"
+        class="demo-account"
+        data-demo-role="committee"
+        aria-pressed="false">
+
+    <span class="demo-account-icon demo-committee-icon">
+
+        <i class="bi bi-clipboard-check"></i>
+
+    </span>
+
+    <span class="demo-account-info">
+
+        <strong>Sample Committee Member</strong>
+
+        <small>
+            Evaluate and review scholarship applications
+        </small>
+
+        <small class="demo-email">
+            demo.committee01@example.test
+        </small>
+
+    </span>
+
+    <i class="bi bi-chevron-right demo-arrow"></i>
+
+</button>
+
+
+                    <!-- SAMPLE APPLICANT -->
+                    <button type="button"
+                            class="demo-account"
+                            data-demo-role="applicant"
+                            aria-pressed="false">
+
+                        <span class="demo-account-icon demo-applicant-icon">
+
+                            <i class="bi bi-mortarboard"></i>
+
+                        </span>
+
+                        <span class="demo-account-info">
+
+                            <strong>Sample Applicant</strong>
+
+                            <small>
+                                Apply and track scholarship status
+                            </small>
+
+                            <small class="demo-email">
+                                demo.applicant01@example.test
+                            </small>
+
+                        </span>
+
+                        <i class="bi bi-chevron-right demo-arrow"></i>
+
+                    </button>
+
+
+                    <!-- Demo Password -->
+                    <p class="demo-password-note">
+
+                        Demo password:
+                        <code>DemoPass123!</code>
+
+                    </p>
+
+                    <div id="demoStatus"
+                         class="demo-status"
+                         role="status"
+                         aria-live="polite">
+                    </div>
+
+                </div>
+
+
+                <!-- REGISTER LINK -->
+                <div class="auth-switch">
+
+                    Don't have an account?
+
+                    <a href="{{ url_for('register') }}">
+                        Create an account
+                    </a>
+
+                </div>
+
+
+                <!-- HOMEPAGE LINK -->
+                <div class="auth-bottom-link">
+
+                    <a href="{{ url_for('index') }}">
+
+                        <i class="bi bi-arrow-left me-1"></i>
+
+                        Back to homepage
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+
 {% endblock %}

@@ -1,40 +1,1000 @@
+
 {% extends "admin_base.html" %}
 {% from "_macros.html" import status_badge, eligibility_badge %}
-{% block title %}Admin Dashboard{% endblock %}
+
+{% block title %}Admin Dashboard | DAYEWISKO{% endblock %}
+
 {% block admin_content %}
-<div class="mb-4"><div class="eyebrow">Scholarship office</div><h3 class="mb-1">Administrator dashboard</h3><p class="text-muted mb-0">A quick view of applications, eligibility, and committee decisions.</p></div>
 
-<div class="row g-3 mb-4">
-  <div class="col-6 col-md-4 col-xl-2"><div class="stat-card"><div class="stat-number">{{ stats.total }}</div><div class="stat-label">Total applicants</div></div></div>
-  <div class="col-6 col-md-4 col-xl-2"><div class="stat-card"><div class="stat-number">{{ stats.qualified }}</div><div class="stat-label">Qualified</div></div></div>
-  <div class="col-6 col-md-4 col-xl-2"><div class="stat-card"><div class="stat-number">{{ stats.not_qualified }}</div><div class="stat-label">Not qualified</div></div></div>
-  <div class="col-6 col-md-4 col-xl-2"><div class="stat-card"><div class="stat-number">{{ stats.pending }}</div><div class="stat-label">Awaiting decision</div></div></div>
-  <div class="col-6 col-md-4 col-xl-2"><div class="stat-card"><div class="stat-number text-success">{{ stats.approved }}</div><div class="stat-label">Approved</div></div></div>
-  <div class="col-6 col-md-4 col-xl-2"><div class="stat-card"><div class="stat-number text-danger">{{ stats.rejected }}</div><div class="stat-label">Rejected</div></div></div>
-</div>
+<section class="management-dashboard">
 
-<div class="card shadow-sm">
-  <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
-    <span class="fw-semibold">Top ranked applicants ({{ criteria.academic_weight|int }}% academic / {{ criteria.financial_weight|int }}% financial need)</span>
-    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('rankings') }}">Full ranking</a>
-  </div>
-  <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
-      <thead><tr><th>Rank</th><th>Applicant</th><th>GWA</th><th>Income</th><th>Eligibility</th><th>Score</th><th>Status</th><th></th></tr></thead>
-      <tbody>
-      {% for r in ranked %}
-        <tr>
-          <td><span class="rank-pill">{{ r.rank }}</span></td>
-          <td>{{ r.full_name }}</td><td>{{ "%.2f"|format(r.gwa) }}</td><td>{{ r.annual_income|peso }}</td>
-          <td>{{ eligibility_badge(r.eligible) }}</td><td><strong>{{ "%.2f"|format(r.total_score) }}</strong></td>
-          <td>{{ status_badge(r.status) }}</td>
-          <td><a class="btn btn-sm btn-primary" href="{{ url_for('admin_application_detail', application_id=r.id) }}">Review</a></td>
-        </tr>
-      {% else %}
-        <tr><td colspan="8" class="text-center text-muted py-4">No qualified applicants yet.</td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
+    <!-- DASHBOARD COMPUTATIONS -->
+
+    {% set total = stats.total or 0 %}
+    {% set qualified_pct = (stats.qualified / total * 100) if total else 0 %}
+    {% set pending_pct = (stats.pending / total * 100) if total else 0 %}
+    {% set approved_pct = (stats.approved / total * 100) if total else 0 %}
+    {% set rejected_pct = (stats.rejected / total * 100) if total else 0 %}
+
+
+    <!-- =====================================
+         DASHBOARD WELCOME BANNER
+         ===================================== -->
+
+    <div class="management-welcome">
+
+        <div class="management-welcome-text">
+
+            <span class="management-eyebrow">
+                <i class="bi bi-shield-check me-1"></i>
+                Scholarship Management
+            </span>
+
+            <h1>Administrator Dashboard</h1>
+
+            <p>
+                Monitor scholarship applications, eligibility,
+                rankings, and application decisions.
+            </p>
+
+        </div>
+
+        <a href="{{ url_for('admin_applications') }}"
+           class="btn btn-brand-gold">
+
+            <i class="bi bi-folder2-open me-2"></i>
+            View Applications
+
+        </a>
+
+    </div>
+
+
+    <!-- =====================================
+         APPLICATION STATISTICS
+         ===================================== -->
+
+    <div class="management-section-heading">
+
+        <div>
+            <h2>Application Overview</h2>
+            <p>Current scholarship application statistics.</p>
+        </div>
+
+        <span class="management-data-label">
+            <i class="bi bi-database me-1"></i>
+            Current records
+        </span>
+
+    </div>
+
+
+    <div class="row g-3 mb-4">
+
+        <!-- TOTAL APPLICANTS -->
+
+        <div class="col-6 col-xl-4">
+
+            <article class="management-stat">
+
+                <div class="management-stat-icon stat-blue">
+                    <i class="bi bi-people"></i>
+                </div>
+
+                <div class="management-stat-content">
+
+                    <span>Total Applicants</span>
+
+                    <strong>{{ stats.total }}</strong>
+
+                    <small>All application records</small>
+
+                </div>
+
+            </article>
+
+        </div>
+
+
+        <!-- QUALIFIED -->
+
+        <div class="col-6 col-xl-4">
+
+            <article class="management-stat">
+
+                <div class="management-stat-icon stat-green">
+                    <i class="bi bi-patch-check"></i>
+                </div>
+
+                <div class="management-stat-content">
+
+                    <span>Qualified</span>
+
+                    <strong class="management-positive">
+                        {{ stats.qualified }}
+                    </strong>
+
+                    <small>Meets eligibility criteria</small>
+
+                </div>
+
+            </article>
+
+        </div>
+
+
+        <!-- NOT QUALIFIED -->
+
+        <div class="col-6 col-xl-4">
+
+            <article class="management-stat">
+
+                <div class="management-stat-icon stat-red">
+                    <i class="bi bi-person-x"></i>
+                </div>
+
+                <div class="management-stat-content">
+
+                    <span>Not Qualified</span>
+
+                    <strong class="management-negative">
+                        {{ stats.not_qualified }}
+                    </strong>
+
+                    <small>Requirements not met</small>
+
+                </div>
+
+            </article>
+
+        </div>
+
+
+        <!-- AWAITING DECISION -->
+
+        <div class="col-6 col-xl-4">
+
+            <article class="management-stat">
+
+                <div class="management-stat-icon stat-gold">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+
+                <div class="management-stat-content">
+
+                    <span>Awaiting Decision</span>
+
+                    <strong class="management-warning">
+                        {{ stats.pending }}
+                    </strong>
+
+                    <small>Pending final decision</small>
+
+                </div>
+
+            </article>
+
+        </div>
+
+
+        <!-- APPROVED -->
+
+        <div class="col-6 col-xl-4">
+
+            <article class="management-stat">
+
+                <div class="management-stat-icon stat-green">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+                <div class="management-stat-content">
+
+                    <span>Approved</span>
+
+                    <strong class="management-positive">
+                        {{ stats.approved }}
+                    </strong>
+
+                    <small>Approved applications</small>
+
+                </div>
+
+            </article>
+
+        </div>
+
+
+        <!-- REJECTED -->
+
+        <div class="col-6 col-xl-4">
+
+            <article class="management-stat">
+
+                <div class="management-stat-icon stat-red">
+                    <i class="bi bi-x-circle"></i>
+                </div>
+
+                <div class="management-stat-content">
+
+                    <span>Rejected</span>
+
+                    <strong class="management-negative">
+                        {{ stats.rejected }}
+                    </strong>
+
+                    <small>Rejected applications</small>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         ANALYTICS OVERVIEW
+         ===================================== -->
+
+    <div class="row g-4 mb-4">
+
+        <!-- ELIGIBILITY OVERVIEW -->
+
+        <div class="col-lg-6">
+
+            <article class="management-panel h-100">
+
+                <div class="management-panel-header">
+
+                    <div>
+
+                        <h2>
+                            <i class="bi bi-pie-chart me-2"></i>
+                            Eligibility Overview
+                        </h2>
+
+                        <p>
+                            Distribution of screening results.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                {% if total > 0 %}
+
+                    <div class="eligibility-chart-layout">
+
+                        <!-- DONUT CHART -->
+
+                        <div class="management-donut"
+                             data-qualified="{{ qualified_pct }}"
+                             role="img"
+                             aria-label="{{ '%.1f'|format(qualified_pct) }} percent qualified">
+
+                            <div class="management-donut-center">
+
+                                <strong>
+                                    {{ "%.1f"|format(qualified_pct) }}%
+                                </strong>
+
+                                <small>Qualified</small>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- CHART LEGEND -->
+
+                        <div class="management-chart-legend">
+
+                            <div class="management-legend-item">
+
+                                <span class="legend-dot legend-green"></span>
+
+                                <div>
+                                    <span>Qualified</span>
+                                    <strong>{{ stats.qualified }}</strong>
+                                </div>
+
+                            </div>
+
+
+                            <div class="management-legend-item">
+
+                                <span class="legend-dot legend-red"></span>
+
+                                <div>
+                                    <span>Not Qualified</span>
+                                    <strong>{{ stats.not_qualified }}</strong>
+                                </div>
+
+                            </div>
+
+
+                            <div class="management-legend-total">
+
+                                <span>Total Applications</span>
+
+                                <strong>{{ total }}</strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="management-empty-chart">
+
+                        <i class="bi bi-pie-chart"></i>
+
+                        <p>No application data available yet.</p>
+
+                    </div>
+
+                {% endif %}
+
+
+                <div class="management-chart-note">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    <span>
+                        Eligibility is based on the current
+                        scholarship screening criteria.
+                    </span>
+
+                </div>
+
+            </article>
+
+        </div>
+
+
+        <!-- APPLICATION STATUS DISTRIBUTION -->
+
+        <div class="col-lg-6">
+
+            <article class="management-panel h-100">
+
+                <div class="management-panel-header">
+
+                    <div>
+
+                        <h2>
+                            <i class="bi bi-bar-chart me-2"></i>
+                            Application Status
+                        </h2>
+
+                        <p>
+                            Overview of application decisions.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="management-status-chart">
+
+                    <!-- AWAITING DECISION -->
+
+                    <div class="management-chart-row">
+
+                        <div class="management-chart-label">
+
+                            <span>
+
+                                <span class="legend-dot legend-gold"></span>
+
+                                Awaiting Decision
+
+                            </span>
+
+                            <strong>
+
+                                {{ stats.pending }}
+
+                                <small>
+                                    ({{ "%.1f"|format(pending_pct) }}%)
+                                </small>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="management-progress"
+                             role="progressbar"
+                             aria-label="Awaiting decision"
+                             aria-valuenow="{{ pending_pct }}"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+
+                            <div class="management-progress-fill fill-gold"
+                                 data-width="{{ pending_pct }}">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- APPROVED -->
+
+                    <div class="management-chart-row">
+
+                        <div class="management-chart-label">
+
+                            <span>
+
+                                <span class="legend-dot legend-green"></span>
+
+                                Approved
+
+                            </span>
+
+                            <strong>
+
+                                {{ stats.approved }}
+
+                                <small>
+                                    ({{ "%.1f"|format(approved_pct) }}%)
+                                </small>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="management-progress"
+                             role="progressbar"
+                             aria-label="Approved applications"
+                             aria-valuenow="{{ approved_pct }}"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+
+                            <div class="management-progress-fill fill-green"
+                                 data-width="{{ approved_pct }}">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- REJECTED -->
+
+                    <div class="management-chart-row">
+
+                        <div class="management-chart-label">
+
+                            <span>
+
+                                <span class="legend-dot legend-red"></span>
+
+                                Rejected
+
+                            </span>
+
+                            <strong>
+
+                                {{ stats.rejected }}
+
+                                <small>
+                                    ({{ "%.1f"|format(rejected_pct) }}%)
+                                </small>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="management-progress"
+                             role="progressbar"
+                             aria-label="Rejected applications"
+                             aria-valuenow="{{ rejected_pct }}"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+
+                            <div class="management-progress-fill fill-red"
+                                 data-width="{{ rejected_pct }}">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="management-chart-note">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    <span>
+                        Application statistics reflect the
+                        current records in the system.
+                    </span>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         QUICK ACTIONS
+         ===================================== -->
+
+    <div class="management-section-heading">
+
+        <div>
+
+            <h2>Quick Actions</h2>
+
+            <p>
+                Access frequently used management features.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="row g-3 mb-4">
+
+        <!-- MANAGE APPLICATIONS -->
+
+        <div class="col-md-6 col-xl-3">
+
+            <a href="{{ url_for('admin_applications') }}"
+               class="management-quick-action">
+
+                <div class="quick-action-icon">
+                    <i class="bi bi-folder2-open"></i>
+                </div>
+
+                <strong>Applications</strong>
+
+                <small>
+                    Review submitted applications.
+                </small>
+
+                <span class="quick-action-link">
+
+                    Manage applications
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </span>
+
+            </a>
+
+        </div>
+
+
+        <!-- RANKINGS -->
+
+        <div class="col-md-6 col-xl-3">
+
+            <a href="{{ url_for('rankings') }}"
+               class="management-quick-action">
+
+                <div class="quick-action-icon">
+                    <i class="bi bi-trophy"></i>
+                </div>
+
+                <strong>Rankings</strong>
+
+                <small>
+                    View scholarship applicant scores.
+                </small>
+
+                <span class="quick-action-link">
+
+                    View rankings
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </span>
+
+            </a>
+
+        </div>
+
+
+        <!-- SETTINGS -->
+
+        <div class="col-md-6 col-xl-3">
+
+            <a href="{{ url_for('admin_settings') }}"
+               class="management-quick-action">
+
+                <div class="quick-action-icon">
+                    <i class="bi bi-sliders"></i>
+                </div>
+
+                <strong>Criteria &amp; Weights</strong>
+
+                <small>
+                    Manage scholarship requirements.
+                </small>
+
+                <span class="quick-action-link">
+
+                    Manage criteria
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </span>
+
+            </a>
+
+        </div>
+
+
+        <!-- PROCESSING PIPELINE -->
+
+        <div class="col-md-6 col-xl-3">
+
+            <a href="{{ url_for('pipeline_page') }}"
+               class="management-quick-action">
+
+                <div class="quick-action-icon">
+                    <i class="bi bi-diagram-3"></i>
+                </div>
+
+                <strong>Processing Pipeline</strong>
+
+                <small>
+                    Monitor application processing.
+                </small>
+
+                <span class="quick-action-link">
+
+                    View pipeline
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </span>
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         TOP RANKED APPLICANTS
+         ===================================== -->
+
+    <article class="management-panel management-table-panel">
+
+        <div class="management-panel-header">
+
+            <div>
+
+                <h2>
+                    <i class="bi bi-trophy me-2"></i>
+                    Top Ranked Applicants
+                </h2>
+
+                <p>
+                    Applicants ranked using the current
+                    scholarship scoring criteria.
+                </p>
+
+            </div>
+
+            <a class="btn btn-outline-primary btn-sm"
+               href="{{ url_for('rankings') }}">
+
+                View Full Rankings
+
+                <i class="bi bi-arrow-right ms-1"></i>
+
+            </a>
+
+        </div>
+
+
+        <!-- SCORING WEIGHTS -->
+
+        <div class="management-weight-summary">
+
+            <div>
+
+                <i class="bi bi-book"></i>
+
+                <span>Academic Weight</span>
+
+                <strong>
+                    {{ criteria.academic_weight|int }}%
+                </strong>
+
+            </div>
+
+            <div>
+
+                <i class="bi bi-wallet2"></i>
+
+                <span>Financial Need</span>
+
+                <strong>
+                    {{ criteria.financial_weight|int }}%
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- RANKINGS TABLE -->
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0 management-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th scope="col">Rank</th>
+                        <th scope="col">Applicant</th>
+                        <th scope="col">GWA</th>
+                        <th scope="col">Income</th>
+                        <th scope="col">Eligibility</th>
+                        <th scope="col">Score</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for r in ranked %}
+
+                        <tr>
+
+                            <!-- RANK -->
+
+                            <td>
+
+                                <span class="management-rank
+                                    {% if r.rank == 1 %}rank-first
+                                    {% elif r.rank == 2 %}rank-second
+                                    {% elif r.rank == 3 %}rank-third
+                                    {% endif %}">
+
+                                    {{ r.rank }}
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- APPLICANT NAME -->
+
+                            <td>
+
+                                <div class="management-applicant">
+
+                                    <div class="management-avatar">
+
+                                        {{ r.full_name[:1]|upper }}
+
+                                    </div>
+
+                                    <strong>
+                                        {{ r.full_name }}
+                                    </strong>
+
+                                </div>
+
+                            </td>
+
+
+                            <!-- GWA -->
+
+                            <td>
+                                {{ "%.2f"|format(r.gwa) }}
+                            </td>
+
+
+                            <!-- ANNUAL INCOME -->
+
+                            <td>
+                                {{ r.annual_income|peso }}
+                            </td>
+
+
+                            <!-- ELIGIBILITY -->
+
+                            <td>
+                                {{ eligibility_badge(r.eligible) }}
+                            </td>
+
+
+                            <!-- SCORE -->
+
+                            <td>
+
+                                <strong class="management-score">
+
+                                    {{ "%.2f"|format(r.total_score) }}
+
+                                </strong>
+
+                            </td>
+
+
+                            <!-- APPLICATION STATUS -->
+
+                            <td>
+                                {{ status_badge(r.status) }}
+                            </td>
+
+
+                            <!-- REVIEW ACTION -->
+
+                            <td>
+
+                                <a class="btn btn-sm management-review-btn"
+                                   href="{{ url_for('admin_application_detail', application_id=r.id) }}">
+
+                                    <i class="bi bi-eye me-1"></i>
+
+                                    Review
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+
+                            <td colspan="8">
+
+                                <div class="management-empty-table">
+
+                                    <div class="empty-table-icon">
+
+                                        <i class="bi bi-trophy"></i>
+
+                                    </div>
+
+                                    <h3>No qualified applicants yet</h3>
+
+                                    <p>
+                                        Qualified applicants will appear
+                                        here when ranking data is available.
+                                    </p>
+
+                                    <a href="{{ url_for('admin_applications') }}"
+                                       class="btn btn-outline-primary btn-sm">
+
+                                        View Applications
+
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- TABLE FOOTER -->
+
+        <div class="management-table-footer">
+
+            <span>
+
+                <i class="bi bi-info-circle me-1"></i>
+
+                Rankings are based on current scoring criteria.
+
+            </span>
+
+            <a href="{{ url_for('rankings') }}">
+
+                View all rankings
+
+                <i class="bi bi-arrow-right ms-1"></i>
+
+            </a>
+
+        </div>
+
+    </article>
+
+</section>
+
+{% endblock %}
+
+
+<!-- =====================================
+     DASHBOARD CHART JAVASCRIPT
+     ===================================== -->
+
+{% block extra_js %}
+
+{{ super() }}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Keep chart percentages between 0 and 100.
+    function normalizePercentage(value) {
+
+        const number = Number(value);
+
+        if (!Number.isFinite(number)) {
+            return 0;
+        }
+
+        return Math.min(100, Math.max(0, number));
+
+    }
+
+
+    // Initialize application status progress bars.
+    const progressBars = document.querySelectorAll(
+        ".management-progress-fill[data-width]"
+    );
+
+    progressBars.forEach(function (bar) {
+
+        const percentage = normalizePercentage(
+            bar.dataset.width
+        );
+
+        bar.style.width = percentage + "%";
+
+    });
+
+
+    // Initialize eligibility donut chart.
+    const donutCharts = document.querySelectorAll(
+        ".management-donut[data-qualified]"
+    );
+
+    donutCharts.forEach(function (chart) {
+
+        const percentage = normalizePercentage(
+            chart.dataset.qualified
+        );
+
+        chart.style.setProperty(
+            "--qualified-pct",
+            percentage + "%"
+        );
+
+    });
+
+});
+
+</script>
+
 {% endblock %}

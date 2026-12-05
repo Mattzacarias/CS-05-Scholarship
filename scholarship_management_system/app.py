@@ -574,7 +574,7 @@ def committee_review(review_id):
         except (ValueError, db.DatabaseError) as error:
             flash(str(error), "danger")
 
-    
+
     # Retrieve previous evaluation and return instructions.
     previous_review = None
     return_instruction = None
@@ -972,7 +972,7 @@ def api_applications():
     clean, errors = scoring.validate_application(payload)
     if errors:
         return jsonify({"error": "Please correct the application fields.", "fields": errors}), 400
-    
+
     existing = db.get_application_by_user(
         g.user["id"]
     )

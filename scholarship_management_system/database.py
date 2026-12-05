@@ -678,7 +678,7 @@ def record_decision(
                 "This review cycle has changed. "
                 "Please reopen the latest evaluation."
             )
-        
+
         # A conflict declared after submission must trigger independent re-evaluation.
         if decision != "Returned" and has_review_conflict(
             conn, application_id, review["committee_member_id"]

@@ -1,262 +1,236 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+{% extends "admin_base.html" %}
 
-    <title>Coordinator Dashboard | DAYEWISKO</title>
+{% block title %}
+Coordinator Dashboard | DAYEWISKO
+{% endblock %}
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+{% block admin_content %}
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f3f6f7;
-            color: #102c3c;
-        }
+<section class="coordinator-page unified-portal">
 
-        nav {
-            background: #102c3c;
-            color: white;
-            padding: 18px 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-            border-bottom: 3px solid #d9b76d;
-        }
+    <!-- WELCOME BANNER -->
 
-        .brand {
-            color: #d9b76d;
-            font-size: 21px;
-            font-weight: bold;
-        }
+    <div class="portal-welcome">
 
-        .container {
-            width: 92%;
-            max-width: 1400px;
-            margin: 30px auto;
-        }
+        <div class="portal-welcome-content">
 
-        .stats {
-            display: grid;
-            grid-template-columns:
-                repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            margin: 25px 0;
-        }
-
-        .card {
-            background: white;
-            border: 1px solid #dce3e8;
-            border-radius: 10px;
-            padding: 22px;
-            margin-bottom: 20px;
-        }
-
-        .number {
-            font-size: 34px;
-            font-weight: bold;
-        }
-
-        .table-wrapper {
-            overflow-x: auto;
-        }
-
-        table {
-            border-collapse: collapse;
-            width: 100%;
-        }
-
-        th, td {
-            padding: 15px;
-            text-align: left;
-            border-bottom: 1px solid #e5e7eb;
-        }
-
-        th {
-            background: #102c3c;
-            color: white;
-        }
-
-        .btn, button {
-            display: inline-block;
-            background: #102c3c;
-            color: white;
-            padding: 11px 16px;
-            border: none;
-            border-radius: 6px;
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        .btn:hover, button:hover {
-            background: #24495d;
-        }
-
-        .logout {
-            background: transparent;
-            border: 1px solid white;
-        }
-
-        .services {
-            display: grid;
-            grid-template-columns:
-                repeat(auto-fit, minmax(230px, 1fr));
-            gap: 15px;
-        }
-
-        .service {
-            display: block;
-            border: 1px solid #dce3e8;
-            border-left: 4px solid #d9b76d;
-            padding: 18px;
-            border-radius: 6px;
-            text-decoration: none;
-            color: #102c3c;
-        }
-
-        .service:hover {
-            background: #f3f6f7;
-        }
-
-        .service small {
-            display: block;
-            color: #64748b;
-            margin-top: 8px;
-            line-height: 1.5;
-        }
-
-        .positive {
-            color: #166534;
-            font-weight: bold;
-        }
-
-        .negative {
-            color: #991b1b;
-            font-weight: bold;
-        }
-
-        .message {
-            background: #e8f1ff;
-            padding: 15px;
-            border-radius: 6px;
-            margin-bottom: 20px;
-        }
-
-        .empty {
-            padding: 25px;
-            text-align: center;
-            color: #64748b;
-        }
-    </style>
-</head>
-
-<body>
-
-<nav>
-
-    <span class="brand">DAYEWISKO</span>
-
-    <span>
-        Scholarship Coordinator |
-        {{ g.user["full_name"] }}
-    </span>
-
-    <form method="POST"
-          action="{{ url_for('logout') }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-        <button class="logout">Logout</button>
-
-    </form>
-
-</nav>
-
-<div class="container">
-
-    <h1>Scholarship Coordinator Dashboard</h1>
-
-    <p>
-        Review committee recommendations,
-        manage scholarship applications,
-        and make final decisions.
-    </p>
-
-    {% with messages = get_flashed_messages(
-        with_categories=true
-    ) %}
-        {% for category, message in messages %}
-            <div class="message">
-                {{ message }}
+            <div class="portal-eyebrow">
+                <i class="bi bi-shield-check"></i>
+                SCHOLARSHIP MANAGEMENT PORTAL
             </div>
-        {% endfor %}
-    {% endwith %}
 
-    <div class="stats">
+            <h1>Coordinator Dashboard</h1>
 
-        <div class="card">
-            <div class="number">
-                {{ stats.total }}
-            </div>
-            <p>Total Applications</p>
+            <p>
+                Welcome, {{ g.user["full_name"] }}.
+                Review committee recommendations, manage
+                scholarship applications, and finalize
+                scholarship decisions.
+            </p>
+
         </div>
 
-        <div class="card">
-            <div class="number">
-                {{ queue | length }}
-            </div>
-            <p>Awaiting Final Decision</p>
-        </div>
-
-        <div class="card">
-            <div class="number positive">
-                {{ stats.approved }}
-            </div>
-            <p>Approved Applications</p>
-        </div>
-
-        <div class="card">
-            <div class="number negative">
-                {{ stats.rejected }}
-            </div>
-            <p>Rejected Applications</p>
+        <div class="portal-welcome-icon">
+            <i class="bi bi-person-check"></i>
         </div>
 
     </div>
 
-    <div class="card" id="coordinator-queue">
 
-        <h2>Applications Awaiting Final Decision</h2>
+    <!-- STATISTICS CARDS -->
 
-        <p>
-            Applications with completed
-            committee evaluations.
-        </p>
+    <div class="row g-3 mb-4">
+
+        <!-- TOTAL APPLICATIONS -->
+
+        <div class="col-12 col-sm-6 col-xl-3">
+
+            <article class="portal-stat-card">
+
+                <div class="portal-stat-icon portal-icon-blue">
+                    <i class="bi bi-folder2-open"></i>
+                </div>
+
+                <div class="portal-stat-content">
+
+                    <span>Total Applications</span>
+
+                    <strong>{{ stats.total }}</strong>
+
+                    <small>All submitted applications</small>
+
+                </div>
+
+            </article>
+
+        </div>
+
+
+        <!-- AWAITING FINAL DECISION -->
+
+        <div class="col-12 col-sm-6 col-xl-3">
+
+            <article class="portal-stat-card">
+
+                <div class="portal-stat-icon portal-icon-gold">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+
+                <div class="portal-stat-content">
+
+                    <span>Awaiting Final Decision</span>
+
+                    <strong>{{ queue|length }}</strong>
+
+                    <small>Ready for your review</small>
+
+                </div>
+
+            </article>
+
+        </div>
+
+
+        <!-- APPROVED APPLICATIONS -->
+
+        <div class="col-12 col-sm-6 col-xl-3">
+
+            <article class="portal-stat-card">
+
+                <div class="portal-stat-icon portal-icon-green">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+                <div class="portal-stat-content">
+
+                    <span>Approved Applications</span>
+
+                    <strong class="text-success">
+                        {{ stats.approved }}
+                    </strong>
+
+                    <small>Successfully approved</small>
+
+                </div>
+
+            </article>
+
+        </div>
+
+
+        <!-- REJECTED APPLICATIONS -->
+
+        <div class="col-12 col-sm-6 col-xl-3">
+
+            <article class="portal-stat-card">
+
+                <div class="portal-stat-icon portal-icon-red">
+                    <i class="bi bi-x-circle"></i>
+                </div>
+
+                <div class="portal-stat-content">
+
+                    <span>Rejected Applications</span>
+
+                    <strong class="text-danger">
+                        {{ stats.rejected }}
+                    </strong>
+
+                    <small>Applications not approved</small>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </div>
+
+
+    <!-- QUICK NAVIGATION -->
+
+    <div class="portal-quick-nav">
+
+        <a href="#coordinator-queue">
+
+            <i class="bi bi-clipboard-check"></i>
+            Review Queue
+
+        </a>
+
+        <a href="{{ url_for('admin_applications') }}">
+
+            <i class="bi bi-folder2-open"></i>
+            All Applications
+
+        </a>
+
+        <a href="{{ url_for('rankings') }}">
+
+            <i class="bi bi-trophy"></i>
+            Rankings
+
+        </a>
+
+        <a href="#coordinator-services">
+
+            <i class="bi bi-grid"></i>
+            Management Services
+
+        </a>
+
+    </div>
+
+
+    <!-- COORDINATOR REVIEW QUEUE -->
+
+    <article class="portal-panel"
+             id="coordinator-queue">
+
+        <div class="portal-panel-header">
+
+            <div class="portal-heading-icon">
+                <i class="bi bi-clipboard-check"></i>
+            </div>
+
+            <div>
+
+                <h2>Applications Awaiting Final Decision</h2>
+
+                <p>
+                    Applications with completed committee
+                    evaluations.
+                </p>
+
+            </div>
+
+            <span class="portal-count ms-auto">
+                {{ queue|length }} awaiting decision
+            </span>
+
+        </div>
+
 
         {% if queue %}
 
-        <div class="table-wrapper">
+        <div class="table-responsive">
 
-            <table>
+            <table class="table align-middle mb-0 portal-table">
 
                 <thead>
+
                     <tr>
-                        <th>Application ID</th>
-                        <th>Applicant</th>
-                        <th>GWA</th>
-                        <th>Eligibility</th>
-                        <th>Recommendation</th>
-                        <th>Committee Member</th>
-                        <th>Cycle</th>
-                        <th>Action</th>
+                        <th scope="col">Application ID</th>
+                        <th scope="col">Applicant</th>
+                        <th scope="col">GWA</th>
+                        <th scope="col">Eligibility</th>
+                        <th scope="col">Recommendation</th>
+                        <th scope="col">Committee Member</th>
+                        <th scope="col">Cycle</th>
+                        <th scope="col">Action</th>
                     </tr>
+
                 </thead>
 
                 <tbody>
@@ -265,41 +239,135 @@
 
                     <tr>
 
-                        <td>APP-{{ item.id }}</td>
-
-                        <td>{{ item.full_name }}</td>
-
-                        <td>{{ item.gwa }}</td>
+                        <!-- APPLICATION ID -->
 
                         <td>
-                            {{ item.eligibility_result }}
-                        </td>
 
-                        <td>
-                            <span class="{{
-                                'positive'
-                                if item.recommendation
-                                == 'Recommend Approval'
-                                else 'negative'
-                            }}">
-                                {{ item.recommendation }}
+                            <span class="portal-reference">
+                                APP-{{ item.id }}
                             </span>
+
                         </td>
 
-                        <td>
-                            {{ item.committee_member_name }}
-                        </td>
 
-                        <td>{{ item.review_cycle }}</td>
+                        <!-- APPLICANT -->
 
                         <td>
 
-                            <a class="btn"
-                               href="{{ url_for(
-                                   'coordinator_review',
-                                   review_id=item.review_id
-                               ) }}">
+                            <div class="portal-person">
 
+                                <span class="portal-person-avatar">
+                                    {{ item.full_name[0]|upper }}
+                                </span>
+
+                                <strong>
+                                    {{ item.full_name }}
+                                </strong>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- GWA -->
+
+                        <td class="fw-semibold">
+                            {{ item.gwa }}
+                        </td>
+
+
+                        <!-- ELIGIBILITY -->
+
+                        <td>
+
+                            <span class="portal-status portal-status-info">
+
+                                {{ item.eligibility_result }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- COMMITTEE RECOMMENDATION -->
+
+                        <td>
+
+                            {% if item.recommendation == 'Recommend Approval' %}
+
+                                <span class="portal-status portal-status-success">
+
+                                    <i class="bi bi-check-circle me-1"></i>
+
+                                    {{ item.recommendation }}
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="portal-status portal-status-danger">
+
+                                    {{ item.recommendation }}
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- COMMITTEE MEMBER -->
+
+                        <td>
+
+                            <div class="portal-person">
+
+                                <span class="portal-person-avatar">
+
+                                    {% if item.committee_member_name %}
+                                        {{ item.committee_member_name[0]|upper }}
+                                    {% else %}
+                                        C
+                                    {% endif %}
+
+                                </span>
+
+                                <span>
+                                    {{ item.committee_member_name }}
+                                </span>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- REVIEW CYCLE -->
+
+                        <td>
+
+                            <span class="portal-status portal-status-info">
+                                Cycle {{ item.review_cycle }}
+                            </span>
+
+                            {% if item.review_cycle > 1 %}
+
+                                <span class="portal-status portal-status-warning mt-1">
+                                    Re-evaluation
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- REVIEW ACTION -->
+
+                        <td>
+
+                            <a class="btn portal-btn-primary btn-sm"
+                               href="{{ url_for('coordinator_review', review_id=item.review_id) }}">
+
+                                <i class="bi bi-eye me-1"></i>
                                 Review Evaluation
 
                             </a>
@@ -318,91 +386,258 @@
 
         {% else %}
 
-            <div class="empty">
-                No applications awaiting final decision.
+            <div class="portal-empty">
+
+                <i class="bi bi-clipboard-check"></i>
+
+                <h3>No applications awaiting final decision</h3>
+
+                <p>
+                    Completed committee evaluations will
+                    appear here when ready for your review.
+                </p>
+
             </div>
 
         {% endif %}
 
-    </div>
+    </article>
 
-    <div class="card">
 
-        <h2>Coordinator Services</h2>
+    <!-- COORDINATOR SERVICES -->
 
-        <div class="services">
+    <article class="portal-panel"
+             id="coordinator-services">
 
-            <a class="service"
+        <div class="portal-panel-header">
+
+            <div class="portal-heading-icon">
+                <i class="bi bi-grid"></i>
+            </div>
+
+            <div>
+
+                <h2>Coordinator Services</h2>
+
+                <p>
+                    Access scholarship management tools
+                    and administrative services.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="portal-services-grid">
+
+
+            <!-- ALL APPLICATIONS -->
+
+            <a class="portal-service-card"
                href="{{ url_for('admin_applications') }}">
 
-                <strong>All Applications</strong>
+                <div class="portal-stat-icon portal-icon-blue">
 
-                <small>
-                    Browse scholarship applications.
-                </small>
+                    <i class="bi bi-folder2-open"></i>
+
+                </div>
+
+                <div class="portal-service-content">
+
+                    <h3>All Applications</h3>
+
+                    <p>
+                        Browse and monitor all submitted
+                        scholarship applications.
+                    </p>
+
+                    <span>
+                        View Applications
+                        <i class="bi bi-arrow-right"></i>
+                    </span>
+
+                </div>
 
             </a>
 
-            <a class="service"
+
+            <!-- APPLICANT RANKINGS -->
+
+            <a class="portal-service-card"
                href="{{ url_for('rankings') }}">
 
-                <strong>Applicant Rankings</strong>
+                <div class="portal-stat-icon portal-icon-gold">
 
-                <small>
-                    View qualified and ranked applicants.
-                </small>
+                    <i class="bi bi-trophy"></i>
+
+                </div>
+
+                <div class="portal-service-content">
+
+                    <h3>Applicant Rankings</h3>
+
+                    <p>
+                        View qualified applicants and their
+                        scholarship scores.
+                    </p>
+
+                    <span>
+                        View Rankings
+                        <i class="bi bi-arrow-right"></i>
+                    </span>
+
+                </div>
 
             </a>
 
-            <a class="service"
+
+            <!-- SCHOLARSHIP SETTINGS -->
+
+            <a class="portal-service-card"
                href="{{ url_for('admin_settings') }}">
 
-                <strong>Scholarship Settings</strong>
+                <div class="portal-stat-icon portal-icon-blue">
 
-                <small>
-                    Manage eligibility and scoring weights.
-                </small>
+                    <i class="bi bi-sliders"></i>
+
+                </div>
+
+                <div class="portal-service-content">
+
+                    <h3>Scholarship Settings</h3>
+
+                    <p>
+                        Manage eligibility requirements,
+                        criteria, and scoring weights.
+                    </p>
+
+                    <span>
+                        Manage Settings
+                        <i class="bi bi-arrow-right"></i>
+                    </span>
+
+                </div>
 
             </a>
 
-            <a class="service"
+
+            <!-- AUDIT TRAIL -->
+
+            <a class="portal-service-card"
                href="{{ url_for('audit_trail') }}">
 
-                <strong>Audit Trail</strong>
+                <div class="portal-stat-icon portal-icon-green">
 
-                <small>
-                    View recorded coordinator decisions.
-                </small>
+                    <i class="bi bi-clock-history"></i>
+
+                </div>
+
+                <div class="portal-service-content">
+
+                    <h3>Audit Trail</h3>
+
+                    <p>
+                        Monitor system activities and
+                        recorded scholarship decisions.
+                    </p>
+
+                    <span>
+                        View Activity History
+                        <i class="bi bi-arrow-right"></i>
+                    </span>
+
+                </div>
 
             </a>
 
-            <a class="service"
+
+            <!-- SCREENING PIPELINE -->
+
+            <a class="portal-service-card"
                href="{{ url_for('pipeline_page') }}">
 
-                <strong>Screening Pipeline</strong>
+                <div class="portal-stat-icon portal-icon-gold">
 
-                <small>
-                    Run the scholarship screening pipeline.
-                </small>
+                    <i class="bi bi-bezier2"></i>
+
+                </div>
+
+                <div class="portal-service-content">
+
+                    <h3>Screening Pipeline</h3>
+
+                    <p>
+                        Process scholarship applications
+                        through the screening pipeline.
+                    </p>
+
+                    <span>
+                        Open Pipeline
+                        <i class="bi bi-arrow-right"></i>
+                    </span>
+
+                </div>
 
             </a>
 
-            <a class="service"
+
+            <!-- SCREENING OVERVIEW -->
+
+            <a class="portal-service-card"
                href="{{ url_for('admin_overview') }}">
 
-                <strong>Screening Overview</strong>
+                <div class="portal-stat-icon portal-icon-blue">
 
-                <small>
-                    View the original dashboard and statistics.
-                </small>
+                    <i class="bi bi-bar-chart-line"></i>
+
+                </div>
+
+                <div class="portal-service-content">
+
+                    <h3>Screening Overview</h3>
+
+                    <p>
+                        Review screening statistics,
+                        eligibility, and overall results.
+                    </p>
+
+                    <span>
+                        View Overview
+                        <i class="bi bi-arrow-right"></i>
+                    </span>
+
+                </div>
 
             </a>
 
         </div>
 
+    </article>
+
+
+    <!-- COORDINATOR WORKFLOW POLICY -->
+
+    <div class="portal-information">
+
+        <i class="bi bi-info-circle"></i>
+
+        <div>
+
+            <strong>Scholarship Coordinator Policy</strong>
+
+            <p>
+                The Scholarship Coordinator is responsible
+                for reviewing completed committee evaluations
+                and making the final scholarship decision.
+                Applications requiring further evaluation may
+                be returned to the shared committee queue.
+            </p>
+
+        </div>
+
     </div>
 
-</div>
+</section>
 
-</body>
-</html>
+{% endblock %}

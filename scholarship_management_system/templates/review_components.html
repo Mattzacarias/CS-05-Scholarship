@@ -1,0 +1,233 @@
+
+{% macro panel_header(title, description, icon) %}
+
+<div class="portal-panel-header">
+
+    <div class="portal-heading-icon">
+        <i class="bi {{ icon }}"></i>
+    </div>
+
+    <div>
+        <h2>{{ title }}</h2>
+        <p>{{ description }}</p>
+    </div>
+
+</div>
+
+{% endmacro %}
+
+
+{% macro info_row(label, value) %}
+
+<div class="portal-info-row">
+
+    <span>{{ label }}</span>
+
+    <strong>{{ value }}</strong>
+
+</div>
+
+{% endmacro %}
+
+
+{% macro applicant_information(review, show_status=false) %}
+
+<article class="portal-panel">
+
+    {{ panel_header(
+        'Applicant Information',
+        'Personal and academic information',
+        'bi-person-vcard'
+    ) }}
+
+    <div class="portal-panel-body">
+
+        <div class="portal-review-profile">
+
+            <div class="portal-profile-avatar">
+                {{ review.full_name[0]|upper }}
+            </div>
+
+            <div>
+                <h3>{{ review.full_name }}</h3>
+                <p>APP-{{ review.id }}</p>
+            </div>
+
+        </div>
+
+        {{ info_row('Full Name', review.full_name) }}
+        {{ info_row('Email', review.email) }}
+        {{ info_row('Contact Number', review.contact_number) }}
+        {{ info_row('Address', review.address) }}
+        {{ info_row('Course', review.course) }}
+        {{ info_row('Year Level', review.year_level) }}
+        {{ info_row('GWA', review.gwa) }}
+        {{ info_row('Annual Family Income', review.annual_income|peso) }}
+
+        {% if show_status %}
+
+            {{ info_row('Review Status', review.review_status) }}
+
+        {% endif %}
+
+    </div>
+
+</article>
+
+{% endmacro %}
+
+
+{% macro screening_information(result, rank, coordinator=false) %}
+
+<article class="portal-panel">
+
+    {{ panel_header(
+        'Automated Screening',
+        'Eligibility assessment and scholarship scores',
+        'bi-clipboard-data'
+    ) }}
+
+    <div class="portal-panel-body">
+
+        {% if result.eligible %}
+
+            <div class="portal-result portal-result-success">
+
+                <i class="bi bi-check-circle-fill"></i>
+
+                <div>
+
+                    <strong>Qualified</strong>
+
+                    <p>
+                        Applicant meets the current
+                        scholarship criteria.
+                    </p>
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="portal-result portal-result-danger">
+
+                <i class="bi bi-exclamation-circle-fill"></i>
+
+                <div>
+
+                    <strong>Not Qualified</strong>
+
+                    <ul>
+
+                        {% for reason in result.reasons %}
+                            <li>{{ reason }}</li>
+                        {% endfor %}
+
+                    </ul>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+
+        <div class="portal-score-grid">
+
+            {% for label, value, icon in [
+
+                (
+                    'Academic Score',
+                    result.academic_score|default('N/A'),
+                    'bi-book'
+                ),
+
+                (
+                    'Financial Score',
+                    result.financial_score|default('N/A'),
+                    'bi-wallet2'
+                ),
+
+                (
+                    'Total Score',
+                    result.total_score|default('N/A'),
+                    'bi-bar-chart'
+                ),
+
+                (
+                    'Applicant Rank',
+                    rank if rank is not none else 'N/A',
+                    'bi-trophy'
+                )
+
+            ] %}
+
+                <div class="portal-score-card">
+
+                    <i class="bi {{ icon }}"></i>
+
+                    <span>{{ label }}</span>
+
+                    <strong>{{ value }}</strong>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <div class="portal-information mt-3">
+
+            <i class="bi bi-info-circle"></i>
+
+            <div>
+
+                {% if coordinator %}
+
+                    <strong>Current Screening Results</strong>
+
+                    <p>
+                        Screening results reflect the current
+                        scholarship criteria and may differ
+                        from an earlier committee evaluation.
+                    </p>
+
+                {% else %}
+
+                    <strong>Screening Policy</strong>
+
+                    <p>
+                        Automated screening assists the committee.
+                        Final approval belongs to the
+                        Scholarship Coordinator.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</article>
+
+{% endmacro %}
+
+
+{% macro remarks_box(title, remarks) %}
+
+<div class="portal-remarks">
+
+    <h3>
+        <i class="bi bi-chat-left-text me-2"></i>
+        {{ title }}
+    </h3>
+
+    <p>{{ remarks or 'None' }}</p>
+
+</div>
+
+{% endmacro %}

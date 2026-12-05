@@ -1,48 +1,874 @@
+
 {% extends "admin_base.html" %}
 {% from "_macros.html" import status_badge, eligibility_badge %}
-{% block title %}Applicant Rankings{% endblock %}
+
+{% block title %}Scholarship Rankings | DAYEWISKO{% endblock %}
+
 {% block admin_content %}
-<div class="eyebrow">Merit review</div><h3 class="mb-1">Applicant rankings</h3>
-<p class="text-muted">Qualified applicants sorted from highest to lowest total score
-  ({{ criteria.academic_weight|int }}% academic performance + {{ criteria.financial_weight|int }}% financial need).
-  Ties are broken by better GWA, then lower income.</p>
 
-<div class="card shadow-sm mb-4">
-  <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
-      <thead><tr><th>Rank</th><th>Applicant</th><th>GWA</th><th>Annual income</th><th>Eligibility</th><th>Academic</th><th>Financial</th><th>Total score</th><th>Status</th><th></th></tr></thead>
-      <tbody>
-      {% for r in ranked %}
-        <tr>
-          <td><span class="rank-pill">{{ r.rank }}</span></td>
-          <td>{{ r.full_name }}</td><td>{{ "%.2f"|format(r.gwa) }}</td><td>{{ r.annual_income|peso }}</td>
-          <td>{{ eligibility_badge(r.eligible) }}</td>
-          <td>{{ "%.2f"|format(r.academic_score) }}</td><td>{{ "%.2f"|format(r.financial_score) }}</td>
-          <td><strong>{{ "%.2f"|format(r.total_score) }}</strong></td><td>{{ status_badge(r.status) }}</td>
-          <td><a class="btn btn-sm btn-primary" href="{{ url_for('admin_application_detail', application_id=r.id) }}">Decide</a></td>
-        </tr>
-      {% else %}
-        <tr><td colspan="10" class="text-center text-muted py-4">No qualified applicants to rank yet.</td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
+{% set qualified_count = ranked|length %}
+{% set unqualified_count = not_qualified|length %}
+{% set total = qualified_count + unqualified_count %}
 
-<h5 class="text-primary">Not qualified ({{ not_qualified|length }})</h5>
-<div class="card shadow-sm">
-  <div class="table-responsive">
-    <table class="table align-middle mb-0">
-      <thead><tr><th>Applicant</th><th>GWA</th><th>Annual income</th><th>Eligibility</th><th>Reason(s)</th></tr></thead>
-      <tbody>
-      {% for r in not_qualified %}
-        <tr><td>{{ r.full_name }}</td><td>{{ "%.2f"|format(r.gwa) }}</td><td>{{ r.annual_income|peso }}</td>
-          <td>{{ eligibility_badge(r.eligible) }}</td><td class="small">{{ r.reasons|join(' ') }}</td></tr>
-      {% else %}
-        <tr><td colspan="5" class="text-center text-muted py-3">Everyone is qualified.</td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
+<section class="rankings-page">
+
+    <!-- PAGE BANNER -->
+
+    <div class="management-welcome">
+
+        <div class="management-welcome-text">
+
+            <span class="management-eyebrow">
+                <i class="bi bi-trophy me-1"></i>
+                Scholarship Merit Review
+            </span>
+
+            <h1>Scholarship Rankings</h1>
+
+            <p>
+                View applicant rankings based on academic
+                performance and financial need.
+            </p>
+
+        </div>
+
+        <a href="{{ url_for('admin_settings') }}"
+           class="btn btn-brand-gold">
+
+            <i class="bi bi-sliders me-2"></i>
+            Criteria & Weights
+
+        </a>
+
+    </div>
+
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-md-4">
+
+            <article class="management-stat">
+
+                <div class="management-stat-icon stat-blue">
+                    <i class="bi bi-people"></i>
+                </div>
+
+                <div class="management-stat-content">
+
+                    <span>Total Applicants</span>
+
+                    <strong>{{ total }}</strong>
+
+                    <small>All evaluated applications</small>
+
+                </div>
+
+            </article>
+
+        </div>
+
+        <div class="col-6 col-md-4">
+
+            <article class="management-stat">
+
+                <div class="management-stat-icon stat-green">
+                    <i class="bi bi-trophy"></i>
+                </div>
+
+                <div class="management-stat-content">
+
+                    <span>Qualified & Ranked</span>
+
+                    <strong class="management-positive">
+                        {{ qualified_count }}
+                    </strong>
+
+                    <small>Eligible for ranking</small>
+
+                </div>
+
+            </article>
+
+        </div>
+
+        <div class="col-6 col-md-4">
+
+            <article class="management-stat">
+
+                <div class="management-stat-icon stat-red">
+                    <i class="bi bi-person-x"></i>
+                </div>
+
+                <div class="management-stat-content">
+
+                    <span>Not Qualified</span>
+
+                    <strong class="management-negative">
+                        {{ unqualified_count }}
+                    </strong>
+
+                    <small>Excluded from ranking</small>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </div>
+
+
+    <!-- RANKING METHODOLOGY -->
+
+    <article class="ranking-panel mb-4">
+
+        <div class="ranking-panel-header">
+
+            <div class="ranking-heading-icon">
+                <i class="bi bi-calculator"></i>
+            </div>
+
+            <div>
+
+                <h2>Ranking Methodology</h2>
+
+                <p>{{ criteria.type_label }}</p>
+
+            </div>
+
+        </div>
+
+        <div class="ranking-panel-body">
+
+            <div class="row g-4 align-items-center">
+
+                <div class="col-lg-7">
+
+                    <div class="ranking-weight-labels">
+
+                        <div>
+
+                            <span class="ranking-weight-dot academic-dot"></span>
+
+                            Academic Performance
+
+                            <strong>
+                                {{ criteria.academic_weight|int }}%
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span class="ranking-weight-dot financial-dot"></span>
+
+                            Financial Need
+
+                            <strong>
+                                {{ criteria.financial_weight|int }}%
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <div class="ranking-weight-bar"
+                         role="img"
+                         aria-label="Academic weight {{ criteria.academic_weight|int }} percent and financial weight {{ criteria.financial_weight|int }} percent">
+
+                        <div class="ranking-weight-academic"
+                             data-weight="{{ criteria.academic_weight }}">
+                        </div>
+
+                        <div class="ranking-weight-financial"
+                             data-weight="{{ criteria.financial_weight }}">
+                        </div>
+
+                    </div>
+
+                    <p class="ranking-formula">
+
+                        Total Score = Weighted Academic Score
+                        + Weighted Financial Score
+
+                    </p>
+
+                </div>
+
+                <div class="col-lg-5">
+
+                    <div class="ranking-method-note">
+
+                        <i class="bi bi-info-circle"></i>
+
+                        <div>
+
+                            <strong>Tie-Breaking Rules</strong>
+
+                            <p>
+                                Applicants are ranked from highest to
+                                lowest total score. Ties are resolved
+                                using better GWA, followed by lower
+                                annual family income.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </article>
+
+
+    <!-- TOP THREE APPLICANTS -->
+
+    {% if ranked %}
+
+        <div class="ranking-section-heading">
+
+            <div>
+
+                <h2>
+                    <i class="bi bi-award me-1"></i>
+                    Top Ranked Applicants
+                </h2>
+
+                <p>
+                    Applicants with the highest overall scores.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="row g-3 mb-4">
+
+            {% for r in ranked[:3] %}
+
+                <div class="col-12 col-md-4">
+
+                    <article class="ranking-top-card ranking-place-{{ loop.index }}">
+
+                        <div class="ranking-top-header">
+
+                            <span class="ranking-medal">
+
+                                <i class="bi bi-trophy-fill"></i>
+
+                            </span>
+
+                            <span class="ranking-position">
+
+                                Rank {{ r.rank }}
+
+                            </span>
+
+                        </div>
+
+                        <div class="ranking-top-profile">
+
+                            <div class="ranking-avatar">
+
+                                {{ r.full_name[:1]|upper }}
+
+                            </div>
+
+                            <h3>{{ r.full_name }}</h3>
+
+                            {{ status_badge(r.status) }}
+
+                        </div>
+
+                        <div class="ranking-top-score">
+
+                            <span>Total Score</span>
+
+                            <strong>
+                                {{ "%.2f"|format(r.total_score) }}
+                            </strong>
+
+                        </div>
+
+                        <div class="ranking-top-details">
+
+                            <div>
+
+                                <small>GWA</small>
+
+                                <strong>
+                                    {{ "%.2f"|format(r.gwa) }}
+                                </strong>
+
+                            </div>
+
+                            <div>
+
+                                <small>Annual Income</small>
+
+                                <strong>
+                                    {{ r.annual_income|peso }}
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <a href="{{ url_for('admin_application_detail', application_id=r.id) }}"
+                           class="btn btn-outline-primary w-100 mt-3">
+
+                            View Application
+
+                            <i class="bi bi-arrow-right ms-1"></i>
+
+                        </a>
+
+                    </article>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- QUALIFIED APPLICANTS TABLE -->
+
+    <article class="ranking-panel mb-4">
+
+        <div class="ranking-panel-header">
+
+            <div class="ranking-heading-icon">
+                <i class="bi bi-list-ol"></i>
+            </div>
+
+            <div>
+
+                <h2>Qualified Applicant Rankings</h2>
+
+                <p>Ordered by total scholarship score</p>
+
+            </div>
+
+        </div>
+
+
+        <!-- SEARCH TOOLBAR -->
+
+        <div class="ranking-toolbar">
+
+            <div class="ranking-search">
+
+                <i class="bi bi-search"></i>
+
+                <input type="search"
+                       id="rankingSearch"
+                       class="form-control"
+                       placeholder="Search applicant name..."
+                       aria-label="Search ranked applicants"
+                       autocomplete="off">
+
+            </div>
+
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    id="resetRankingSearch">
+
+                <i class="bi bi-arrow-counterclockwise me-1"></i>
+
+                Reset
+
+            </button>
+
+        </div>
+
+        <div class="ranking-results-bar"
+             id="rankingResultCount"
+             role="status"
+             aria-live="polite">
+
+            Showing {{ qualified_count }}
+            of {{ qualified_count }} ranked applicants
+
+        </div>
+
+
+        <!-- RANKING TABLE -->
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0 ranking-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th scope="col">Rank</th>
+                        <th scope="col">Applicant</th>
+                        <th scope="col">GWA</th>
+                        <th scope="col">Annual Income</th>
+                        <th scope="col">Eligibility</th>
+                        <th scope="col">Academic</th>
+                        <th scope="col">Financial</th>
+                        <th scope="col">Total Score</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="rankingTableBody">
+
+                    {% for r in ranked %}
+
+                        <tr class="ranking-record"
+                            data-name="{{ r.full_name }}">
+
+                            <td>
+
+                                <span class="ranking-rank-pill
+                                    {% if r.rank == 1 %}rank-gold
+                                    {% elif r.rank == 2 %}rank-silver
+                                    {% elif r.rank == 3 %}rank-bronze
+                                    {% endif %}">
+
+                                    {{ r.rank }}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <div class="ranking-table-person">
+
+                                    <div class="ranking-small-avatar">
+
+                                        {{ r.full_name[:1]|upper }}
+
+                                    </div>
+
+                                    <strong>{{ r.full_name }}</strong>
+
+                                </div>
+
+                            </td>
+
+                            <td>{{ "%.2f"|format(r.gwa) }}</td>
+
+                            <td>{{ r.annual_income|peso }}</td>
+
+                            <td>{{ eligibility_badge(r.eligible) }}</td>
+
+                            <td>{{ "%.2f"|format(r.academic_score) }}</td>
+
+                            <td>{{ "%.2f"|format(r.financial_score) }}</td>
+
+                            <td>
+
+                                <span class="ranking-score-pill">
+
+                                    {{ "%.2f"|format(r.total_score) }}
+
+                                </span>
+
+                            </td>
+
+                            <td>{{ status_badge(r.status) }}</td>
+
+                            <td>
+
+                                <a href="{{ url_for('admin_application_detail', application_id=r.id) }}"
+                                   class="btn btn-sm btn-outline-primary">
+
+                                    <i class="bi bi-eye me-1"></i>
+
+                                    Review
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+
+                            <td colspan="10">
+
+                                <div class="ranking-empty-state">
+
+                                    <i class="bi bi-trophy"></i>
+
+                                    <h3>No qualified applicants yet</h3>
+
+                                    <p>
+                                        Qualified applicants will
+                                        appear here after evaluation.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                    <tr id="noMatchingRankings" hidden>
+
+                        <td colspan="10">
+
+                            <div class="ranking-empty-state">
+
+                                <i class="bi bi-search"></i>
+
+                                <h3>No matching applicants</h3>
+
+                                <p>Try a different applicant name.</p>
+
+                                <button type="button"
+                                        id="clearRankingSearch"
+                                        class="btn btn-sm btn-outline-primary">
+
+                                    Clear Search
+
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </article>
+
+
+    <!-- NOT QUALIFIED APPLICANTS -->
+
+    <article class="ranking-panel mb-4">
+
+        <div class="ranking-panel-header">
+
+            <div class="ranking-heading-icon ranking-danger-icon">
+
+                <i class="bi bi-person-x"></i>
+
+            </div>
+
+            <div>
+
+               <h2>Not qualified ({{ unqualified_count }})</h2>
+
+<p>
+    Applicants excluded from the ranking list
+</p>
+
+            </div>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table align-middle mb-0 ranking-unqualified-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th scope="col">Applicant</th>
+                        <th scope="col">GWA</th>
+                        <th scope="col">Annual Income</th>
+                        <th scope="col">Eligibility</th>
+                        <th scope="col">Requirements Not Met</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for r in not_qualified %}
+
+                        <tr>
+
+                            <td>
+
+                                <div class="ranking-table-person">
+
+                                    <div class="ranking-small-avatar">
+
+                                        {{ r.full_name[:1]|upper }}
+
+                                    </div>
+
+                                    <strong>{{ r.full_name }}</strong>
+
+                                </div>
+
+                            </td>
+
+                            <td>{{ "%.2f"|format(r.gwa) }}</td>
+
+                            <td>{{ r.annual_income|peso }}</td>
+
+                            <td>{{ eligibility_badge(r.eligible) }}</td>
+
+                            <td>
+
+                                <ul class="ranking-reasons">
+
+                                    {% for reason in r.reasons %}
+
+                                        <li>
+
+                                            <i class="bi bi-x-circle"></i>
+
+                                            <span>{{ reason }}</span>
+
+                                        </li>
+
+                                    {% endfor %}
+
+                                </ul>
+
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+
+                            <td colspan="5">
+
+                                <div class="ranking-empty-state">
+
+                                    <i class="bi bi-check-circle"></i>
+
+                                    <h3>No unqualified applicants</h3>
+
+                                    <p>
+                                        No applicants are currently
+                                        classified as not qualified.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </article>
+
+
+    <!-- RANKING REMINDER -->
+
+    <div class="ranking-method-note">
+
+        <i class="bi bi-shield-check"></i>
+
+        <div>
+
+            <strong>Ranking and Final Decisions</strong>
+
+            <p>
+                Scholarship rankings provide decision support.
+                A high ranking does not automatically guarantee
+                scholarship approval. All applications remain
+                subject to authorized review and final decision.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- RANKING PAGE JAVASCRIPT -->
+
+<script>
+
+(function () {
+
+    "use strict";
+
+    function initializeRankings() {
+
+        // Display academic and financial weights.
+
+        document.querySelectorAll(
+            ".ranking-weight-bar [data-weight]"
+        ).forEach(function (element) {
+
+            const weight = Number(element.dataset.weight);
+
+            const safeWeight = Number.isFinite(weight)
+                ? Math.max(0, Math.min(100, weight))
+                : 0;
+
+            element.style.flexBasis = safeWeight + "%";
+
+        });
+
+
+        // Initialize applicant search.
+
+        const search = document.getElementById(
+            "rankingSearch"
+        );
+
+        const reset = document.getElementById(
+            "resetRankingSearch"
+        );
+
+        const clear = document.getElementById(
+            "clearRankingSearch"
+        );
+
+        const count = document.getElementById(
+            "rankingResultCount"
+        );
+
+        const empty = document.getElementById(
+            "noMatchingRankings"
+        );
+
+        const rows = Array.from(
+            document.querySelectorAll(
+                "#rankingTableBody .ranking-record"
+            )
+        );
+
+        if (!search || !reset || !count || !empty) {
+
+            return;
+
+        }
+
+        function normalize(value) {
+
+            return String(value || "")
+                .toLowerCase()
+                .trim()
+                .replace(/\s+/g, " ");
+
+        }
+
+        function filterRankings() {
+
+            const terms = normalize(search.value)
+                .split(" ")
+                .filter(Boolean);
+
+            let visible = 0;
+
+            rows.forEach(function (row) {
+
+                const name = normalize(row.dataset.name);
+
+                const matches = terms.every(
+                    function (term) {
+
+                        return name.includes(term);
+
+                    }
+                );
+
+                row.hidden = !matches;
+
+                if (matches) {
+
+                    visible++;
+
+                }
+
+            });
+
+            count.textContent =
+                "Showing " + visible +
+                " of " + rows.length +
+                " ranked applicants";
+
+            empty.hidden = !(
+                rows.length > 0 && visible === 0
+            );
+
+        }
+
+        function resetSearch() {
+
+            search.value = "";
+
+            filterRankings();
+
+            search.focus();
+
+        }
+
+        search.addEventListener(
+            "input",
+            filterRankings
+        );
+
+        reset.addEventListener(
+            "click",
+            resetSearch
+        );
+
+        if (clear) {
+
+            clear.addEventListener(
+                "click",
+                resetSearch
+            );
+
+        }
+
+        filterRankings();
+
+    }
+
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            initializeRankings
+        );
+
+    } else {
+
+        initializeRankings();
+
+    }
+
+})();
+
+</script>
+
 {% endblock %}

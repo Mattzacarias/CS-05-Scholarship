@@ -1,39 +1,221 @@
-{% extends "base.html" %}
+
+{% extends "admin_base.html" %}
 {% from "_macros.html" import field %}
-{% block title %}Scholarship Application{% endblock %}
-{% block content %}
-<div class="container py-4">
-  <div class="row g-4">
-    <div class="col-lg-8">
-      <div class="card shadow-sm"><div class="card-body p-4">
-        <div class="eyebrow">Applicant portal</div><h3 class="mb-1">{% if editing %}Update your application{% else %}Scholarship application{% endif %}</h3>
-        <p class="text-muted">All fields are required.</p>
 
-<div class="alert alert-warning small">
+{% block title %}Scholarship Application | DAYEWISKO{% endblock %}
 
-    <strong>Application Policy</strong>
+{% block admin_content %}
 
-    <p class="mb-0 mt-2">
+<section class="scholarship-form-page unified-portal">
 
-        You may update your application while
-        it is waiting for its initial committee review.
+    <div class="application-workspace-inner">
 
-        Once claimed for evaluation, editing
-        is restricted.
 
-        Returned applications are reviewed again
-        by the committee and cannot be edited
-        by the applicant.
+        <!-- PAGE BANNER -->
 
-    </p>
+
+
+<div class="portal-welcome">
+
+    <div class="portal-welcome-content">
+
+        <div class="portal-eyebrow">
+
+            <i class="bi bi-mortarboard"></i>
+
+            SCHOLARSHIP APPLICANT PORTAL
+
+        </div>
+
+        <h1>
+
+            {% if editing %}
+
+                Update Your Application
+
+            {% else %}
+
+                Scholarship Application
+
+            {% endif %}
+
+        </h1>
+
+        <p>
+
+            {% if editing %}
+
+                Review and update your scholarship
+                application information.
+
+            {% else %}
+
+                Complete your information to begin
+                the scholarship screening process.
+
+            {% endif %}
+
+        </p>
+
+        <a href="{{ url_for('applicant_dashboard') }}"
+           class="btn btn-outline-light mt-3">
+
+            <i class="bi bi-arrow-left me-2"></i>
+
+            Back to Dashboard
+
+        </a>
+
+    </div>
+
+    <div class="portal-welcome-icon">
+
+        <i class="bi bi-file-earmark-text"></i>
+
+    </div>
 
 </div>
 
-        <form method="post" novalidate>
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <div class="row">
-            <div class="col-md-6">{{ field('full_name', 'Full name', form, errors) }}</div>
-            
+
+
+        <div class="row g-4 align-items-start">
+
+            <!-- APPLICATION FORM -->
+           <div class="col-12 col-xl-8">
+
+                <article class="scholarship-form-card">
+
+                    <div class="scholarship-form-heading">
+
+                        <div>
+
+                            <h2>Application Information</h2>
+
+                            <p>
+                                Please provide complete and
+                                accurate information.
+                            </p>
+
+                        </div>
+
+                        <span class="required-field-note">
+
+                            <span>*</span> All fields are required
+
+                        </span>
+
+                    </div>
+
+
+                    <!-- APPLICATION POLICY -->
+
+<div class="alert alert-warning mb-4">
+
+    <div class="d-flex align-items-start gap-3">
+
+        <i class="bi bi-shield-exclamation fs-4"></i>
+
+        <div>
+
+            <strong>Application Policy</strong>
+
+            <p class="small mb-0 mt-2">
+
+                You may update your application while
+                it is waiting for its initial committee review.
+
+                Once claimed for evaluation, editing
+                is restricted.
+
+                Returned applications are reviewed again
+                by the committee and cannot be edited
+                by the applicant.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+                    <!-- VALIDATION SUMMARY -->
+                    {% if errors %}
+
+                        <div class="application-error-summary"
+                             role="alert">
+
+                            <i class="bi bi-exclamation-circle-fill"></i>
+
+                            <div>
+
+                                <strong>
+                                    Please review your application.
+                                </strong>
+
+                                <p>
+                                    Correct the highlighted fields
+                                    before submitting again.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+
+                   <form method="post" novalidate>
+
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <!-- =========================
+         PERSONAL INFORMATION
+         ========================= -->
+
+                        <section class="scholarship-form-section">
+
+                            <div class="form-section-heading">
+
+                                <div class="form-section-number">
+                                    01
+                                </div>
+
+                                <div>
+
+                                    <h3>
+                                        <i class="bi bi-person me-1"></i>
+                                        Personal Information
+                                    </h3>
+
+                                    <p>
+                                        Provide your personal
+                                        and contact details.
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="row g-2">
+
+                                <!-- Full Name -->
+                                <div class="col-md-6">
+
+                                    {{ field(
+                                        'full_name',
+                                        'Full name',
+                                        form,
+                                        errors
+                                    ) }}
+
+                                </div>
+
+
+                              <!-- Email Address -->
 <div class="col-md-6">
 
     <div class="mb-3">
@@ -49,46 +231,533 @@
                value="{{ g.user['email'] }}"
                readonly>
 
-        <small class="text-muted">
-            Linked to your registered account.
-        </small>
+        <div class="application-field-hint">
+
+            <i class="bi bi-lock"></i>
+
+            <span>
+                Linked to your registered account.
+            </span>
+
+        </div>
 
     </div>
 
 </div>
 
-            <div class="col-md-6">{{ field('contact_number', 'Contact number', form, errors, placeholder='0917 123 4567') }}</div>
-            <div class="col-md-6">{{ field('address', 'Address / Residency', form, errors, placeholder='Barangay, City, Province') }}</div>
-            <div class="col-md-6">{{ field('course', 'Course or Program', form, errors, placeholder='BS Information Technology') }}</div>
-            <div class="col-md-6">
-              <div class="mb-3">
-                <label class="form-label" for="year_level">Year level</label>
-                <select class="form-select {% if errors.get('year_level') %}is-invalid{% endif %}" id="year_level" name="year_level">
-                  <option value="">Choose...</option>
-                  {% for level in year_levels %}
-                    <option value="{{ level }}" {% if form.get('year_level') == level %}selected{% endif %}>{{ level }}</option>
-                  {% endfor %}
-                </select>
-                {% if errors.get('year_level') %}<div class="invalid-feedback">{{ errors['year_level'] }}</div>{% endif %}
-              </div>
+
+                                <!-- Contact Number -->
+                                <div class="col-md-6">
+
+                                    {{ field(
+                                        'contact_number',
+                                        'Contact number',
+                                        form,
+                                        errors,
+                                        placeholder='0917 123 4567'
+                                    ) }}
+
+                                </div>
+
+
+                                <!-- Address -->
+                                <div class="col-md-6">
+
+                                    {{ field(
+                                        'address',
+                                        'Address / Residency',
+                                        form,
+                                        errors,
+                                        placeholder='Barangay, City, Province'
+                                    ) }}
+
+                                </div>
+
+                            </div>
+
+                        </section>
+
+
+                        <!-- =========================
+                             ACADEMIC INFORMATION
+                             ========================= -->
+
+                        <section class="scholarship-form-section">
+
+                            <div class="form-section-heading">
+
+                                <div class="form-section-number">
+                                    02
+                                </div>
+
+                                <div>
+
+                                    <h3>
+                                        <i class="bi bi-book me-1"></i>
+                                        Academic Information
+                                    </h3>
+
+                                    <p>
+                                        Enter your current academic
+                                        standing and program.
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="row g-2">
+
+                                <!-- Course -->
+                                <div class="col-md-6">
+
+                                    {{ field(
+                                        'course',
+                                        'Course or Program',
+                                        form,
+                                        errors,
+                                        placeholder='BS Information Technology'
+                                    ) }}
+
+                                </div>
+
+
+                                <!-- Year Level -->
+                                <div class="col-md-6">
+
+                                    <div class="mb-3">
+
+                                        <label class="form-label"
+                                               for="year_level">
+
+                                            Year level
+
+                                        </label>
+
+                                        <select
+                                            class="form-select {% if errors.get('year_level') %}is-invalid{% endif %}"
+                                            id="year_level"
+                                            name="year_level"
+                                            required>
+
+                                            <option value="">
+                                                Choose year level...
+                                            </option>
+
+                                            {% for level in year_levels %}
+
+                                                <option
+                                                    value="{{ level }}"
+                                                    {% if form.get('year_level') == level %}
+                                                        selected
+                                                    {% endif %}>
+
+                                                    {{ level }}
+
+                                                </option>
+
+                                            {% endfor %}
+
+                                        </select>
+
+                                        {% if errors.get('year_level') %}
+
+                                            <div class="invalid-feedback">
+
+                                                {{ errors['year_level'] }}
+
+                                            </div>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- GWA -->
+                                <div class="col-md-6">
+
+                                    {{ field(
+                                        'gwa',
+                                        'General Weighted Average (GWA)',
+                                        form,
+                                        errors,
+                                        type='number',
+                                        placeholder='1.00 to 5.00',
+                                        step='0.01'
+                                    ) }}
+
+                                    <div class="application-field-hint">
+
+                                        <i class="bi bi-info-circle"></i>
+
+                                        <span>
+                                            Use the 1.00–5.00 grading
+                                            scale, where 1.00 is highest.
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </section>
+
+
+                        <!-- =========================
+                             FINANCIAL INFORMATION
+                             ========================= -->
+
+                        <section class="scholarship-form-section">
+
+                            <div class="form-section-heading">
+
+                                <div class="form-section-number">
+                                    03
+                                </div>
+
+                                <div>
+
+                                    <h3>
+                                        <i class="bi bi-wallet2 me-1"></i>
+                                        Financial Information
+                                    </h3>
+
+                                    <p>
+                                        Provide your family's
+                                        annual income.
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="row g-2">
+
+                                <div class="col-md-6">
+
+                                    {{ field(
+                                        'annual_income',
+                                        'Annual family income (PHP)',
+                                        form,
+                                        errors,
+                                        type='number',
+                                        placeholder='e.g. 120000',
+                                        step='0.01'
+                                    ) }}
+
+                                    <div class="application-field-hint">
+
+                                        <i class="bi bi-info-circle"></i>
+
+                                        <span>
+                                            Enter the total family income
+                                            for one year in Philippine pesos.
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </section>
+
+
+                        <!-- SUBMISSION REMINDER -->
+                        <div class="application-submit-note">
+
+                            <i class="bi bi-shield-check"></i>
+
+                            <div>
+
+                                <strong>
+                                    Review your information
+                                </strong>
+
+                                <p>
+                                    Make sure all details are accurate
+                                    before submitting your application.
+                                    Your information will be used for
+                                    scholarship screening and evaluation.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- FORM ACTIONS -->
+                        <div class="scholarship-form-actions">
+
+                            <a class="btn btn-outline-secondary"
+                               href="{{ url_for('applicant_dashboard') }}">
+
+                                Cancel
+
+                            </a>
+
+                            <button class="btn btn-primary"
+                                    type="submit">
+
+                                {% if editing %}
+
+                                    <i class="bi bi-check2-circle me-2"></i>
+                                    Save Changes
+
+                                {% else %}
+
+                                    <i class="bi bi-send me-2"></i>
+                                    Submit Application
+
+                                {% endif %}
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </article>
+
             </div>
-            <div class="col-md-6">{{ field('gwa', 'General Weighted Average (GWA)', form, errors, type='number', placeholder='1.00 to 5.00', step='0.01') }}</div>
-            <div class="col-md-6">{{ field('annual_income', 'Annual family income (PHP)', form, errors, type='number', placeholder='e.g. 120000', step='0.01') }}</div>
-          </div>
-          <button class="btn btn-primary" type="submit">{% if editing %}Save changes{% else %}Submit application{% endif %}</button>
-          <a class="btn btn-outline-secondary" href="{{ url_for('applicant_dashboard') }}">Cancel</a>
-        </form>
-      </div></div>
+
+
+            <!-- =========================
+                 REQUIREMENTS SIDEBAR
+                 ========================= -->
+
+            <div class="col-lg-4">
+                <div class="col-12 col-xl-4">
+
+                <aside class="scholarship-form-sidebar">
+
+                    <!-- REQUIREMENTS -->
+                    <article class="scholarship-form-card mb-4">
+
+                        <div class="requirements-heading">
+
+                            <div class="requirements-heading-icon">
+
+                                <i class="bi bi-clipboard-check"></i>
+
+                            </div>
+
+                            <div>
+
+                                <h2>Scholarship Requirements</h2>
+
+                                <p>
+                                    Current eligibility criteria
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- GWA Requirement -->
+                        <div class="form-requirement-item">
+
+                            <div class="form-requirement-icon">
+
+                                <i class="bi bi-book"></i>
+
+                            </div>
+
+                            <div>
+
+                                <span>Academic standing</span>
+
+                                <strong>
+
+                                    {{ "%.2f"|format(criteria.effective_max_gwa()) }}
+                                    or better
+
+                                </strong>
+
+                                <small>
+                                    1.00 is the highest grade
+                                </small>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Income Requirement -->
+                        <div class="form-requirement-item">
+
+                            <div class="form-requirement-icon">
+
+                                <i class="bi bi-wallet2"></i>
+
+                            </div>
+
+                            <div>
+
+                                <span>Annual family income</span>
+
+                                <strong>
+
+                                    {{ criteria.effective_max_income()|peso }}
+                                    or less
+
+                                </strong>
+
+                                <small>
+                                    Maximum annual family income
+                                </small>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Residency Requirement -->
+                        <div class="form-requirement-item">
+
+                            <div class="form-requirement-icon">
+
+                                <i class="bi bi-geo-alt"></i>
+
+                            </div>
+
+                            <div>
+
+                                <span>Residency</span>
+
+                                <strong>
+
+                                    {% if criteria.required_residency %}
+
+                                        {{ criteria.required_residency }}
+
+                                    {% else %}
+
+                                        Any location
+
+                                    {% endif %}
+
+                                </strong>
+
+                                <small>
+                                    Required residential location
+                                </small>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="requirements-disclaimer">
+
+                            <i class="bi bi-info-circle"></i>
+
+                            <span>
+                                Meeting the eligibility requirements
+                                does not guarantee final scholarship
+                                approval.
+                            </span>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- APPLICATION REMINDERS -->
+                    <article class="application-reminders mb-4">
+
+                        <h3>
+
+                            <i class="bi bi-lightbulb me-2"></i>
+
+                            Before You Submit
+
+                        </h3>
+
+                        <ul>
+
+                            <li>
+
+                                <i class="bi bi-check-circle"></i>
+
+                                Complete all required fields.
+
+                            </li>
+
+                            <li>
+
+                                <i class="bi bi-check-circle"></i>
+
+                                Double-check your contact details.
+
+                            </li>
+
+                            <li>
+
+                                <i class="bi bi-check-circle"></i>
+
+                                Provide accurate academic information.
+
+                            </li>
+
+                            <li>
+
+                                <i class="bi bi-check-circle"></i>
+
+                                Enter your annual, not monthly,
+                                family income.
+
+                            </li>
+
+                        </ul>
+
+                    </article>
+
+
+                    <!-- HELP CARD -->
+                    <article class="applicant-panel applicant-help">
+
+                        <div class="applicant-help-icon">
+
+                            <i class="bi bi-question-circle"></i>
+
+                        </div>
+
+                        <div>
+
+                            <h3>Need assistance?</h3>
+
+                            <p>
+                                Learn how scholarship applications
+                                are screened and evaluated.
+                            </p>
+
+                            <a href="{{ url_for('how_it_works') }}">
+
+                                View Application Guide
+
+                                <i class="bi bi-arrow-up-right ms-1"></i>
+
+                            </a>
+
+                        </div>
+
+                    </article>
+
+                </aside>
+
+            </div>
+
+        </div>
+
     </div>
-    <div class="col-lg-4">
-      <div class="card shadow-sm"><div class="card-header bg-white fw-semibold">Requirements</div>
-        <ul class="list-group list-group-flush small">
-          <li class="list-group-item">GWA {{ "%.2f"|format(criteria.effective_max_gwa()) }} or better (1.0 = highest)</li>
-          <li class="list-group-item">Family income up to {{ criteria.effective_max_income()|peso }}</li>
-          <li class="list-group-item">Residency: {% if criteria.required_residency %}{{ criteria.required_residency }}{% else %}any location{% endif %}</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</div>
+
+</section>
+
 {% endblock %}

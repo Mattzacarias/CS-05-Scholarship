@@ -1,592 +1,425 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
+{% extends "admin_base.html" %}
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+{% from "review_components.html" import
+    panel_header,
+    info_row,
+    applicant_information,
+    screening_information,
+    remarks_box
+%}
 
-    <title>Application Evaluation | DAYEWISKO</title>
+{% block title %}
+Application Evaluation | DAYEWISKO
+{% endblock %}
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+{% block admin_content %}
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f3f6f7;
-            color: #102c3c;
-        }
+<section class="unified-portal committee-review-page">
 
-        nav {
-            background: #102c3c;
-            color: white;
-            padding: 18px 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 3px solid #d9b76d;
-        }
+    <!-- BACK NAVIGATION -->
 
-        .container {
-            width: 92%;
-            max-width: 1150px;
-            margin: 30px auto;
-        }
+    <div class="portal-back-navigation">
 
-        .card {
-            background: white;
-            border: 1px solid #dce3e8;
-            border-radius: 10px;
-            padding: 24px;
-            margin-bottom: 20px;
-        }
+        <a href="{{ url_for('committee_dashboard') }}"
+           class="btn portal-btn-outline">
 
-        .grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
+            <i class="bi bi-arrow-left me-2"></i>
+            Back to Dashboard
 
-        .info-row {
-            display: flex;
-            justify-content: space-between;
-            gap: 20px;
-            padding: 13px 0;
-            border-bottom: 1px solid #e5e7eb;
-        }
+        </a>
 
-        .info-row span {
-            text-align: right;
-            overflow-wrap: anywhere;
-        }
-
-        .score-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-top: 20px;
-        }
-
-        .score {
-            background: #f3f6f7;
-            padding: 18px;
-            border-radius: 8px;
-        }
-
-        .score strong {
-            display: block;
-            font-size: 25px;
-            margin-top: 8px;
-        }
-
-        .qualified {
-            background: #dcfce7;
-            color: #166534;
-            padding: 10px;
-            border-radius: 6px;
-        }
-
-        .not-qualified {
-            background: #fee2e2;
-            color: #991b1b;
-            padding: 10px;
-            border-radius: 6px;
-        }
-
-        label {
-            display: block;
-            font-weight: bold;
-            margin: 18px 0 8px;
-        }
-
-        select, textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            font: inherit;
-        }
-
-        textarea {
-            min-height: 120px;
-            resize: vertical;
-        }
-
-        button, .back {
-            display: inline-block;
-            border: none;
-            background: #102c3c;
-            color: white;
-            padding: 12px 18px;
-            border-radius: 6px;
-            cursor: pointer;
-            text-decoration: none;
-        }
-
-        button:hover, .back:hover {
-            background: #24495d;
-        }
-
-        .release {
-            background: #fff1d6;
-            color: #805b18;
-            border: 1px solid #d9b76d;
-        }
-
-        .release:hover {
-            background: #f5dfb0;
-        }
-
-        .message {
-            background: #e8f1ff;
-            padding: 14px;
-            border-radius: 6px;
-            margin-bottom: 15px;
-        }
-
-        .notice {
-            background: #fff7e6;
-            border-left: 4px solid #d9b76d;
-            padding: 15px;
-            margin: 20px 0;
-        }
-
-        .actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-top: 20px;
-        }
-
-        @media (max-width: 768px) {
-            .grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-
-.return-notice {
-    background: #fff7e6;
-    border: 1px solid #d9b76d;
-    border-left: 5px solid #d9b76d;
-    border-radius: 8px;
-    padding: 22px;
-    margin-bottom: 20px;
-}
-
-.return-notice h2 {
-    color: #805b18;
-    margin-top: 0;
-}
-
-.return-notice p {
-    line-height: 1.6;
-    overflow-wrap: anywhere;
-}
-
-.previous-review {
-    background: #ffffff;
-    border: 1px solid #dce3e8;
-    border-radius: 10px;
-    padding: 24px;
-    margin-bottom: 20px;
-}
-
-.previous-review h2 {
-    margin-top: 0;
-}
-
-.review-label {
-    color: #64748b;
-    font-size: 13px;
-}
-
-    </style>
-</head>
-
-<body>
-
-<nav>
-    <strong>DAYEWISKO | Committee Portal</strong>
-
-    <span>{{ g.user["full_name"] }}</span>
-</nav>
-
-<div class="container">
-
-    <a class="back"
-       href="{{ url_for('committee_dashboard') }}">
-        &larr; Back to Dashboard
-    </a>
-
-    <h1>Application Evaluation</h1>
-
-    <p>
-        Application APP-{{ review.id }}
-        | Review Cycle {{ review.review_cycle }}
-    </p>
-
-{% if return_instruction %}
-
-    <div class="return-notice">
-
-        <h2>Returned for Re-evaluation</h2>
-
-        <p>
-            This application was returned by the
-            Scholarship Coordinator for additional
-            verification.
-        </p>
-
-        <p>
-            <strong>Returned By:</strong>
-            {{ return_instruction.coordinator_name }}
-        </p>
-
-        <p>
-            <strong>Coordinator Instructions:</strong>
-        </p>
-
-        <p>
-            {{ return_instruction.decision_remarks }}
-        </p>
-
-        <p class="review-label">
-            Returned At:
-            {{ return_instruction.created_at }}
-        </p>
+        <span class="portal-reference">
+            Committee Portal / Application Evaluation
+        </span>
 
     </div>
 
-{% endif %}
 
+    <!-- PAGE BANNER -->
 
-{% if previous_review %}
+    <div class="portal-welcome">
 
-    <div class="previous-review">
+        <div class="portal-welcome-content">
 
-        <h2>Previous Committee Evaluation</h2>
+            <div class="portal-eyebrow">
 
-        <div class="info-row">
+                <i class="bi bi-clipboard-check"></i>
 
-            <strong>Review Cycle</strong>
+                SCHOLARSHIP EVALUATION PORTAL
 
-            <span>
-                {{ previous_review.review_cycle }}
-            </span>
+            </div>
 
-        </div>
+            <h1>Application Evaluation</h1>
 
-        <div class="info-row">
+            <p>
+                Review applicant information, verify documents,
+                and submit your scholarship recommendation.
+            </p>
 
-            <strong>Previous Reviewer</strong>
+            <div class="portal-banner-meta">
 
-            <span>
-                {{ previous_review.committee_member_name }}
-            </span>
+                <span>
+                    <i class="bi bi-file-earmark-text"></i>
+                    APP-{{ review.id }}
+                </span>
 
-        </div>
+                <span>
+                    <i class="bi bi-arrow-repeat"></i>
+                    Review Cycle {{ review.review_cycle }}
+                </span>
 
-        <div class="info-row">
-
-            <strong>Eligibility Result</strong>
-
-            <span>
-                {{ previous_review.eligibility_result }}
-            </span>
-
-        </div>
-
-        <div class="info-row">
-
-            <strong>Recommendation</strong>
-
-            <span>
-                {{ previous_review.recommendation }}
-            </span>
+            </div>
 
         </div>
 
-        <div class="info-row">
-
-            <strong>Document Status</strong>
-
-            <span>
-                {{ previous_review.document_status }}
-            </span>
-
+        <div class="portal-welcome-icon">
+            <i class="bi bi-clipboard-check"></i>
         </div>
-
-        <h3>Previous Evaluation Remarks</h3>
-
-        <p>
-            {{ previous_review.remarks }}
-        </p>
-
-        <p class="review-label">
-
-            Submitted At:
-            {{ previous_review.submitted_at }}
-
-        </p>
 
     </div>
 
-{% endif %}
 
+    <!-- RETURNED APPLICATION NOTICE -->
 
-    {% with messages = get_flashed_messages(
-        with_categories=true
-    ) %}
-        {% for category, message in messages %}
-            <div class="message">
-                {{ message }}
-            </div>
-        {% endfor %}
-    {% endwith %}
+    {% if return_instruction %}
 
-    <div class="grid">
+        <article class="portal-return-notice">
 
-        <div class="card">
+            <div class="portal-return-heading">
 
-            <h2>Applicant Information</h2>
+                <div class="portal-stat-icon portal-icon-gold">
 
-            <div class="info-row">
-                <strong>Full Name</strong>
-                <span>{{ review.full_name }}</span>
-            </div>
+                    <i class="bi bi-arrow-return-left"></i>
 
-            <div class="info-row">
-                <strong>Email</strong>
-                <span>{{ review.email }}</span>
-            </div>
+                </div>
 
-            <div class="info-row">
-                <strong>Contact Number</strong>
-                <span>{{ review.contact_number }}</span>
-            </div>
+                <div>
 
-            <div class="info-row">
-                <strong>Address</strong>
-                <span>{{ review.address }}</span>
-            </div>
+                    <h2>Returned for Re-evaluation</h2>
 
-            <div class="info-row">
-                <strong>Course</strong>
-                <span>{{ review.course }}</span>
-            </div>
-
-            <div class="info-row">
-                <strong>Year Level</strong>
-                <span>{{ review.year_level }}</span>
-            </div>
-
-            <div class="info-row">
-                <strong>GWA</strong>
-                <span>{{ review.gwa }}</span>
-            </div>
-
-            <div class="info-row">
-                <strong>Annual Family Income</strong>
-                <span>{{ review.annual_income | peso }}</span>
-            </div>
-
-            <div class="info-row">
-                <strong>Review Status</strong>
-                <span>{{ review.review_status }}</span>
-            </div>
-
-        </div>
-
-        <div class="card">
-
-            <h2>Automated Screening</h2>
-
-            {% if result.eligible %}
-
-                <div class="qualified">
-                    <strong>Qualified</strong>
                     <p>
-                        Applicant meets the current
-                        scholarship criteria.
+                        This application requires additional
+                        verification requested by the
+                        Scholarship Coordinator.
                     </p>
-                </div>
 
-            {% else %}
-
-                <div class="not-qualified">
-                    <strong>Not Qualified</strong>
-
-                    <ul>
-                        {% for reason in result.reasons %}
-                            <li>{{ reason }}</li>
-                        {% endfor %}
-                    </ul>
-                </div>
-
-            {% endif %}
-
-            <div class="score-grid">
-
-                <div class="score">
-                    Academic Score
-                    <strong>
-                        {{ result.academic_score | default('N/A') }}
-                    </strong>
-                </div>
-
-                <div class="score">
-                    Financial Score
-                    <strong>
-                        {{ result.financial_score | default('N/A') }}
-                    </strong>
-                </div>
-
-                <div class="score">
-                    Total Score
-                    <strong>
-                        {{ result.total_score | default('N/A') }}
-                    </strong>
-                </div>
-
-                <div class="score">
-                    Applicant Rank
-                    <strong>
-                        {{ rank if rank is not none else 'N/A' }}
-                    </strong>
                 </div>
 
             </div>
 
-            <div class="notice">
-                Automated screening assists the committee.
-                Final approval belongs to the
-                Scholarship Coordinator.
+            {{ info_row(
+                'Returned By',
+                return_instruction.coordinator_name
+            ) }}
+
+            {{ info_row(
+                'Returned At',
+                return_instruction.created_at
+            ) }}
+
+            {{ remarks_box(
+                'Coordinator Instructions',
+                return_instruction.decision_remarks
+            ) }}
+
+        </article>
+
+    {% endif %}
+
+
+    <!-- PREVIOUS COMMITTEE EVALUATION -->
+
+    {% if previous_review %}
+
+        <article class="portal-panel">
+
+            {{ panel_header(
+                'Previous Committee Evaluation',
+                'Reference from the earlier review cycle',
+                'bi-clock-history'
+            ) }}
+
+            <div class="portal-panel-body">
+
+                {{ info_row(
+                    'Review Cycle',
+                    previous_review.review_cycle
+                ) }}
+
+                {{ info_row(
+                    'Previous Reviewer',
+                    previous_review.committee_member_name
+                ) }}
+
+                {{ info_row(
+                    'Eligibility Result',
+                    previous_review.eligibility_result
+                ) }}
+
+                {{ info_row(
+                    'Recommendation',
+                    previous_review.recommendation
+                ) }}
+
+                {{ info_row(
+                    'Document Status',
+                    previous_review.document_status
+                ) }}
+
+                {{ info_row(
+                    'Submitted At',
+                    previous_review.submitted_at
+                ) }}
+
+                {{ remarks_box(
+                    'Previous Evaluation Remarks',
+                    previous_review.remarks
+                ) }}
+
             </div>
 
-        </div>
+        </article>
+
+    {% endif %}
+
+
+    <!-- APPLICANT AND SCREENING INFORMATION -->
+
+    <div class="portal-review-grid">
+
+        {{ applicant_information(review, true) }}
+
+        {{ screening_information(result, rank) }}
 
     </div>
 
-    <div class="card">
 
-        <h2>Committee Evaluation Form</h2>
+    <!-- EVALUATION FORM -->
 
-        <form method="POST">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <article class="portal-panel">
 
-            <label for="document_status">
-                Document Verification Status
-            </label>
+        {{ panel_header(
+            'Committee Evaluation Form',
+            'Complete the required evaluation details',
+            'bi-pencil-square'
+        ) }}
 
-            <select id="document_status"
-                    name="document_status"
-                    required>
-
-                <option value="">
-                    Select document status
-                </option>
-
-                {% for value in [
-                    'Complete',
-                    'Incomplete',
-                    'Not Verified'
-                ] %}
-                    <option value="{{ value }}"
-                        {% if request.form.get(
-                            'document_status'
-                        ) == value %}selected{% endif %}>
-                        {{ value }}
-                    </option>
-                {% endfor %}
-
-            </select>
-
-            <label for="recommendation">
-                Committee Recommendation
-            </label>
-
-            <select id="recommendation"
-                    name="recommendation"
-                    required>
-
-                <option value="">
-                    Select recommendation
-                </option>
-
-                {% if result.eligible %}
-                    <option value="Recommend Approval"
-                        {% if request.form.get(
-                            'recommendation'
-                        ) == 'Recommend Approval' %}
-                            selected
-                        {% endif %}>
-                        Recommend for Approval
-                    </option>
-                {% endif %}
-
-                <option value="Recommend Rejection"
-                    {% if request.form.get(
-                        'recommendation'
-                    ) == 'Recommend Rejection' %}
-                        selected
-                    {% endif %}>
-                    Recommend for Rejection
-                </option>
-
-            </select>
-
-            <label for="remarks">
-                Evaluation Remarks
-            </label>
-
-            <textarea id="remarks"
-                      name="remarks"
-                      placeholder="Explain the reason for your recommendation..."
-                      required>{{ request.form.get('remarks', '') }}</textarea>
-
-            <div class="notice">
-                Submitting this evaluation will forward
-                the application to the Scholarship
-                Coordinator for the final decision.
-            </div>
-
-            <button type="submit"
-                    onclick="return confirm(
-                        'Submit this evaluation to the Coordinator?'
-                    );">
-                Submit to Scholarship Coordinator
-            </button>
-
-        </form>
-
-        <div class="actions">
+        <div class="portal-panel-body">
 
             <form method="POST"
-                  action="{{ url_for(
-                      'committee_release',
-                      review_id=review.review_id
-                  ) }}"
-                  onsubmit="return confirm(
-                      'Return this application to the shared queue?'
-                  );">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  class="portal-review-form"
+                  onsubmit="return confirm('Submit this evaluation to the Coordinator?');">
 
-                <button type="submit" class="release">
-                    Release to Shared Queue
-                </button>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="row g-4">
+
+                    <!-- DOCUMENT STATUS -->
+
+                    <div class="col-12 col-lg-6">
+
+                        <label class="form-label"
+                               for="document_status">
+
+                            Document Verification Status
+
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        <select class="form-select"
+                                id="document_status"
+                                name="document_status"
+                                required>
+
+                            <option value="">
+                                Select document status
+                            </option>
+
+                            {% for value in [
+                                'Complete',
+                                'Incomplete',
+                                'Not Verified'
+                            ] %}
+
+                                <option value="{{ value }}"
+                                    {% if request.form.get('document_status') == value %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ value }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                        <div class="form-text">
+                            Indicate the verification status
+                            of the applicant's documents.
+                        </div>
+
+                    </div>
+
+
+                    <!-- RECOMMENDATION -->
+
+                    <div class="col-12 col-lg-6">
+
+                        <label class="form-label"
+                               for="recommendation">
+
+                            Committee Recommendation
+
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        <select class="form-select"
+                                id="recommendation"
+                                name="recommendation"
+                                required>
+
+                            <option value="">
+                                Select recommendation
+                            </option>
+
+                            {% if result.eligible %}
+
+                                <option value="Recommend Approval"
+                                    {% if request.form.get('recommendation') == 'Recommend Approval' %}
+                                        selected
+                                    {% endif %}>
+
+                                    Recommend for Approval
+
+                                </option>
+
+                            {% endif %}
+
+                            <option value="Recommend Rejection"
+                                {% if request.form.get('recommendation') == 'Recommend Rejection' %}
+                                    selected
+                                {% endif %}>
+
+                                Recommend for Rejection
+
+                            </option>
+
+                        </select>
+
+                        <div class="form-text">
+                            Provide a recommendation based
+                            on your evaluation.
+                        </div>
+
+                    </div>
+
+
+                    <!-- EVALUATION REMARKS -->
+
+                    <div class="col-12">
+
+                        <label class="form-label"
+                               for="remarks">
+
+                            Evaluation Remarks
+
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        <textarea class="form-control"
+                                  id="remarks"
+                                  name="remarks"
+                                  rows="5"
+                                  placeholder="Explain the reason for your recommendation..."
+                                  required>{{ request.form.get('remarks', '') }}</textarea>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SUBMISSION NOTICE -->
+
+                <div class="portal-information mt-4">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    <div>
+
+                        <strong>Before Submitting</strong>
+
+                        <p>
+                            Submitting this evaluation will forward
+                            the application to the Scholarship
+                            Coordinator for the final decision.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SUBMIT ACTION -->
+
+                <div class="portal-form-actions">
+
+                    <button class="btn portal-btn-primary"
+                            type="submit">
+
+                        <i class="bi bi-send me-2"></i>
+
+                        Submit to Scholarship Coordinator
+
+                    </button>
+
+                </div>
 
             </form>
 
+
+            <!-- RELEASE ACTION -->
+
+            <div class="portal-release-section">
+
+                <div>
+
+                    <h3>Release Application</h3>
+
+                    <p>
+                        If you cannot continue the evaluation,
+                        return the application to the shared queue.
+                    </p>
+
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('committee_release', review_id=review.review_id) }}"
+                      onsubmit="return confirm('Return this application to the shared queue?');">
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <button class="btn portal-btn-outline"
+                            type="submit">
+
+                        <i class="bi bi-arrow-return-left me-2"></i>
+
+                        Release to Shared Queue
+
+                    </button>
+
+                </form>
+
+            </div>
+
         </div>
 
-    </div>
+    </article>
 
-</div>
+</section>
 
-</body>
-</html>
+{% endblock %}
