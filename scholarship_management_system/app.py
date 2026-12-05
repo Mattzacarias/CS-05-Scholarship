@@ -1051,6 +1051,28 @@ def api_psgc_regions():
     except PSGCServiceError as error:
         return api_error(str(error), 503)
 
+@app.route("/api/psgc/provinces", methods=["GET"])
+def api_psgc_provinces():
+    from services.psgc import get_provinces, PSGCServiceError
+    try:
+        return jsonify({"data": get_provinces(), "source": "PSGC API"}), 200
+    except PSGCServiceError as error:
+        return api_error(str(error), 503)
+
+
+@app.route("/api/psgc/provinces/<province_code>/cities", methods=["GET"])
+def api_psgc_province_cities(province_code):
+    from services.psgc import get_places_for_province, PSGCServiceError
+    if not (province_code.isdigit() and len(province_code) == 10):
+        return api_error("Province code must be 10 digits.", 400)
+    try:
+        places = get_places_for_province(province_code)
+    except PSGCServiceError as error:
+        return api_error(str(error), 503)
+    if places is None:
+        return api_error("Province not found.", 404)
+    return jsonify({"data": places, "source": "PSGC API"}), 200
+
 @app.route("/api/pipeline/run", methods=["POST"])
 @api_admin_required
 def api_run_pipeline():

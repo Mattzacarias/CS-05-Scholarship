@@ -94,6 +94,8 @@ API endpoints return JSON. Permanent deletion is disabled (409 for coordinators)
 | PUT | `/api/applications/{id}` | Update an application | Application JSON fields | 200 with updated `data` | Admin |
 | DELETE | `/api/applications/{id}` | Permanent deletion blocked to retain audit history | None | 409 | Admin |
 | GET | `/api/psgc/regions` | Fetch Philippine regions through PSGC | None | `{"data":[...],"source":"PSGC API"}` | Public |
+| GET | `/api/psgc/provinces` | List provinces (plus Metro Manila) for the application form address picker | None | `{"data":[{"code":"0305400000","name":"Pampanga"}],"source":"PSGC API"}` | Public |
+| GET | `/api/psgc/provinces/{code}/cities` | Cities and municipalities inside one province (400 bad code, 404 unknown province, 503 service down) | None | `{"data":[{"code":"0330100000","name":"City of Angeles","type":"City"}],"source":"PSGC API"}` | Public |
 | POST | `/api/pipeline/run` | Run screening pipeline | None | Pipeline run JSON | Admin |
 
 For POST/PUT/DELETE, obtain a token from `GET /api/csrf-token` in the same cookie session and send it in `X-CSRF-Token`. Fetch a fresh token after login. See `SECURITY_UPDATE.md`.
@@ -102,7 +104,17 @@ Application JSON fields: `full_name`, `email`, `contact_number`, `address`, `cou
 
 ## 8. External API
 
-**PSGC API** – [https://psgc.cloud/api-docs](https://psgc.cloud/api-docs). Used to retrieve Philippine administrative regions. No API key is configured in this project. Calls run in the Python backend, use a five-second timeout, cache successful region data in memory and return a friendly HTTP 503 error if the provider is unavailable. Service code: `services/psgc.py`; route: `/api/psgc/regions`. Tests mock the request so they do not need internet access.
+**PSGC API** – [https://psgc.cloud/api-docs](https://psgc.cloud/api-docs). The official Philippine Standard Geographic Code (Philippine Statistics Authority) list of regions, provinces, cities and municipalities. No API key is needed.
+
+**How it is used:** the application form has a **Province → City/Municipality → Barangay** address picker. Choosing them fills the normal address field as `Barangay, City, Province` (for example `Barangay 1, City of Angeles, Pampanga`), which is what the residency rule checks. The applicant can still edit or type the address by hand.
+
+- The browser never calls PSGC. It calls our own endpoints (`/api/psgc/provinces`, `/api/psgc/provinces/{code}/cities`), and the Flask backend (`services/psgc.py`) calls `psgc.cloud` using the standard library `urllib`.
+- Each request has a 5-second timeout. Provinces, cities and municipalities are cached in memory after the first successful call, to stay within free-use limits.
+- Failures (timeout, bad status, unexpected JSON) raise `PSGCServiceError` and the API returns a friendly `503`; the form then shows a message and the applicant types the address manually. Bad province codes return `400`, unknown ones `404`.
+- Province and city codes share their first five digits. Independent cities with their own codes (for example Angeles, Olongapo, Cebu City, Puerto Princesa, Zamboanga City) are mapped to their province in `INDEPENDENT_CITY_PROVINCE`, and Metro Manila is added as its own entry because PSGC lists no provinces for it.
+- Garbled accents returned by the API (for example `Mu\u00c3\u00b1oz`) are repaired by `clean_name()`.
+- Barangays are typed by the applicant. Loading the national barangay list from the server is slow and not suitable for a free-tier service.
+- Code: `services/psgc.py`, routes in `app.py`, browser script `static/js/psgc-address.js`, markup in `templates/application_form.html`. Tests: `tests/test_psgc_picker.py` (external HTTP is mocked, so they need no internet).
 
 ## 9. Payments
 
@@ -166,7 +178,7 @@ The seed command is `python -m scripts.seed`. It is safe to run again. Every rec
 
 ## 13. Testing
 
-Run `python -m pytest` (93 tests, including the seed and auto-seed tests in `tests/test_seed.py`) or `python -m unittest discover -s tests -v` (15 tests). Tests cover REST endpoints and status codes, access restrictions, validation, pipeline stages, duplicate cleanup, recursion helper, PSGC success and failure behavior. External HTTP is mocked. Save a fresh test log using:
+Run `python -m pytest` (111 tests, including the seed and auto-seed tests in `tests/test_seed.py`) or `python -m unittest discover -s tests -v` (15 tests). Tests cover REST endpoints and status codes, access restrictions, validation, pipeline stages, duplicate cleanup, recursion helper, PSGC success and failure behavior. External HTTP is mocked. Save a fresh test log using:
 
 ```bat
 python -m unittest discover -s tests -v 2> docs\test-results.txt

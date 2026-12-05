@@ -260,6 +260,30 @@
                                 </div>
 
 
+                                <!-- Address picker (PSGC) -->
+                                <div class="col-12" id="psgc-address-picker">
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <label class="form-label" for="psgc-province">Province</label>
+                                            <select class="form-select" id="psgc-province" autocomplete="off">
+                                                <option value="">Loading…</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label" for="psgc-city">City / Municipality</label>
+                                            <select class="form-select" id="psgc-city" autocomplete="off" disabled>
+                                                <option value="">Select province first</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label" for="psgc-barangay">Barangay</label>
+                                            <input class="form-control" id="psgc-barangay" type="text"
+                                                   maxlength="80" placeholder="Barangay name" autocomplete="off">
+                                        </div>
+                                    </div>
+                                    <div id="psgc-status" class="form-text text-muted" role="status" aria-live="polite"></div>
+                                </div>
+
                                 <!-- Address -->
                                 <div class="col-md-6">
 
@@ -760,4 +784,8 @@
 
 </section>
 
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/psgc-address.js') }}"></script>
 {% endblock %}
