@@ -6,3 +6,11 @@ __pycache__/
 *.db
 .pytest_cache/
 .coverage
+
+# Local credentials, backups, and archives
+.env.*
+!.env.example
+*.db-*
+*.sqlite*
+*.bak
+*.zip

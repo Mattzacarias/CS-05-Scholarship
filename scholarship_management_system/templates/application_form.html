@@ -1,87 +1,87 @@
 
-{% extends "base.html" %}
+{% extends "admin_base.html" %}
 {% from "_macros.html" import field %}
 
 {% block title %}Scholarship Application | DAYEWISKO{% endblock %}
 
-{% block content %}
+{% block admin_content %}
 
-<section class="scholarship-form-page">
+<section class="scholarship-form-page unified-portal">
 
-    <div class="container">
-
-        <!-- BREADCRUMB -->
-        <nav class="applicant-breadcrumb"
-             aria-label="Breadcrumb">
-
-            <i class="bi bi-house-door"></i>
-
-            <a href="{{ url_for('applicant_dashboard') }}">
-                Applicant Portal
-            </a>
-
-            <i class="bi bi-chevron-right"></i>
-
-            <span aria-current="page">
-                Scholarship Application
-            </span>
-
-        </nav>
+    <div class="application-workspace-inner">
 
 
         <!-- PAGE BANNER -->
-        <div class="applicant-welcome">
 
-            <div class="applicant-welcome-text">
 
-                <span class="applicant-eyebrow">
-                    <i class="bi bi-mortarboard me-1"></i>
-                    Applicant Portal
-                </span>
 
-                <h1>
+<div class="portal-welcome">
 
-                    {% if editing %}
-                        Update Your Application
-                    {% else %}
-                        Scholarship Application
-                    {% endif %}
+    <div class="portal-welcome-content">
 
-                </h1>
+        <div class="portal-eyebrow">
 
-                <p>
+            <i class="bi bi-mortarboard"></i>
 
-                    {% if editing %}
-
-                        Review and update your scholarship
-                        application information.
-
-                    {% else %}
-
-                        Complete your information to begin
-                        the scholarship screening process.
-
-                    {% endif %}
-
-                </p>
-
-            </div>
-
-            <a href="{{ url_for('applicant_dashboard') }}"
-               class="btn btn-outline-light">
-
-                <i class="bi bi-arrow-left me-2"></i>
-                Back to Dashboard
-
-            </a>
+            SCHOLARSHIP APPLICANT PORTAL
 
         </div>
+
+        <h1>
+
+            {% if editing %}
+
+                Update Your Application
+
+            {% else %}
+
+                Scholarship Application
+
+            {% endif %}
+
+        </h1>
+
+        <p>
+
+            {% if editing %}
+
+                Review and update your scholarship
+                application information.
+
+            {% else %}
+
+                Complete your information to begin
+                the scholarship screening process.
+
+            {% endif %}
+
+        </p>
+
+        <a href="{{ url_for('applicant_dashboard') }}"
+           class="btn btn-outline-light mt-3">
+
+            <i class="bi bi-arrow-left me-2"></i>
+
+            Back to Dashboard
+
+        </a>
+
+    </div>
+
+    <div class="portal-welcome-icon">
+
+        <i class="bi bi-file-earmark-text"></i>
+
+    </div>
+
+</div>
+
 
 
         <div class="row g-4 align-items-start">
 
             <!-- APPLICATION FORM -->
-            <div class="col-lg-8">
+           <div class="col-12 col-xl-8">
 
                 <article class="scholarship-form-card">
 
@@ -106,6 +106,38 @@
 
                     </div>
 
+
+                    <!-- APPLICATION POLICY -->
+
+<div class="alert alert-warning mb-4">
+
+    <div class="d-flex align-items-start gap-3">
+
+        <i class="bi bi-shield-exclamation fs-4"></i>
+
+        <div>
+
+            <strong>Application Policy</strong>
+
+            <p class="small mb-0 mt-2">
+
+                You may update your application while
+                it is waiting for its initial committee review.
+
+                Once claimed for evaluation, editing
+                is restricted.
+
+                Returned applications are reviewed again
+                by the committee and cannot be edited
+                by the applicant.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
 
                     <!-- VALIDATION SUMMARY -->
                     {% if errors %}
@@ -133,11 +165,15 @@
                     {% endif %}
 
 
-                    <form method="post" novalidate>
+                   <form method="post" novalidate>
 
-                        <!-- =========================
-                             PERSONAL INFORMATION
-                             ========================= -->
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <!-- =========================
+         PERSONAL INFORMATION
+         ========================= -->
 
                         <section class="scholarship-form-section">
 
@@ -179,18 +215,35 @@
                                 </div>
 
 
-                                <!-- Email Address -->
-                                <div class="col-md-6">
+                              <!-- Email Address -->
+<div class="col-md-6">
 
-                                    {{ field(
-                                        'email',
-                                        'Email address',
-                                        form,
-                                        errors,
-                                        type='email'
-                                    ) }}
+    <div class="mb-3">
 
-                                </div>
+        <label class="form-label" for="email">
+            Email address
+        </label>
+
+        <input type="email"
+               class="form-control"
+               id="email"
+               name="email"
+               value="{{ g.user['email'] }}"
+               readonly>
+
+        <div class="application-field-hint">
+
+            <i class="bi bi-lock"></i>
+
+            <span>
+                Linked to your registered account.
+            </span>
+
+        </div>
+
+    </div>
+
+</div>
 
 
                                 <!-- Contact Number -->
@@ -479,6 +532,7 @@
                  ========================= -->
 
             <div class="col-lg-4">
+                <div class="col-12 col-xl-4">
 
                 <aside class="scholarship-form-sidebar">
 

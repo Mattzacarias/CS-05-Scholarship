@@ -65,12 +65,15 @@
 
     <!-- MAIN CONFIGURATION FORM -->
 
-    <form method="post"
-          id="criteriaForm"
-          novalidate>
+<form method="post"
+      id="criteriaForm"
+      novalidate>
 
-        <div class="row g-4">
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token() }}">
 
+    <div class="row g-4">
             <!-- LEFT COLUMN -->
 
             <div class="col-xl-8">

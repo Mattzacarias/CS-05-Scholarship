@@ -1,40 +1,44 @@
 
-{% extends "base.html" %}
+{% extends "admin_base.html" %}
 {% from "_macros.html" import status_badge, eligibility_badge %}
 
 {% block title %}My Dashboard | DAYEWISKO{% endblock %}
 
-{% block content %}
+{% block admin_content %}
 
-<div class="container py-4 py-lg-5">
+<div class="unified-portal applicant-dashboard-page">
 
     <!-- WELCOME BANNER -->
 
-    <section class="applicant-welcome-banner">
+   <section class="portal-welcome">
 
-        <div>
+    <div class="portal-welcome-content">
 
-            <div class="applicant-eyebrow">
-                <i class="bi bi-mortarboard me-2"></i>
-                APPLICANT PORTAL
-            </div>
+        <div class="portal-eyebrow">
 
-            <h1>
-                Welcome, {{ g.user['full_name'] }}!
-            </h1>
-
-            <p>
-                Manage your scholarship application and
-                track your application progress.
-            </p>
-
-        </div>
-
-        <div class="applicant-banner-icon">
             <i class="bi bi-mortarboard"></i>
+
+            SCHOLARSHIP APPLICANT PORTAL
+
         </div>
 
-    </section>
+        <h1>Applicant Dashboard</h1>
+
+        <p>
+            Welcome, {{ g.user['full_name'] }}.
+            Manage your scholarship application and
+            track your application progress.
+        </p>
+
+    </div>
+
+    <div class="portal-welcome-icon">
+
+        <i class="bi bi-mortarboard"></i>
+
+    </div>
+
+</section>
 
 
     {% if result is none %}
@@ -178,80 +182,285 @@
 
         </div>
 
+        <!-- APPLICATION PROGRESS TRACKER -->
 
-        <!-- SUMMARY CARDS -->
+{% if progress %}
 
-        <div class="row g-3 mb-4">
+    {% set current = progress.display_status %}
 
-            <div class="col-md-4">
+    {% set stage = {
+        'Submitted': 1,
+        'Under Committee Review': 1,
+        'Under Re-evaluation': 1,
+        'Awaiting Coordinator Decision': 2,
+        'Approved': 4,
+        'Rejected': 4
+    }.get(current, 0) %}
 
-                <article class="applicant-summary-card">
+    <article class="applicant-panel mb-4">
 
-                    <div class="applicant-step-icon">
-                        <i class="bi bi-file-earmark-text"></i>
-                    </div>
+        <div class="applicant-panel-header">
 
-                    <div>
+            <div>
+                <h2>
+                    <i class="bi bi-diagram-3 me-2"></i>
+                    Application Progress
+                </h2>
 
-                        <small>Application Status</small>
-
-                        <div class="mt-2">
-                            {{ status_badge(result.status) }}
-                        </div>
-
-                    </div>
-
-                </article>
-
-            </div>
-
-
-            <div class="col-md-4">
-
-                <article class="applicant-summary-card">
-
-                    <div class="applicant-step-icon">
-                        <i class="bi bi-patch-check"></i>
-                    </div>
-
-                    <div>
-
-                        <small>Eligibility Result</small>
-
-                        <div class="mt-2">
-                            {{ eligibility_badge(result.eligible) }}
-                        </div>
-
-                    </div>
-
-                </article>
-
-            </div>
-
-
-            <div class="col-md-4">
-
-                <article class="applicant-summary-card">
-
-                    <div class="applicant-step-icon">
-                        <i class="bi bi-book"></i>
-                    </div>
-
-                    <div>
-
-                        <small>General Weighted Average</small>
-
-                        <strong class="applicant-gwa-value">
-                            {{ "%.2f"|format(result.gwa) }}
-                        </strong>
-
-                    </div>
-
-                </article>
-
+                <p>Track your scholarship application.</p>
             </div>
 
         </div>
+
+        <h4 class="mt-3
+            {% if current == 'Approved' %}
+                text-success
+            {% elif current == 'Rejected' %}
+                text-danger
+            {% endif %}">
+
+            {{ current }}
+
+        </h4>
+
+        <p class="text-body-secondary">
+            {{ progress.message }}
+        </p>
+
+        <small class="text-body-secondary">
+            Application APP-{{ progress.application_id }}
+            &middot;
+            Review Cycle {{ progress.review_cycle }}
+        </small>
+
+        <hr>
+
+        {% set steps = [
+            'Application Submitted',
+            'Committee Evaluation',
+            'Coordinator Review',
+            'Final Decision'
+        ] %}
+
+        <div class="application-progress">
+
+            {% for step in steps %}
+
+                <div class="application-progress-step">
+
+                    <div class="progress-step-icon
+
+                        {% if loop.index0 == 3 and current == 'Rejected' %}
+                            step-rejected
+
+                        {% elif loop.index0 < stage %}
+                            step-completed
+
+                        {% elif loop.index0 == stage %}
+                            step-active
+
+                        {% else %}
+                            step-pending
+
+                        {% endif %}">
+
+                        {% if loop.index0 == 3 and current == 'Rejected' %}
+
+                            <i class="bi bi-x-lg"></i>
+
+                        {% elif loop.index0 < stage %}
+
+                            <i class="bi bi-check-lg"></i>
+
+                        {% else %}
+
+                            {{ loop.index }}
+
+                        {% endif %}
+
+                    </div>
+
+                    <div>
+
+                        <div class="fw-semibold">
+                            {{ step }}
+                        </div>
+
+                        <small class="text-body-secondary">
+
+                            {% if loop.index0 == 3 and stage == 4 %}
+
+                                {{ current }}
+
+                            {% elif loop.index0 < stage %}
+
+                                Completed
+
+                            {% elif loop.index0 == stage %}
+
+                                {% if current == 'Submitted' %}
+
+                                    Waiting for committee review
+
+                                {% elif current == 'Under Re-evaluation' %}
+
+                                    Additional verification
+
+                                {% else %}
+
+                                    In progress
+
+                                {% endif %}
+
+                            {% else %}
+
+                                Pending
+
+                            {% endif %}
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <hr>
+
+        <small class="text-body-secondary">
+            Last updated: {{ progress.updated_at }}
+        </small>
+
+    </article>
+
+{% endif %}
+
+
+        <!-- SUMMARY CARDS -->
+
+
+<!-- SUMMARY CARDS -->
+
+<div class="row g-3 mb-4">
+
+    <!-- APPLICATION STATUS -->
+
+    <div class="col-12 col-md-6 col-xl-4">
+
+        <article class="portal-stat-card">
+
+            <div class="portal-stat-icon portal-icon-gold">
+
+                <i class="bi bi-file-earmark-text"></i>
+
+            </div>
+
+            <div class="portal-stat-content">
+
+                <span>Application Status</span>
+
+                <div class="mt-2">
+
+                    {% if progress %}
+
+                        <span class="portal-status
+                            {% if progress.display_status == 'Approved' %}
+                                portal-status-success
+                            {% elif progress.display_status == 'Rejected' %}
+                                portal-status-danger
+                            {% else %}
+                                portal-status-warning
+                            {% endif %}">
+
+                            {{ progress.display_status }}
+
+                        </span>
+
+                    {% else %}
+
+                        {{ status_badge(result.status) }}
+
+                    {% endif %}
+
+                </div>
+
+                <small>Current application progress</small>
+
+            </div>
+
+        </article>
+
+    </div>
+
+
+    <!-- ELIGIBILITY RESULT -->
+
+    <div class="col-12 col-md-6 col-xl-4">
+
+        <article class="portal-stat-card">
+
+            <div class="portal-stat-icon
+                {% if result.eligible %}
+                    portal-icon-green
+                {% else %}
+                    portal-icon-red
+                {% endif %}">
+
+                <i class="bi bi-patch-check"></i>
+
+            </div>
+
+            <div class="portal-stat-content">
+
+                <span>Eligibility Result</span>
+
+                <div class="mt-2">
+
+                    {{ eligibility_badge(result.eligible) }}
+
+                </div>
+
+                <small>Based on scholarship criteria</small>
+
+            </div>
+
+        </article>
+
+    </div>
+
+
+    <!-- GENERAL WEIGHTED AVERAGE -->
+
+    <div class="col-12 col-md-6 col-xl-4">
+
+        <article class="portal-stat-card">
+
+            <div class="portal-stat-icon portal-icon-blue">
+
+                <i class="bi bi-book"></i>
+
+            </div>
+
+            <div class="portal-stat-content">
+
+                <span>General Weighted Average</span>
+
+                <strong>
+                    {{ "%.2f"|format(result.gwa) }}
+                </strong>
+
+                <small>Current academic standing</small>
+
+            </div>
+
+        </article>
+
+    </div>
+
+</div>
 
 
         <div class="row g-4 mb-4">
@@ -333,32 +542,41 @@
                     </div>
 
 
-                    <div class="applicant-panel-footer">
+                   <div class="applicant-panel-footer">
 
-                        {% if can_edit %}
+    {% if can_edit %}
 
-                            <a href="{{ url_for('apply') }}"
-                               class="btn applicant-primary-btn">
+        <a href="{{ url_for('apply') }}"
+           class="btn applicant-primary-btn">
 
-                                <i class="bi bi-pencil-square me-2"></i>
-                                Edit Application
+            <i class="bi bi-pencil-square me-2"></i>
+            Edit Application
 
-                            </a>
+        </a>
 
-                        {% else %}
+    {% else %}
 
-                            <div class="applicant-notice">
+        <div class="applicant-notice">
 
-                                <i class="bi bi-lock me-2"></i>
+            <i class="bi bi-lock me-2"></i>
 
-                                This application is no longer
-                                available for editing.
+            {% if progress and progress.display_status in ['Approved', 'Rejected'] %}
 
-                            </div>
+                Application editing is locked because
+                a final decision has been made.
 
-                        {% endif %}
+            {% else %}
 
-                    </div>
+                Application editing is locked while
+                your application is being evaluated.
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</div>
 
                 </article>
 
@@ -407,8 +625,9 @@
 
                             <i class="bi bi-info-circle me-2"></i>
 
-                            Qualification does not guarantee approval.
-                            Please wait for the final scholarship decision.
+                           Qualification does not guarantee approval.
+Official approval or rejection is determined
+by the Scholarship Coordinator.
 
                         </div>
 
@@ -442,9 +661,9 @@
                 </article>
 
 
-                <!-- REVIEW NOTE -->
+                <!-- Scholarship Coordinator Decision Note -->
 
-                {% if result.decision_note %}
+               {% if result.decision_note and progress and progress.display_status in ['Approved', 'Rejected'] %}
 
                     <article class="applicant-panel">
 
@@ -454,11 +673,12 @@
 
                                 <h2>
                                     <i class="bi bi-chat-left-text me-2"></i>
-                                    Review Note
+                                  Scholarship Coordinator Decision Note
                                 </h2>
 
                                 <p>
-                                    Feedback regarding your application.
+                                    Official feedback regarding your final
+scholarship application decision.
                                 </p>
 
                             </div>

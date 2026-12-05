@@ -129,27 +129,25 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const demoAccounts = {
 
-        admin: {
+    admin: {
+        email: "demo.admin01@example.test",
+        password: "DemoPass123!",
+        label: "Sample Coordinator"
+    },
 
-            email: "demo.admin01@example.test",
+    committee: {
+        email: "demo.committee01@example.test",
+        password: "DemoPass123!",
+        label: "Sample Committee Member"
+    },
 
-            password: "DemoPass123!",
+    applicant: {
+        email: "demo.applicant01@example.test",
+        password: "DemoPass123!",
+        label: "Sample Applicant"
+    }
 
-            label: "Sample Admin"
-
-        },
-
-        applicant: {
-
-            email: "demo.applicant01@example.test",
-
-            password: "DemoPass123!",
-
-            label: "Sample Applicant"
-
-        }
-
-    };
+};
 
 
     const demoButtons = document.querySelectorAll(

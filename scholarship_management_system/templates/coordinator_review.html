@@ -1,0 +1,561 @@
+
+{% extends "admin_base.html" %}
+
+{% from "review_components.html" import
+    panel_header,
+    info_row,
+    applicant_information,
+    screening_information,
+    remarks_box
+%}
+
+{% block title %}
+Coordinator Review | DAYEWISKO
+{% endblock %}
+
+{% block admin_content %}
+
+<section class="unified-portal coordinator-review-page">
+
+    <!-- BACK NAVIGATION -->
+
+    <div class="portal-back-navigation">
+
+        <a href="{{ url_for('admin_dashboard') }}#coordinator-queue"
+           class="btn portal-btn-outline">
+
+            <i class="bi bi-arrow-left me-2"></i>
+
+            Back to Dashboard
+
+        </a>
+
+        <span class="portal-reference">
+            Coordinator Portal / Review Evaluation
+        </span>
+
+    </div>
+
+
+    <!-- PAGE BANNER -->
+
+    <div class="portal-welcome">
+
+        <div class="portal-welcome-content">
+
+            <div class="portal-eyebrow">
+
+                <i class="bi bi-shield-check"></i>
+
+                SCHOLARSHIP MANAGEMENT PORTAL
+
+            </div>
+
+            <h1>Review Committee Evaluation</h1>
+
+            <p>
+                Review applicant information, automated
+                screening results, and committee recommendations
+                before making the final scholarship decision.
+            </p>
+
+            <div class="portal-banner-meta">
+
+                <span>
+
+                    <i class="bi bi-file-earmark-text"></i>
+
+                    APP-{{ review.id }}
+
+                </span>
+
+                <span>
+
+                    <i class="bi bi-arrow-repeat"></i>
+
+                    Review Cycle {{ review.review_cycle }}
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="portal-welcome-icon">
+
+            <i class="bi bi-person-check"></i>
+
+        </div>
+
+    </div>
+
+
+    <!-- APPLICANT AND SCREENING INFORMATION -->
+
+    <div class="portal-review-grid">
+
+        {{ applicant_information(review) }}
+
+        {{ screening_information(result, rank, true) }}
+
+    </div>
+
+
+    <!-- COMMITTEE RECOMMENDATION -->
+
+    <article class="portal-panel">
+
+        {{ panel_header(
+            'Committee Recommendation',
+            'Review the submitted committee evaluation',
+            'bi-clipboard-check'
+        ) }}
+
+        <div class="portal-panel-body">
+
+            <div class="portal-recommendation-summary">
+
+                <div class="portal-stat-icon portal-icon-blue">
+
+                    <i class="bi bi-person-check"></i>
+
+                </div>
+
+                <div class="flex-grow-1">
+
+                    <small>Reviewed By</small>
+
+                    <h3>{{ review.committee_member_name }}</h3>
+
+                    <p>
+                        Submitted: {{ review.submitted_at }}
+                    </p>
+
+                </div>
+
+                {% if review.recommendation == 'Recommend Approval' %}
+
+                    <span class="portal-status portal-status-success">
+
+                        <i class="bi bi-check-circle me-1"></i>
+
+                        {{ review.recommendation }}
+
+                    </span>
+
+                {% else %}
+
+                    <span class="portal-status portal-status-danger">
+
+                        {{ review.recommendation }}
+
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+            {{ info_row(
+                'Eligibility at Review',
+                review.eligibility_result
+            ) }}
+
+            {{ info_row(
+                'Document Status',
+                review.document_status
+            ) }}
+
+            {{ info_row(
+                'Recommendation',
+                review.recommendation
+            ) }}
+
+            {{ remarks_box(
+                'Evaluation Remarks',
+                review.remarks
+            ) }}
+
+        </div>
+
+    </article>
+
+
+    <!-- FINAL DECISION FORM -->
+
+    <article class="portal-panel">
+
+        {{ panel_header(
+            'Scholarship Coordinator Decision',
+            'Finalize or return the scholarship application',
+            'bi-patch-check'
+        ) }}
+
+        <div class="portal-panel-body">
+
+            <form method="POST"
+                  class="portal-review-form"
+                  onsubmit="return confirm('Are you sure you want to submit this decision?');">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-4">
+
+                    <label for="decision"
+                           class="form-label">
+
+                        Select Decision
+
+                        <span class="text-danger">*</span>
+
+                    </label>
+
+                    <select name="decision"
+                            id="decision"
+                            class="form-select"
+                            required>
+
+                        <option value="">
+                            Choose a decision
+                        </option>
+
+                        {% if result.eligible %}
+
+                            <option value="Approved"
+                                {% if request.form.get('decision') == 'Approved' %}
+                                    selected
+                                {% endif %}>
+
+                                Approve Application
+
+                            </option>
+
+                        {% endif %}
+
+                        <option value="Rejected"
+                            {% if request.form.get('decision') == 'Rejected' %}
+                                selected
+                            {% endif %}>
+
+                            Reject Application
+
+                        </option>
+
+                        <option value="Returned"
+                            {% if request.form.get('decision') == 'Returned' %}
+                                selected
+                            {% endif %}>
+
+                            Return for Re-evaluation
+
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- DECISION OPTIONS GUIDE -->
+
+                <div class="portal-decision-guide">
+
+                    {% if result.eligible %}
+
+                        <div class="portal-decision-option">
+
+                            <div class="portal-stat-icon portal-icon-green">
+
+                                <i class="bi bi-check-circle"></i>
+
+                            </div>
+
+                            <div>
+
+                                <strong>Approve</strong>
+
+                                <p>
+                                    Finalize the application
+                                    as approved.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+                    <div class="portal-decision-option">
+
+                        <div class="portal-stat-icon portal-icon-red">
+
+                            <i class="bi bi-x-circle"></i>
+
+                        </div>
+
+                        <div>
+
+                            <strong>Reject</strong>
+
+                            <p>
+                                Finalize the application
+                                as rejected.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="portal-decision-option">
+
+                        <div class="portal-stat-icon portal-icon-gold">
+
+                            <i class="bi bi-arrow-return-left"></i>
+
+                        </div>
+
+                        <div>
+
+                            <strong>Return</strong>
+
+                            <p>
+                                Send back to the shared
+                                committee queue.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DECISION REMARKS -->
+
+                <div class="mt-4">
+
+                    <label for="comments"
+                           class="form-label">
+
+                        Decision Remarks
+
+                        <span class="text-danger">*</span>
+
+                    </label>
+
+                    <textarea id="comments"
+                              name="comments"
+                              class="form-control"
+                              rows="5"
+                              placeholder="Explain your decision..."
+                              required>{{ request.form.get('comments', '') }}</textarea>
+
+                </div>
+
+
+                <!-- DECISION POLICY -->
+
+                <div class="portal-return-notice mt-4 mb-0">
+
+                    <div class="portal-return-heading">
+
+                        <i class="bi bi-exclamation-triangle fs-4"></i>
+
+                        <div>
+
+                            <h2>Important Decision Policy</h2>
+
+                            <p>
+                                Approval and rejection are final decisions.
+                                Returning an application creates a new
+                                review cycle in the shared committee queue
+                                while preserving the previous evaluation.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SUBMIT DECISION -->
+
+                <div class="portal-form-actions">
+
+                    <button type="submit"
+                            class="btn portal-btn-primary">
+
+                        <i class="bi bi-check2-circle me-2"></i>
+
+                        Submit Coordinator Decision
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </article>
+
+
+    <!-- COMMITTEE REVIEW HISTORY -->
+
+    <article class="portal-panel">
+
+        {{ panel_header(
+            'Committee Review History',
+            'Previous evaluations and review cycles',
+            'bi-clock-history'
+        ) }}
+
+        <div class="portal-panel-body">
+
+            {% for item in review_history %}
+
+                <div class="portal-history-card">
+
+                    <div class="portal-history-header">
+
+                        <strong>
+
+                            <i class="bi bi-arrow-repeat me-2"></i>
+
+                            Review Cycle {{ item.review_cycle }}
+
+                        </strong>
+
+                        <span class="portal-status portal-status-info">
+
+                            {{ item.review_status }}
+
+                        </span>
+
+                    </div>
+
+                    {{ info_row(
+                        'Reviewer',
+                        item.committee_member_name or 'Unassigned'
+                    ) }}
+
+                    {{ info_row(
+                        'Recommendation',
+                        item.recommendation or 'Pending'
+                    ) }}
+
+                    {{ info_row(
+                        'Submitted At',
+                        item.submitted_at or 'Not submitted'
+                    ) }}
+
+                    {{ remarks_box(
+                        'Evaluation Remarks',
+                        item.remarks
+                    ) }}
+
+                </div>
+
+            {% else %}
+
+                <div class="portal-empty">
+
+                    <i class="bi bi-clock-history"></i>
+
+                    <h3>No review history</h3>
+
+                    <p>
+                        Previous committee evaluations
+                        will appear here.
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </article>
+
+
+    <!-- COORDINATOR DECISION HISTORY -->
+
+    <article class="portal-panel">
+
+        {{ panel_header(
+            'Coordinator Decision History',
+            'Previous decisions recorded for this application',
+            'bi-journal-check'
+        ) }}
+
+        <div class="portal-panel-body">
+
+            {% for item in decision_history %}
+
+                <div class="portal-history-card">
+
+                    <div class="portal-history-header">
+
+                        <strong>
+
+                            <i class="bi bi-person-check me-2"></i>
+
+                            Coordinator Decision
+
+                        </strong>
+
+                        <span class="portal-status
+                            {% if item.decision == 'Approved' %}
+                                portal-status-success
+                            {% elif item.decision == 'Rejected' %}
+                                portal-status-danger
+                            {% else %}
+                                portal-status-warning
+                            {% endif %}">
+
+                            {{ item.decision }}
+
+                        </span>
+
+                    </div>
+
+                    {{ info_row(
+                        'Coordinator',
+                        item.coordinator_name
+                    ) }}
+
+                    {{ info_row(
+                        'Recorded At',
+                        item.created_at
+                    ) }}
+
+                    {{ remarks_box(
+                        'Decision Remarks',
+                        item.decision_remarks
+                    ) }}
+
+                </div>
+
+            {% else %}
+
+                <div class="portal-empty">
+
+                    <i class="bi bi-journal-check"></i>
+
+                    <h3>No previous coordinator decisions</h3>
+
+                    <p>
+                        Recorded scholarship decisions
+                        will appear here.
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </article>
+
+</section>
+
+{% endblock %}

@@ -73,7 +73,7 @@ class StoreStage(PipelineStage):
 class ServeStage(PipelineStage):
     name = "Serve / visualize"
     def run(self, records, context):
-        context["qualified_count"] = len(records)
+        context["qualified_count"] = sum(1 for row in records if row["eligible"])
         return records
 
 # Recursion is used to flatten nested validation error groups into a simple report list.

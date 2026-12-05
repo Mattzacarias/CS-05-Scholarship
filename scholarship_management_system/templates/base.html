@@ -113,33 +113,45 @@
                         </a>
                     </li>
 
-                    {% if g.user and g.user['role'] == 'admin' %}
+                 {% if g.user and g.user['role'] == 'admin' %}
 
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}"
-                               href="{{ url_for('admin_dashboard') }}">
-                                <i class="bi bi-grid me-1"></i>
-                                Dashboard
-                            </a>
-                        </li>
+    <li class="nav-item">
+        <a class="nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}"
+           href="{{ url_for('admin_dashboard') }}">
+            <i class="bi bi-grid me-1"></i>
+            Coordinator Dashboard
+        </a>
+    </li>
 
-                    {% elif g.user %}
+{% elif g.user and g.user['role'] == 'committee' %}
 
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'applicant_dashboard' %}active{% endif %}"
-                               href="{{ url_for('applicant_dashboard') }}">
-                                My Dashboard
-                            </a>
-                        </li>
+    <li class="nav-item">
+        <a class="nav-link {% if request.endpoint == 'committee_dashboard' %}active{% endif %}"
+           href="{{ url_for('committee_dashboard') }}">
+            <i class="bi bi-clipboard-check me-1"></i>
+            Committee Dashboard
+        </a>
+    </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'apply' %}active{% endif %}"
-                               href="{{ url_for('apply') }}">
-                                My Application
-                            </a>
-                        </li>
+{% elif g.user and g.user['role'] == 'applicant' %}
 
-                    {% endif %}
+    <li class="nav-item">
+        <a class="nav-link {% if request.endpoint == 'applicant_dashboard' %}active{% endif %}"
+           href="{{ url_for('applicant_dashboard') }}">
+            <i class="bi bi-grid me-1"></i>
+            My Dashboard
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link {% if request.endpoint == 'apply' %}active{% endif %}"
+           href="{{ url_for('apply') }}">
+            <i class="bi bi-file-earmark-text me-1"></i>
+            My Application
+        </a>
+    </li>
+
+{% endif %}
 
                     <!-- Project Documentation -->
                     <li class="nav-item dropdown">
@@ -223,9 +235,17 @@
 
                                 <span class="account-info">
                                     <strong>{{ g.user['full_name'] }}</strong>
-                                    <small>
-                                        {{ g.user['role']|capitalize }}
-                                    </small>
+                                  <small>
+    {% if g.user['role'] == 'admin' %}
+        Scholarship Coordinator
+    {% elif g.user['role'] == 'committee' %}
+        Committee Member
+    {% elif g.user['role'] == 'applicant' %}
+        Applicant
+    {% else %}
+        {{ g.user['role']|capitalize }}
+    {% endif %}
+</small>
                                 </span>
                             </button>
 
@@ -245,15 +265,19 @@
 
                                 <li>
                                     <form method="post"
-                                          action="{{ url_for('logout') }}">
+      action="{{ url_for('logout') }}">
 
-                                        <button class="dropdown-item text-danger"
-                                                type="submit">
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token() }}">
 
-                                            <i class="bi bi-box-arrow-right me-2"></i>
-                                            Sign Out
-                                        </button>
-                                    </form>
+    <button class="dropdown-item text-danger"
+            type="submit">
+
+        <i class="bi bi-box-arrow-right me-2"></i>
+        Sign Out
+    </button>
+</form>
                                 </li>
                             </ul>
                         </li>

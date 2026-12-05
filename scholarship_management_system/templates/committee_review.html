@@ -1,0 +1,425 @@
+
+{% extends "admin_base.html" %}
+
+{% from "review_components.html" import
+    panel_header,
+    info_row,
+    applicant_information,
+    screening_information,
+    remarks_box
+%}
+
+{% block title %}
+Application Evaluation | DAYEWISKO
+{% endblock %}
+
+{% block admin_content %}
+
+<section class="unified-portal committee-review-page">
+
+    <!-- BACK NAVIGATION -->
+
+    <div class="portal-back-navigation">
+
+        <a href="{{ url_for('committee_dashboard') }}"
+           class="btn portal-btn-outline">
+
+            <i class="bi bi-arrow-left me-2"></i>
+            Back to Dashboard
+
+        </a>
+
+        <span class="portal-reference">
+            Committee Portal / Application Evaluation
+        </span>
+
+    </div>
+
+
+    <!-- PAGE BANNER -->
+
+    <div class="portal-welcome">
+
+        <div class="portal-welcome-content">
+
+            <div class="portal-eyebrow">
+
+                <i class="bi bi-clipboard-check"></i>
+
+                SCHOLARSHIP EVALUATION PORTAL
+
+            </div>
+
+            <h1>Application Evaluation</h1>
+
+            <p>
+                Review applicant information, verify documents,
+                and submit your scholarship recommendation.
+            </p>
+
+            <div class="portal-banner-meta">
+
+                <span>
+                    <i class="bi bi-file-earmark-text"></i>
+                    APP-{{ review.id }}
+                </span>
+
+                <span>
+                    <i class="bi bi-arrow-repeat"></i>
+                    Review Cycle {{ review.review_cycle }}
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="portal-welcome-icon">
+            <i class="bi bi-clipboard-check"></i>
+        </div>
+
+    </div>
+
+
+    <!-- RETURNED APPLICATION NOTICE -->
+
+    {% if return_instruction %}
+
+        <article class="portal-return-notice">
+
+            <div class="portal-return-heading">
+
+                <div class="portal-stat-icon portal-icon-gold">
+
+                    <i class="bi bi-arrow-return-left"></i>
+
+                </div>
+
+                <div>
+
+                    <h2>Returned for Re-evaluation</h2>
+
+                    <p>
+                        This application requires additional
+                        verification requested by the
+                        Scholarship Coordinator.
+                    </p>
+
+                </div>
+
+            </div>
+
+            {{ info_row(
+                'Returned By',
+                return_instruction.coordinator_name
+            ) }}
+
+            {{ info_row(
+                'Returned At',
+                return_instruction.created_at
+            ) }}
+
+            {{ remarks_box(
+                'Coordinator Instructions',
+                return_instruction.decision_remarks
+            ) }}
+
+        </article>
+
+    {% endif %}
+
+
+    <!-- PREVIOUS COMMITTEE EVALUATION -->
+
+    {% if previous_review %}
+
+        <article class="portal-panel">
+
+            {{ panel_header(
+                'Previous Committee Evaluation',
+                'Reference from the earlier review cycle',
+                'bi-clock-history'
+            ) }}
+
+            <div class="portal-panel-body">
+
+                {{ info_row(
+                    'Review Cycle',
+                    previous_review.review_cycle
+                ) }}
+
+                {{ info_row(
+                    'Previous Reviewer',
+                    previous_review.committee_member_name
+                ) }}
+
+                {{ info_row(
+                    'Eligibility Result',
+                    previous_review.eligibility_result
+                ) }}
+
+                {{ info_row(
+                    'Recommendation',
+                    previous_review.recommendation
+                ) }}
+
+                {{ info_row(
+                    'Document Status',
+                    previous_review.document_status
+                ) }}
+
+                {{ info_row(
+                    'Submitted At',
+                    previous_review.submitted_at
+                ) }}
+
+                {{ remarks_box(
+                    'Previous Evaluation Remarks',
+                    previous_review.remarks
+                ) }}
+
+            </div>
+
+        </article>
+
+    {% endif %}
+
+
+    <!-- APPLICANT AND SCREENING INFORMATION -->
+
+    <div class="portal-review-grid">
+
+        {{ applicant_information(review, true) }}
+
+        {{ screening_information(result, rank) }}
+
+    </div>
+
+
+    <!-- EVALUATION FORM -->
+
+    <article class="portal-panel">
+
+        {{ panel_header(
+            'Committee Evaluation Form',
+            'Complete the required evaluation details',
+            'bi-pencil-square'
+        ) }}
+
+        <div class="portal-panel-body">
+
+            <form method="POST"
+                  class="portal-review-form"
+                  onsubmit="return confirm('Submit this evaluation to the Coordinator?');">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="row g-4">
+
+                    <!-- DOCUMENT STATUS -->
+
+                    <div class="col-12 col-lg-6">
+
+                        <label class="form-label"
+                               for="document_status">
+
+                            Document Verification Status
+
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        <select class="form-select"
+                                id="document_status"
+                                name="document_status"
+                                required>
+
+                            <option value="">
+                                Select document status
+                            </option>
+
+                            {% for value in [
+                                'Complete',
+                                'Incomplete',
+                                'Not Verified'
+                            ] %}
+
+                                <option value="{{ value }}"
+                                    {% if request.form.get('document_status') == value %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ value }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                        <div class="form-text">
+                            Indicate the verification status
+                            of the applicant's documents.
+                        </div>
+
+                    </div>
+
+
+                    <!-- RECOMMENDATION -->
+
+                    <div class="col-12 col-lg-6">
+
+                        <label class="form-label"
+                               for="recommendation">
+
+                            Committee Recommendation
+
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        <select class="form-select"
+                                id="recommendation"
+                                name="recommendation"
+                                required>
+
+                            <option value="">
+                                Select recommendation
+                            </option>
+
+                            {% if result.eligible %}
+
+                                <option value="Recommend Approval"
+                                    {% if request.form.get('recommendation') == 'Recommend Approval' %}
+                                        selected
+                                    {% endif %}>
+
+                                    Recommend for Approval
+
+                                </option>
+
+                            {% endif %}
+
+                            <option value="Recommend Rejection"
+                                {% if request.form.get('recommendation') == 'Recommend Rejection' %}
+                                    selected
+                                {% endif %}>
+
+                                Recommend for Rejection
+
+                            </option>
+
+                        </select>
+
+                        <div class="form-text">
+                            Provide a recommendation based
+                            on your evaluation.
+                        </div>
+
+                    </div>
+
+
+                    <!-- EVALUATION REMARKS -->
+
+                    <div class="col-12">
+
+                        <label class="form-label"
+                               for="remarks">
+
+                            Evaluation Remarks
+
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        <textarea class="form-control"
+                                  id="remarks"
+                                  name="remarks"
+                                  rows="5"
+                                  placeholder="Explain the reason for your recommendation..."
+                                  required>{{ request.form.get('remarks', '') }}</textarea>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SUBMISSION NOTICE -->
+
+                <div class="portal-information mt-4">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    <div>
+
+                        <strong>Before Submitting</strong>
+
+                        <p>
+                            Submitting this evaluation will forward
+                            the application to the Scholarship
+                            Coordinator for the final decision.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SUBMIT ACTION -->
+
+                <div class="portal-form-actions">
+
+                    <button class="btn portal-btn-primary"
+                            type="submit">
+
+                        <i class="bi bi-send me-2"></i>
+
+                        Submit to Scholarship Coordinator
+
+                    </button>
+
+                </div>
+
+            </form>
+
+
+            <!-- RELEASE ACTION -->
+
+            <div class="portal-release-section">
+
+                <div>
+
+                    <h3>Release Application</h3>
+
+                    <p>
+                        If you cannot continue the evaluation,
+                        return the application to the shared queue.
+                    </p>
+
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('committee_release', review_id=review.review_id) }}"
+                      onsubmit="return confirm('Return this application to the shared queue?');">
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <button class="btn portal-btn-outline"
+                            type="submit">
+
+                        <i class="bi bi-arrow-return-left me-2"></i>
+
+                        Release to Shared Queue
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </article>
+
+</section>
+
+{% endblock %}

@@ -54,6 +54,7 @@
 
             <button type="button"
                     id="runPipelineButton"
+                    data-csrf-token="{{ csrf_token() }}"
                     data-url="{{ url_for('api_run_pipeline') }}"
                     class="btn btn-brand-gold">
 
@@ -982,18 +983,18 @@
 
         try {
 
-            const response = await fetch(button.dataset.url, {
+           const response = await fetch(button.dataset.url, {
 
-                method: "POST",
+    method: "POST",
 
-                credentials: "same-origin",
+    credentials: "same-origin",
 
-                headers: {
-                    "Accept": "application/json"
-                }
+    headers: {
+        "Accept": "application/json",
+        "X-CSRF-Token": button.dataset.csrfToken
+    }
 
-            });
-
+});
             const contentType =
                 response.headers.get("content-type") || "";
 

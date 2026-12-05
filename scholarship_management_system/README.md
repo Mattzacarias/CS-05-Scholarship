@@ -4,7 +4,7 @@
 
 A Python Flask system for scholarship application submission, eligibility screening, weighted ranking, coordinator decisions and audit tracking.
 
-**Live URL:** Add the deployed URL after hosting. **Case study:** CS-05 – Scholarship Application Screening and Ranking.
+**Live URL:** _add the Render URL here after the first deploy_. **Case study:** CS-05 – Scholarship Application Screening and Ranking.
 
 ## 1. Problem, objectives and users
 
@@ -84,7 +84,7 @@ See [`docs/pipeline.md`](docs/pipeline.md), the admin-only `/pipeline` page and 
 
 ## 7. RESTful API
 
-All endpoints return JSON except successful DELETE, which returns HTTP 204 with an empty body. Errors use `{"error":"..."}`; validation errors may also include `fields`.
+API endpoints return JSON. Permanent deletion is disabled (409 for coordinators). Errors use `{"error":"..."}`; validation errors may also include `fields`.
 
 | Method | Path | Description | Request body | Response | Role |
 |---|---|---|---|---|---|
@@ -92,9 +92,11 @@ All endpoints return JSON except successful DELETE, which returns HTTP 204 with 
 | POST | `/api/applications` | Submit or update own application | Application JSON fields | 201 with `id` and `data` | Applicant |
 | GET | `/api/applications/{id}` | View one application | None | `{"data":{...}}` | Owner / Admin |
 | PUT | `/api/applications/{id}` | Update an application | Application JSON fields | 200 with updated `data` | Admin |
-| DELETE | `/api/applications/{id}` | Delete an application and its audit rows | None | 204 | Admin |
+| DELETE | `/api/applications/{id}` | Permanent deletion blocked to retain audit history | None | 409 | Admin |
 | GET | `/api/psgc/regions` | Fetch Philippine regions through PSGC | None | `{"data":[...],"source":"PSGC API"}` | Public |
 | POST | `/api/pipeline/run` | Run screening pipeline | None | Pipeline run JSON | Admin |
+
+For POST/PUT/DELETE, obtain a token from `GET /api/csrf-token` in the same cookie session and send it in `X-CSRF-Token`. Fetch a fresh token after login. See `SECURITY_UPDATE.md`.
 
 Application JSON fields: `full_name`, `email`, `contact_number`, `address`, `course`, `year_level`, `gwa`, `annual_income`.
 
@@ -122,7 +124,7 @@ python -m pipeline.run
 python app.py
 ```
 
-Open `http://127.0.0.1:5000`. Stop the server with `Ctrl+C`. For PowerShell, activate with `.venv\Scripts\Activate.ps1`. If `python` is not recognized, install Python 3.11 or newer and enable **Add python.exe to PATH**, then reopen CMD.
+Open `http://127.0.0.1:8000`. Stop the server with `Ctrl+C`. For PowerShell, activate with `.venv\Scripts\Activate.ps1`. If `python` is not recognized, install Python 3.11 or newer and enable **Add python.exe to PATH**, then reopen CMD.
 
 ## 11. Environment variables
 
@@ -133,25 +135,38 @@ Open `http://127.0.0.1:5000`. Stop the server with `Ctrl+C`. For PowerShell, act
 | `ADMIN_PASSWORD` | Optional first admin password | Set privately; never commit |
 | `ADMIN_NAME` | Optional first admin display name | `Scholarship Coordinator` |
 | `DATABASE_PATH` | SQLite database path | `scholarship.db` |
+| `APP_ENV` | Set to `production` on the host (secure cookies, strong `SECRET_KEY` required) | `production` |
+| `AUTO_SEED` | `true` re-creates the demo data at start-up when the database has no demo applicants (needed on Render's free plan, which has no permanent disk) | `false` locally, `true` on Render |
 
-Copy `.env.example` to `.env` for local reference. The app reads environment variables; do not commit `.env`, passwords, database files or API keys.
+See `SECURITY_UPDATE.md` for local secret configuration. The app reads environment variables; do not commit `.env`, passwords, database files or API keys.
 
 ## 12. Database and sample data
 
-SQLite tables: `users`, `applications`, `scholarship_settings`, `audit_logs`, `pipeline_results`, and `pipeline_runs`. The seed command is `python -m scripts.seed`. It creates fake sample accounts with hashed passwords: 20 applicant users, 20 administrator users, 20 applications and audit entries for the seeded applications. All seeded accounts use the demo password `DemoPass123!`; these are classroom-only accounts and must not be used in production. The seed script is safe to rerun and skips existing accounts/records.
+SQLite tables: `users`, `applications`, `scholarship_settings`, `committee_reviews`, `final_decisions`, `audit_logs`, `activity_logs`, `committee_conflicts`, `pipeline_results` and `pipeline_runs`. Roles: `applicant`, `committee` (committee member) and `admin` (scholarship coordinator).
 
-| Role/table | Seed count target |
+The seed command is `python -m scripts.seed`. It is safe to run again. Every record is fake and every password is hashed. The review history is created through the same functions the website uses (claim, committee evaluation, coordinator decision), so no business rule is bypassed and the audit trail is consistent: 13 applications Approved, 4 Rejected, and 3 Returned by the coordinator. Two of the returned applications then get a second evaluation from a different committee member, so 2 applications are waiting in the coordinator review queue and 1 is waiting in the committee queue. The live demo always has work for both roles.
+
+| Role / table | Seeded records |
 |---|---:|
 | Applicant users | 20 |
-| Administrator users | 20 |
+| Committee-member users | 20 |
+| Coordinator (admin) users | 20 |
 | Applications | 20 |
+| Committee reviews (19 submitted, 3 returned, 1 waiting in the committee queue) | 23 |
+| Final coordinator decisions | 20 |
+| Audit-trail entries | 20 |
+| Activity-log entries | 84 |
+| Committee conflict declarations | 20 |
 | Processed pipeline results | 20 |
-| Audit entries | 20 |
 | Pipeline run logs | 20 |
+
+**Automatic seeding on hosts with no permanent disk.** Render's free plan resets the SQLite file on every restart or redeploy. With `AUTO_SEED=true`, `bootstrap()` in `app.py` calls `seed_if_empty()` from `scripts/seed.py` at start-up. It seeds only when the database holds fewer than 20 applicant accounts, so a normal restart does not duplicate data.
+
+**Test accounts** (demo password for all: `DemoPass123!`): applicant `demo.applicant01@example.test` to `demo.applicant20@example.test`; committee `demo.committee01@example.test` to `demo.committee20@example.test`; coordinator `demo.admin01@example.test` to `demo.admin20@example.test`. These are classroom-only accounts; never reuse the password anywhere else.
 
 ## 13. Testing
 
-Run `python -m unittest discover -s tests -v`. Tests cover REST endpoints and status codes, access restrictions, validation, pipeline stages, duplicate cleanup, recursion helper, PSGC success and failure behavior. External HTTP is mocked. Save a fresh test log using:
+Run `python -m pytest` (93 tests, including the seed and auto-seed tests in `tests/test_seed.py`) or `python -m unittest discover -s tests -v` (15 tests). Tests cover REST endpoints and status codes, access restrictions, validation, pipeline stages, duplicate cleanup, recursion helper, PSGC success and failure behavior. External HTTP is mocked. Save a fresh test log using:
 
 ```bat
 python -m unittest discover -s tests -v 2> docs\test-results.txt
@@ -161,7 +176,15 @@ Capture a terminal screenshot and place it in `screenshots/`. Do not claim all t
 
 ## 14. Deployment
 
-Target: Render. Build command: `pip install -r requirements.txt`; start command: `gunicorn app:app`. Set `SECRET_KEY` to a strong generated secret in the host environment. Set `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `ADMIN_NAME` securely if using automatic administrator creation. **Important:** Render free instances do not provide permanent local disk. SQLite data can be lost on restart/redeploy; use a persistent hosted database or a platform with persistent storage for the final live demo. After deployment, seed or provision the required sample data and test registration, login, application submission, admin review, REST endpoints and PSGC integration using the live URL.
+Platform: Render (free web service), using `render.yaml` in the repository root (Blueprint).
+
+1. Push the repository to GitHub.
+2. In Render choose **New > Blueprint**, select the repository and apply. `render.yaml` sets the root directory to `scholarship_management_system`, the build command `pip install -r requirements.txt`, and the start command `gunicorn app:app --workers 1 --timeout 120`. One worker avoids two processes seeding the database at the same time.
+3. When asked, enter `ADMIN_PASSWORD` privately. `SECRET_KEY` is generated by Render. `APP_ENV=production` and `AUTO_SEED=true` are already in the blueprint.
+4. After the first deploy open the live URL, wait for the free instance to wake (about a minute), and check the start-up log for `Auto-seed: demo data created`.
+5. Test on the live URL: register a new applicant, log in as a seeded applicant, committee member and coordinator, submit an application, claim and evaluate it, record a decision, call the REST endpoints and `/api/psgc/regions`.
+
+Free-tier limits: the instance sleeps after 15 minutes without traffic, and there is no permanent disk, so the database is rebuilt from the seed after each restart. Anything created during a demo (such as a new user) is lost when the instance restarts. Open the site a few minutes before presenting.
 
 ## 15. AI slop vs engineered comparison
 
@@ -208,9 +231,10 @@ Add each real group member's full name, GitHub username and contribution/role. E
 
 ## Sample login shortcuts
 
-The login page provides buttons that fill the sample account credentials. Run `python -m scripts.seed` first to create these demonstration accounts. Both sample roles use `DemoPass123!`.
+The login page provides buttons that fill the sample account credentials. Run `python -m scripts.seed` first to create these demonstration accounts. All sample roles use `DemoPass123!`.
 
-- Admin: `demo.admin01@example.test`
-- Student: `demo.applicant01@example.test`
+- Coordinator: `demo.admin01@example.test`
+- Committee member: `demo.committee01@example.test`
+- Applicant: `demo.applicant01@example.test`
 
 These are demonstration credentials. Disable or change seeded demo accounts before exposing a production deployment to the public.

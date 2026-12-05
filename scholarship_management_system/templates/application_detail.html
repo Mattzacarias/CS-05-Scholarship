@@ -366,122 +366,65 @@
 
         <div class="col-xl-5">
 
-            <!-- APPLICATION DECISION -->
+            <!-- COORDINATOR REVIEW -->
 
-            <article class="review-panel mb-4">
+<article class="review-panel mb-4">
 
-                <div class="review-panel-header">
+    <div class="review-panel-header">
 
-                    <div class="review-panel-icon">
-                        <i class="bi bi-clipboard-check"></i>
-                    </div>
+        <div class="review-panel-icon">
+            <i class="bi bi-clipboard-check"></i>
+        </div>
 
-                    <div>
-                        <h2>Application Decision</h2>
-                        <p>Record the scholarship review outcome</p>
-                    </div>
+        <div>
+            <h2>Coordinator Review</h2>
+            <p>Scholarship evaluation and final decision</p>
+        </div>
 
-                </div>
+    </div>
 
-                <div class="review-panel-body">
+    <div class="review-panel-body">
 
-                    <div class="review-current-status">
+        <div class="review-current-status">
 
-                        <span>Current Status</span>
+            <span>Current Status</span>
 
-                        {{ status_badge(r.status) }}
+            {{ status_badge(r.status) }}
 
-                    </div>
+        </div>
 
-                    <form method="post"
-                          action="{{ url_for('record_decision', application_id=r.id) }}">
+        <div class="review-information-note mb-3">
 
-                        <div class="mb-3">
+            <i class="bi bi-info-circle"></i>
 
-                            <label for="decision"
-                                   class="form-label">
+            <span>
+                Screening scores support the committee
+                evaluation process. Applications are not
+                approved automatically.
+            </span>
 
-                                Select Decision
-                                <span class="text-danger">*</span>
+        </div>
 
-                            </label>
+        <p class="text-body-secondary small">
 
-                            <select id="decision"
-                                    name="decision"
-                                    class="form-select"
-                                    required>
+            Final scholarship decisions must be made
+            through the completed committee evaluation
+            queue by the Scholarship Coordinator.
 
-                                {% for d in decisions %}
+        </p>
 
-                                    <option value="{{ d }}"
-                                        {% if d == r.status %}selected{% endif %}>
+        <a href="{{ url_for('admin_dashboard') }}#coordinator-queue"
+           class="btn btn-primary w-100">
 
-                                        {{ d }}
+            <i class="bi bi-clipboard-check me-2"></i>
 
-                                    </option>
+            Coordinator Review Queue
 
-                                {% endfor %}
+        </a>
 
-                            </select>
+    </div>
 
-                        </div>
-
-
-                        <div class="mb-3">
-
-                            <label for="comments"
-                                   class="form-label">
-
-                                Review Remarks
-                                <span class="text-danger">*</span>
-
-                            </label>
-
-                            <textarea id="comments"
-                                      name="comments"
-                                      class="form-control"
-                                      rows="5"
-                                      placeholder="Explain the reason for your decision..."
-                                      required></textarea>
-
-                            <div class="form-text">
-                                Provide a clear reason for the
-                                selected decision.
-                            </div>
-
-                        </div>
-
-
-                        {% if not r.eligible %}
-
-                            <div class="review-information-note mb-3">
-
-                                <i class="bi bi-exclamation-triangle"></i>
-
-                                <span>
-                                    This applicant cannot be approved
-                                    while the current eligibility
-                                    requirements are not met.
-                                </span>
-
-                            </div>
-
-                        {% endif %}
-
-
-                        <button type="submit"
-                                class="btn btn-primary w-100">
-
-                            <i class="bi bi-check2-circle me-2"></i>
-                            Save Decision
-
-                        </button>
-
-                    </form>
-
-                </div>
-
-            </article>
+</article>
 
 
             <!-- DECISION HISTORY -->

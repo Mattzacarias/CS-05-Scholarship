@@ -85,8 +85,10 @@
 
 
                 <!-- LOGIN FORM -->
-                <form method="POST"
-                      action="{{ url_for('login') }}">
+<form method="POST"
+      action="{{ url_for('login') }}">
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                     <!-- Email -->
                     <div class="mb-3">
@@ -193,11 +195,11 @@
 
                         <span class="demo-account-info">
 
-                            <strong>Sample Admin</strong>
+                          <strong>Sample Coordinator</strong>
 
-                            <small>
-                                Manage scholarship applications
-                            </small>
+                        <small>
+    Review and finalize scholarship decisions
+</small>
 
                             <small class="demo-email">
                                 demo.admin01@example.test
@@ -208,6 +210,37 @@
                         <i class="bi bi-chevron-right demo-arrow"></i>
 
                     </button>
+
+
+                    <!-- SAMPLE COMMITTEE -->
+<button type="button"
+        class="demo-account"
+        data-demo-role="committee"
+        aria-pressed="false">
+
+    <span class="demo-account-icon demo-committee-icon">
+
+        <i class="bi bi-clipboard-check"></i>
+
+    </span>
+
+    <span class="demo-account-info">
+
+        <strong>Sample Committee Member</strong>
+
+        <small>
+            Evaluate and review scholarship applications
+        </small>
+
+        <small class="demo-email">
+            demo.committee01@example.test
+        </small>
+
+    </span>
+
+    <i class="bi bi-chevron-right demo-arrow"></i>
+
+</button>
 
 
                     <!-- SAMPLE APPLICANT -->

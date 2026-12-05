@@ -3,13 +3,56 @@
 
 {% block content %}
 
-<div class="admin-wrapper">
+{% set role = g.user['role'] if g.user else '' %}
+
+{% set workspace = {
+    'admin': {
+        'title': 'Scholarship Coordinator',
+        'subtitle': 'Management Portal',
+        'icon': 'bi-shield-check',
+        'dashboard': 'admin_dashboard'
+    },
+    'committee': {
+        'title': 'Committee Member',
+        'subtitle': 'Evaluation Portal',
+        'icon': 'bi-clipboard-check',
+        'dashboard': 'committee_dashboard'
+    },
+    'applicant': {
+        'title': 'Applicant',
+        'subtitle': 'Scholarship Portal',
+        'icon': 'bi-mortarboard',
+        'dashboard': 'applicant_dashboard'
+    }
+}.get(role) %}
+
+
+<!-- REUSABLE SIDEBAR NAVIGATION -->
+
+{% macro sidebar_link(endpoint, label, icon, active_endpoints=none, anchor='') %}
+
+    {% set active = request.endpoint in (active_endpoints or [endpoint]) and not anchor %}
+
+    <a href="{{ url_for(endpoint) }}{{ anchor }}"
+       class="nav-link {% if active %}active{% endif %}"
+       {% if active %}aria-current="page"{% endif %}>
+
+        <i class="bi {{ icon }}"></i>
+
+        <span>{{ label }}</span>
+
+    </a>
+
+{% endmacro %}
+
+
+<div class="admin-wrapper unified-workspace">
 
     <!-- MOBILE SIDEBAR TOGGLE -->
 
     <div class="mobile-sidebar-header d-lg-none">
 
-        <button class="btn btn-outline-primary w-100"
+        <button class="btn workspace-menu-toggle w-100"
                 type="button"
                 data-bs-toggle="collapse"
                 data-bs-target="#dashboardSidebar"
@@ -17,100 +60,197 @@
                 aria-controls="dashboardSidebar">
 
             <i class="bi bi-list me-2"></i>
-            Management Menu
+
+            Workspace Menu
 
         </button>
 
     </div>
 
 
-    <!-- ADMIN SIDEBAR -->
+    <!-- SHARED WORKSPACE SIDEBAR -->
 
     <aside class="admin-sidebar collapse"
            id="dashboardSidebar">
 
-        <div class="sidebar-workspace">
+        {% if workspace %}
 
+            <!-- WORKSPACE IDENTITY -->
 
-            <div>
-                <strong>Management</strong>
-                <small>Scholarship Portal</small>
+            <div class="sidebar-workspace">
+
+                <div class="workspace-role-icon">
+
+                    <i class="bi {{ workspace.icon }}"></i>
+
+                </div>
+
+                <div>
+
+                    <strong>{{ workspace.title }}</strong>
+
+                    <small>{{ workspace.subtitle }}</small>
+
+                </div>
+
             </div>
 
-        </div>
+
+            <!-- COORDINATOR NAVIGATION -->
+
+            {% if role == 'admin' %}
+
+                <div class="sidebar-title">
+                    WORKSPACE
+                </div>
+
+                <nav class="nav flex-column sidebar-navigation"
+                     aria-label="Coordinator workspace">
+
+                    {{ sidebar_link(
+                        'admin_dashboard',
+                        'Dashboard',
+                        'bi-grid-1x2'
+                    ) }}
+
+                    {{ sidebar_link(
+                        'admin_dashboard',
+                        'Review Queue',
+                        'bi-clipboard-check',
+                        anchor='#coordinator-queue'
+                    ) }}
+
+                    {{ sidebar_link(
+                        'admin_applications',
+                        'Applications',
+                        'bi-folder2-open',
+                        [
+                            'admin_applications',
+                            'admin_application_detail'
+                        ]
+                    ) }}
+
+                    {{ sidebar_link(
+                        'rankings',
+                        'Scholarship Rankings',
+                        'bi-trophy'
+                    ) }}
+
+                </nav>
 
 
-        <!-- WORKSPACE -->
+                <div class="sidebar-title">
+                    MANAGEMENT
+                </div>
 
-        <div class="sidebar-title">
-            WORKSPACE
-        </div>
+                <nav class="nav flex-column sidebar-navigation"
+                     aria-label="Management services">
 
-        <nav class="nav flex-column sidebar-navigation">
+                    {{ sidebar_link(
+                        'admin_settings',
+                        'Criteria & Weights',
+                        'bi-sliders'
+                    ) }}
 
-            <a href="{{ url_for('admin_dashboard') }}"
-               class="nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}"
-               {% if request.endpoint == 'admin_dashboard' %}aria-current="page"{% endif %}>
+                    {{ sidebar_link(
+                        'admin_overview',
+                        'Screening Overview',
+                        'bi-bar-chart-line'
+                    ) }}
 
-                <i class="bi bi-grid-1x2"></i>
-                <span>Dashboard</span>
+                    {{ sidebar_link(
+                        'pipeline_page',
+                        'Processing Pipeline',
+                        'bi-bezier2'
+                    ) }}
 
-            </a>
+                    {{ sidebar_link(
+                        'audit_trail',
+                        'Audit Trail',
+                        'bi-clock-history'
+                    ) }}
 
-
-            <a href="{{ url_for('admin_applications') }}"
-               class="nav-link {% if request.endpoint in ['admin_applications', 'admin_application_detail'] %}active{% endif %}"
-               {% if request.endpoint in ['admin_applications', 'admin_application_detail'] %}aria-current="page"{% endif %}>
-
-                <i class="bi bi-folder2-open"></i>
-                <span>Applications</span>
-
-            </a>
-
-
-            <a href="{{ url_for('rankings') }}"
-               class="nav-link {% if request.endpoint == 'rankings' %}active{% endif %}"
-               {% if request.endpoint == 'rankings' %}aria-current="page"{% endif %}>
-
-                <i class="bi bi-trophy"></i>
-                <span>Scholarship Rankings</span>
-
-            </a>
-
-        </nav>
+                </nav>
 
 
-        <!-- MANAGEMENT -->
+            <!-- COMMITTEE NAVIGATION -->
 
-        <div class="sidebar-title">
-            MANAGEMENT
-        </div>
+            {% elif role == 'committee' %}
 
-        <nav class="nav flex-column sidebar-navigation">
+                <div class="sidebar-title">
+                    WORKSPACE
+                </div>
 
-            <a href="{{ url_for('admin_settings') }}"
-               class="nav-link {% if request.endpoint == 'admin_settings' %}active{% endif %}"
-               {% if request.endpoint == 'admin_settings' %}aria-current="page"{% endif %}>
+                <nav class="nav flex-column sidebar-navigation"
+                     aria-label="Committee workspace">
 
-                <i class="bi bi-sliders"></i>
-                <span>Criteria &amp; Weights</span>
+                    {{ sidebar_link(
+                        'committee_dashboard',
+                        'Dashboard',
+                        'bi-grid-1x2'
+                    ) }}
 
-            </a>
+                    {{ sidebar_link(
+                        'committee_dashboard',
+                        'Shared Review Queue',
+                        'bi-folder2-open',
+                        anchor='#shared-queue'
+                    ) }}
+
+                    {{ sidebar_link(
+                        'committee_dashboard',
+                        'My Active Reviews',
+                        'bi-clipboard-data',
+                        anchor='#active-reviews'
+                    ) }}
+
+                    {{ sidebar_link(
+                        'committee_dashboard',
+                        'Completed Reviews',
+                        'bi-check2-circle',
+                        anchor='#completed-reviews'
+                    ) }}
+
+                </nav>
 
 
-            <a href="{{ url_for('audit_trail') }}"
-               class="nav-link {% if request.endpoint == 'audit_trail' %}active{% endif %}"
-               {% if request.endpoint == 'audit_trail' %}aria-current="page"{% endif %}>
+            <!-- APPLICANT NAVIGATION -->
 
-                <i class="bi bi-clock-history"></i>
-                <span>Audit Trail</span>
+            {% elif role == 'applicant' %}
 
-            </a>
+                <div class="sidebar-title">
+                    WORKSPACE
+                </div>
 
-        </nav>
+                <nav class="nav flex-column sidebar-navigation"
+                     aria-label="Applicant workspace">
+
+                    {{ sidebar_link(
+                        'applicant_dashboard',
+                        'Dashboard',
+                        'bi-grid-1x2'
+                    ) }}
+
+                    {{ sidebar_link(
+                        'apply',
+                        'My Application',
+                        'bi-file-earmark-text'
+                    ) }}
+
+                    {{ sidebar_link(
+                        'how_it_works',
+                        'Application Guide',
+                        'bi-book'
+                    ) }}
+
+                </nav>
+
+            {% endif %}
+
+        {% endif %}
 
 
-        <!-- SIDEBAR FOOTER -->
+        <!-- SHARED SIDEBAR FOOTER -->
 
         <div class="sidebar-bottom">
 
@@ -127,8 +267,11 @@
                     </small>
 
                     <a href="{{ url_for('how_it_works') }}">
+
                         View Guide
+
                         <i class="bi bi-arrow-right"></i>
+
                     </a>
 
                 </div>
@@ -144,61 +287,56 @@
     </aside>
 
 
-    <!-- MAIN ADMIN CONTENT -->
+    <!-- SHARED WORKSPACE CONTENT -->
 
     <section class="admin-content">
 
         <!-- BREADCRUMB -->
 
-        <nav aria-label="breadcrumb">
+        {% set page_labels = {
+            'admin_dashboard': 'Dashboard',
+            'admin_applications': 'Applications',
+            'admin_application_detail': 'Application Details',
+            'admin_overview': 'Screening Overview',
+            'admin_settings': 'Criteria & Weights',
+            'rankings': 'Scholarship Rankings',
+            'audit_trail': 'Audit Trail',
+            'pipeline_page': 'Processing Pipeline',
+            'coordinator_review': 'Review Evaluation',
+            'committee_dashboard': 'Dashboard',
+            'committee_review': 'Application Evaluation',
+            'applicant_dashboard': 'Dashboard',
+            'apply': 'My Application'
+        } %}
+
+        <nav aria-label="breadcrumb"
+             class="workspace-breadcrumb">
 
             <ol class="breadcrumb mb-3">
 
-                <li class="breadcrumb-item">
+                {% if workspace %}
 
-                    <a href="{{ url_for('admin_dashboard') }}">
-                        <i class="bi bi-house-door me-1"></i>
-                        Workspace
-                    </a>
+                    <li class="breadcrumb-item">
 
-                </li>
+                        <a href="{{ url_for(workspace.dashboard) }}">
+
+                            <i class="bi bi-house-door me-1"></i>
+
+                            Workspace
+
+                        </a>
+
+                    </li>
+
+                {% endif %}
 
                 <li class="breadcrumb-item active"
                     aria-current="page">
 
-                    {% if request.endpoint == 'admin_dashboard' %}
-
-                        Dashboard
-
-                    {% elif request.endpoint == 'admin_applications' %}
-
-                        Applications
-
-                    {% elif request.endpoint == 'admin_application_detail' %}
-
-                        Application Details
-
-                    {% elif request.endpoint == 'rankings' %}
-
-                        Scholarship Rankings
-
-                    {% elif request.endpoint == 'admin_settings' %}
-
-                        Criteria &amp; Weights
-
-                    {% elif request.endpoint == 'audit_trail' %}
-
-                        Audit Trail
-
-                    {% elif request.endpoint == 'pipeline_page' %}
-
-                        Processing Pipeline
-
-                    {% else %}
-
-                        Management
-
-                    {% endif %}
+                    {{ page_labels.get(
+                        request.endpoint,
+                        'Workspace'
+                    ) }}
 
                 </li>
 

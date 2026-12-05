@@ -76,8 +76,12 @@
 
                 </div>
 
-                <form method="POST"
-                      action="{{ url_for('register') }}">
+              <form method="POST"
+      action="{{ url_for('register') }}">
+
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token() }}">
 
                     <!-- Full Name -->
                     <div class="mb-3">

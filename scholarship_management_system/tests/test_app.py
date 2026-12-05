@@ -1,4 +1,5 @@
 """Website tests: register, login, apply, admin decision and audit trail."""
+from tests.csrf_helpers import csrf_request
 import database as db
 
 APPLICATION = {"full_name": "Ana Cruz", "email": "ana@example.com", "contact_number": "0917 123 4567",
@@ -7,14 +8,14 @@ APPLICATION = {"full_name": "Ana Cruz", "email": "ana@example.com", "contact_num
 
 
 def register_and_login(client, email="ana@example.com", password="password123"):
-    client.post("/register", data={"full_name": "Ana Cruz", "email": email,
+    csrf_request(client, "POST", "/register", data={"full_name": "Ana Cruz", "email": email,
                                    "password": password, "confirm_password": password})
-    return client.post("/login", data={"email": email, "password": password}, follow_redirects=True)
+    return csrf_request(client, "POST", "/login", data={"email": email, "password": password}, follow_redirects=True)
 
 
 def make_admin_client(client):
     db.create_user("Coordinator", "admin@example.com", "adminpass1", "admin")
-    return client.post("/login", data={"email": "admin@example.com", "password": "adminpass1"},
+    return csrf_request(client, "POST", "/login", data={"email": "admin@example.com", "password": "adminpass1"},
                        follow_redirects=True)
 
 
@@ -31,19 +32,19 @@ def test_password_is_hashed(client):
 
 def test_register_rejects_duplicate_email_and_short_password(client):
     register_and_login(client)
-    client.post("/logout")  # logged-in users are redirected away from /register
-    response = client.post("/register", data={"full_name": "Other", "email": "ana@example.com",
+    csrf_request(client, "POST", "/logout")  # logged-in users are redirected away from /register
+    response = csrf_request(client, "POST", "/register", data={"full_name": "Other", "email": "ana@example.com",
                                               "password": "password123", "confirm_password": "password123"})
     assert b"already registered" in response.data
-    response = client.post("/register", data={"full_name": "Other", "email": "o@example.com",
+    response = csrf_request(client, "POST", "/register", data={"full_name": "Other", "email": "o@example.com",
                                               "password": "short", "confirm_password": "short"})
     assert b"at least 8 characters" in response.data
 
 
 def test_wrong_password_is_rejected(client):
     register_and_login(client)
-    client.post("/logout")
-    response = client.post("/login", data={"email": "ana@example.com", "password": "wrong"}, follow_redirects=True)
+    csrf_request(client, "POST", "/logout")
+    response = csrf_request(client, "POST", "/login", data={"email": "ana@example.com", "password": "wrong"}, follow_redirects=True)
     assert b"Incorrect email or password" in response.data
 
 
@@ -60,7 +61,7 @@ def test_applicant_cannot_open_admin_pages(client):
 
 def test_submit_application_and_see_eligibility(client):
     register_and_login(client)
-    response = client.post("/apply", data=APPLICATION, follow_redirects=True)
+    response = csrf_request(client, "POST", "/apply", data=APPLICATION, follow_redirects=True)
     assert b"Application submitted successfully" in response.data
     assert b"Qualified" in response.data
 
@@ -68,7 +69,7 @@ def test_submit_application_and_see_eligibility(client):
 def test_invalid_application_shows_errors(client):
     register_and_login(client)
     bad = dict(APPLICATION, gwa="7", annual_income="-5")
-    response = client.post("/apply", data=bad)
+    response = csrf_request(client, "POST", "/apply", data=bad)
     assert b"GWA cannot be higher than 5.0" in response.data
     assert b"cannot be negative" in response.data
     assert db.get_all_applications() == []
@@ -76,30 +77,36 @@ def test_invalid_application_shows_errors(client):
 
 def test_not_qualified_reason_is_displayed(client):
     register_and_login(client)
-    response = client.post("/apply", data=dict(APPLICATION, gwa="3.0"), follow_redirects=True)
+    response = csrf_request(client, "POST", "/apply", data=dict(APPLICATION, gwa="3.0"), follow_redirects=True)
     assert b"Not Qualified" in response.data
     assert b"above the maximum allowed GWA" in response.data
 
 
 def test_full_admin_workflow(client):
     register_and_login(client)
-    client.post("/apply", data=APPLICATION)
-    client.post("/logout")
+    csrf_request(client, "POST", "/apply", data=APPLICATION)
+    csrf_request(client, "POST", "/logout")
     make_admin_client(client)
 
     for url in ["/admin", "/admin/applications", "/admin/applications/1", "/admin/rankings",
                 "/admin/settings", "/admin/audit"]:
         assert client.get(url).status_code == 200, url
 
-    # A decision needs a comment
-    response = client.post("/admin/applications/1/decision", data={"decision": "Approved", "comments": ""},
-                           follow_redirects=True)
-    assert b"write a reason" in response.data
-
-    response = client.post("/admin/applications/1/decision",
-                           data={"decision": "Approved", "comments": "Meets all requirements."},
-                           follow_redirects=True)
-    assert b"Decision saved" in response.data
+    # Legacy route cannot approve before a committee evaluation.
+    response = csrf_request(client, "POST", "/admin/applications/1/decision",
+                            data={"decision": "Approved", "comments": "Bypass attempt"}, follow_redirects=True)
+    assert b"Coordinator Review Queue" in response.data
+    assert db.get_application(1)["status"] == "Pending"
+    member = db.create_user("Reviewer", "reviewer@example.test", "password123", "committee")
+    review_id = db.get_committee_queue()[0]["review_id"]
+    assert db.claim_application(review_id, member)
+    db.submit_committee_review(review_id, member, "Recommend Approval", "Complete", "Demo review.")
+    url = f"/admin/reviews/{review_id}"
+    response = csrf_request(client, "POST", url, data={"decision": "Approved", "comments": ""}, follow_redirects=True)
+    assert b"Decision remarks are required" in response.data
+    response = csrf_request(client, "POST", url,
+                            data={"decision": "Approved", "comments": "Meets all requirements."}, follow_redirects=True)
+    assert b"Application successfully approved" in response.data
     assert db.get_application(1)["status"] == "Approved"
 
     audit = client.get("/admin/audit")
@@ -107,30 +114,34 @@ def test_full_admin_workflow(client):
     assert len(db.get_audit_logs()) == 1
 
     # Approved applications are locked for the applicant
-    client.post("/logout")
-    client.post("/login", data={"email": "ana@example.com", "password": "password123"})
+    csrf_request(client, "POST", "/logout")
+    csrf_request(client, "POST", "/login", data={"email": "ana@example.com", "password": "password123"})
     response = client.get("/apply", follow_redirects=True)
     assert b"can no longer be edited" in response.data
 
 
 def test_cannot_approve_unqualified_applicant(client):
     register_and_login(client)
-    client.post("/apply", data=dict(APPLICATION, gwa="4.0"))
-    client.post("/logout")
+    csrf_request(client, "POST", "/apply", data=dict(APPLICATION, gwa="4.0"))
+    csrf_request(client, "POST", "/logout")
     make_admin_client(client)
-    response = client.post("/admin/applications/1/decision",
-                           data={"decision": "Approved", "comments": "Please approve"}, follow_redirects=True)
-    assert b"cannot be approved" in response.data
-    assert db.get_application(1)["status"] == "Pending"
+    member = db.create_user("Reviewer", "reviewer@example.test", "password123", "committee")
+    review_id = db.get_committee_queue()[0]["review_id"]
+    assert db.claim_application(review_id, member)
+    db.submit_committee_review(review_id, member, "Recommend Rejection", "Complete", "Ineligible.")
+    response = csrf_request(client, "POST", f"/admin/reviews/{review_id}",
+                            data={"decision": "Approved", "comments": "Please approve"}, follow_redirects=True)
+    assert b"does not meet" in response.data
+    assert db.get_application(1)["workflow_status"] == "Awaiting Coordinator Decision"
     assert db.get_audit_logs() == []
 
 
 def test_changing_criteria_re_evaluates_applicants(client):
     register_and_login(client)
-    client.post("/apply", data=APPLICATION)
-    client.post("/logout")
+    csrf_request(client, "POST", "/apply", data=APPLICATION)
+    csrf_request(client, "POST", "/logout")
     make_admin_client(client)
-    client.post("/admin/settings", data={"scholarship_type": "standard", "max_gwa": "1.25",
+    csrf_request(client, "POST", "/admin/settings", data={"scholarship_type": "standard", "max_gwa": "1.25",
                                          "max_income": "250000", "required_residency": "",
                                          "academic_weight": "60", "financial_weight": "40"})
     page = client.get("/admin/rankings")

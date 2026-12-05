@@ -1,9 +1,13 @@
-users: 40
-applications: 20
-audit_logs: 20
-pipeline_results: 20
-pipeline_runs: 21
+users: 60
 users by role:
 admin: 20
 applicant: 20
-Note: the pipeline_runs count includes one additional manual pipeline execution after the seed command; the seed command itself creates at least 20 run-log records.
+committee: 20
+applications: 20
+committee_reviews: 23
+final_decisions: 20
+audit_logs: 20
+activity_logs: 84
+committee_conflicts: 20
+pipeline_results: 20
+pipeline_runs: 20

@@ -1,0 +1,567 @@
+
+{% extends "admin_base.html" %}
+
+{% block title %}
+Committee Dashboard | DAYEWISKO
+{% endblock %}
+
+{% block admin_content %}
+
+<section class="committee-page unified-portal">
+
+    <!-- WELCOME BANNER -->
+
+    <div class="portal-welcome">
+
+        <div class="portal-welcome-content">
+
+            <div class="portal-eyebrow">
+                <i class="bi bi-shield-check"></i>
+                SCHOLARSHIP EVALUATION PORTAL
+            </div>
+
+            <h1>Committee Dashboard</h1>
+
+            <p>
+                Welcome, {{ g.user["full_name"] }}.
+                Review scholarship applications and submit
+                evaluation recommendations.
+            </p>
+
+        </div>
+
+        <div class="portal-welcome-icon">
+            <i class="bi bi-clipboard-check"></i>
+        </div>
+
+    </div>
+
+
+    <!-- STATISTICS CARDS -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-md-4">
+
+            <article class="portal-stat-card">
+
+                <div class="portal-stat-icon portal-icon-blue">
+                    <i class="bi bi-folder2-open"></i>
+                </div>
+
+                <div class="portal-stat-content">
+
+                    <span>Available Applications</span>
+
+                    <strong>{{ stats.available }}</strong>
+
+                    <small>Ready for evaluation</small>
+
+                </div>
+
+            </article>
+
+        </div>
+
+
+        <div class="col-12 col-md-4">
+
+            <article class="portal-stat-card">
+
+                <div class="portal-stat-icon portal-icon-gold">
+                    <i class="bi bi-clipboard-data"></i>
+                </div>
+
+                <div class="portal-stat-content">
+
+                    <span>My Active Reviews</span>
+
+                    <strong>{{ stats.active }}</strong>
+
+                    <small>Currently assigned to you</small>
+
+                </div>
+
+            </article>
+
+        </div>
+
+
+        <div class="col-12 col-md-4">
+
+            <article class="portal-stat-card">
+
+                <div class="portal-stat-icon portal-icon-green">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+                <div class="portal-stat-content">
+
+                    <span>Completed Reviews</span>
+
+                    <strong>{{ stats.completed }}</strong>
+
+                    <small>Successfully evaluated</small>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </div>
+
+
+    <!-- QUICK NAVIGATION -->
+
+    <div class="portal-quick-nav">
+
+        <a href="#shared-queue">
+            <i class="bi bi-folder2-open"></i>
+            Shared Queue
+        </a>
+
+        <a href="#active-reviews">
+            <i class="bi bi-clipboard-data"></i>
+            Active Reviews
+        </a>
+
+        <a href="#completed-reviews">
+            <i class="bi bi-check-circle"></i>
+            Completed Reviews
+        </a>
+
+    </div>
+
+
+    <!-- SHARED APPLICATION QUEUE -->
+
+    <article class="portal-panel"
+             id="shared-queue">
+
+        <div class="portal-panel-header">
+
+            <div class="portal-heading-icon">
+                <i class="bi bi-folder2-open"></i>
+            </div>
+
+            <div>
+
+                <h2>Shared Application Queue</h2>
+
+                <p>
+                    Choose an available application to review.
+                </p>
+
+            </div>
+
+            <span class="portal-count ms-auto">
+                {{ stats.available }} available
+            </span>
+
+        </div>
+
+
+        {% if queue %}
+
+        <div class="table-responsive">
+
+            <table class="table align-middle mb-0 portal-table">
+
+                <thead>
+
+                    <tr>
+                        <th scope="col">Application ID</th>
+                        <th scope="col">Applicant</th>
+                        <th scope="col">Course</th>
+                        <th scope="col">GWA</th>
+                        <th scope="col">Annual Income</th>
+                        <th scope="col">Cycle</th>
+                        <th scope="col">Action</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in queue %}
+
+                    <tr>
+
+                        <td>
+                            <span class="portal-reference">
+                                APP-{{ item.application_id }}
+                            </span>
+                        </td>
+
+                        <td>
+
+                            <div class="portal-person">
+
+                                <span class="portal-person-avatar">
+                                    {{ item.full_name[0]|upper }}
+                                </span>
+
+                                <strong>
+                                    {{ item.full_name }}
+                                </strong>
+
+                            </div>
+
+                        </td>
+
+                        <td>{{ item.course }}</td>
+
+                        <td class="fw-semibold">
+                            {{ item.gwa }}
+                        </td>
+
+                        <td>{{ item.annual_income|peso }}</td>
+
+                        <td>
+
+                            <span class="portal-status portal-status-info">
+                                Cycle {{ item.review_cycle }}
+                            </span>
+
+                            {% if item.review_cycle > 1 %}
+
+                                <span class="portal-status portal-status-warning mt-1">
+                                    Re-evaluation
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <form method="POST"
+                                  action="{{ url_for('committee_claim', review_id=item.review_id) }}">
+
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                <button type="submit"
+                                        class="btn portal-btn-primary btn-sm">
+
+                                    <i class="bi bi-clipboard-plus me-1"></i>
+                                    Claim Review
+
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+            <div class="portal-empty">
+
+                <i class="bi bi-folder2-open"></i>
+
+                <h3>No available applications</h3>
+
+                <p>
+                    New applications available for evaluation
+                    will appear here.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </article>
+
+
+    <!-- ACTIVE REVIEWS -->
+
+    <article class="portal-panel"
+             id="active-reviews">
+
+        <div class="portal-panel-header">
+
+            <div class="portal-heading-icon">
+                <i class="bi bi-clipboard-data"></i>
+            </div>
+
+            <div>
+
+                <h2>My Active Reviews</h2>
+
+                <p>
+                    Continue evaluating your assigned applications.
+                </p>
+
+            </div>
+
+            <span class="portal-count ms-auto">
+                {{ stats.active }} active
+            </span>
+
+        </div>
+
+
+        {% if active_reviews %}
+
+        <div class="table-responsive">
+
+            <table class="table align-middle mb-0 portal-table">
+
+                <thead>
+
+                    <tr>
+                        <th scope="col">Application ID</th>
+                        <th scope="col">Applicant</th>
+                        <th scope="col">Course</th>
+                        <th scope="col">GWA</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Action</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in active_reviews %}
+
+                    <tr>
+
+                        <td>
+                            <span class="portal-reference">
+                                APP-{{ item.application_id }}
+                            </span>
+                        </td>
+
+                        <td>
+
+                            <div class="portal-person">
+
+                                <span class="portal-person-avatar">
+                                    {{ item.full_name[0]|upper }}
+                                </span>
+
+                                <strong>
+                                    {{ item.full_name }}
+                                </strong>
+
+                            </div>
+
+                        </td>
+
+                        <td>{{ item.course }}</td>
+
+                        <td>{{ item.gwa }}</td>
+
+                        <td>
+
+                            <span class="portal-status portal-status-warning">
+                                {{ item.review_status }}
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <div class="portal-actions">
+
+                                <a class="btn portal-btn-primary btn-sm"
+                                   href="{{ url_for('committee_review', review_id=item.review_id) }}">
+
+                                    <i class="bi bi-pencil-square me-1"></i>
+                                    Evaluate
+
+                                </a>
+
+
+                                <form method="POST"
+                                      action="{{ url_for('committee_release', review_id=item.review_id) }}"
+                                      onsubmit="return confirm('Return this application to the shared queue?');">
+
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                    <button type="submit"
+                                            class="btn portal-btn-outline btn-sm">
+
+                                        <i class="bi bi-arrow-return-left me-1"></i>
+                                        Release
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+            <div class="portal-empty">
+
+                <i class="bi bi-clipboard"></i>
+
+                <h3>No active reviews</h3>
+
+                <p>
+                    Claim an application from the shared queue
+                    to start your evaluation.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </article>
+
+
+    <!-- COMPLETED REVIEWS -->
+
+    <article class="portal-panel"
+             id="completed-reviews">
+
+        <div class="portal-panel-header">
+
+            <div class="portal-heading-icon">
+                <i class="bi bi-check2-circle"></i>
+            </div>
+
+            <div>
+
+                <h2>Completed Reviews</h2>
+
+                <p>
+                    History of your submitted evaluations.
+                </p>
+
+            </div>
+
+            <span class="portal-count ms-auto">
+                {{ stats.completed }} completed
+            </span>
+
+        </div>
+
+
+        {% if completed_reviews %}
+
+        <div class="table-responsive">
+
+            <table class="table align-middle mb-0 portal-table">
+
+                <thead>
+
+                    <tr>
+                        <th scope="col">Applicant</th>
+                        <th scope="col">Recommendation</th>
+                        <th scope="col">Review Status</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in completed_reviews %}
+
+                    <tr>
+
+                        <td>
+
+                            <div class="portal-person">
+
+                                <span class="portal-person-avatar">
+                                    {{ item.full_name[0]|upper }}
+                                </span>
+
+                                <strong>
+                                    {{ item.full_name }}
+                                </strong>
+
+                            </div>
+
+                        </td>
+
+                        <td>
+                            {{ item.recommendation }}
+                        </td>
+
+                        <td>
+
+                            <span class="portal-status portal-status-success">
+                                <i class="bi bi-check-circle me-1"></i>
+                                Completed
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+            <div class="portal-empty">
+
+                <i class="bi bi-clipboard-check"></i>
+
+                <h3>No completed reviews yet</h3>
+
+                <p>
+                    Your submitted evaluations will appear here.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </article>
+
+
+    <!-- WORKFLOW INFORMATION -->
+
+    <div class="portal-information">
+
+        <i class="bi bi-info-circle"></i>
+
+        <div>
+
+            <strong>Committee Evaluation Policy</strong>
+
+            <p>
+                Committee members are responsible for reviewing
+                applications and submitting recommendations.
+                The Scholarship Coordinator is responsible
+                for the final scholarship decision.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
