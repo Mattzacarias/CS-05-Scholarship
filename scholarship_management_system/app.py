@@ -65,7 +65,13 @@ def bootstrap():
         if email and password and not db.admin_exists():
             db.create_user(os.environ.get("ADMIN_NAME", "Scholarship Coordinator"),
                            email, password, "admin")
-    except (db.DatabaseError, ValueError) as error:
+        # Hosts without a permanent disk (for example Render's free plan) start with an
+        # empty SQLite file after every restart. AUTO_SEED=true refills the demo data.
+        if os.environ.get("AUTO_SEED", "").strip().lower() in ("1", "true", "yes"):
+            from scripts.seed import seed_if_empty
+            if seed_if_empty():
+                print("Auto-seed: demo data created because the database was empty.")
+    except (db.DatabaseError, ValueError, RuntimeError) as error:
         print("Startup problem:", error)
 
 
