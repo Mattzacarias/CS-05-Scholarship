@@ -1,16 +1,104 @@
-/opt/pyvenv/lib/python3.13/site-packages/pytest_asyncio/plugin.py:247: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
-The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python
+cachedir: .pytest_cache
+rootdir: /home/claude/proj/scholarship_management_system
+configfile: pytest.ini
+testpaths: tests
+plugins: platformdirs-4.13.0
+collecting ... collected 93 items
 
-  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
-........................................................................ [ 92%]
-......                                                                   [100%]
-=============================== warnings summary ===============================
-../../../../opt/pyvenv/lib/python3.13/site-packages/anyio/pytest_plugin.py:14
-  /opt/pyvenv/lib/python3.13/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
-  The CallSpec2 alias will be removed in pytest 10.
-  Update imports to use CallSpec instead.
-  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
-    from _pytest.python import CallSpec2
+tests/test_app.py::test_home_page_loads PASSED                           [  1%]
+tests/test_app.py::test_password_is_hashed PASSED                        [  2%]
+tests/test_app.py::test_register_rejects_duplicate_email_and_short_password PASSED [  3%]
+tests/test_app.py::test_wrong_password_is_rejected PASSED                [  4%]
+tests/test_app.py::test_pages_need_login PASSED                          [  5%]
+tests/test_app.py::test_applicant_cannot_open_admin_pages PASSED         [  6%]
+tests/test_app.py::test_submit_application_and_see_eligibility PASSED    [  7%]
+tests/test_app.py::test_invalid_application_shows_errors PASSED          [  8%]
+tests/test_app.py::test_not_qualified_reason_is_displayed PASSED         [  9%]
+tests/test_app.py::test_full_admin_workflow PASSED                       [ 10%]
+tests/test_app.py::test_cannot_approve_unqualified_applicant PASSED      [ 11%]
+tests/test_app.py::test_changing_criteria_re_evaluates_applicants PASSED [ 12%]
+tests/test_app.py::test_missing_page_shows_404 PASSED                    [ 13%]
+tests/test_eligibility.py::test_qualified_applicant PASSED               [ 15%]
+tests/test_eligibility.py::test_gwa_too_high_is_not_qualified PASSED     [ 16%]
+tests/test_eligibility.py::test_income_too_high_is_not_qualified PASSED  [ 17%]
+tests/test_eligibility.py::test_wrong_residency_is_not_qualified PASSED  [ 18%]
+tests/test_eligibility.py::test_all_failed_requirements_are_explained PASSED [ 19%]
+tests/test_eligibility.py::test_exact_limits_still_qualify PASSED        [ 20%]
+tests/test_eligibility.py::test_blank_residency_rule_accepts_any_address PASSED [ 21%]
+tests/test_eligibility.py::test_residency_matching_ignores_capital_letters PASSED [ 22%]
+tests/test_eligibility.py::test_academic_criteria_is_stricter_than_base PASSED [ 23%]
+tests/test_eligibility.py::test_financial_criteria_is_stricter_than_base PASSED [ 24%]
+tests/test_eligibility.py::test_get_criteria_picks_the_right_class PASSED [ 25%]
+tests/test_eligibility.py::test_criteria_to_dictionary PASSED            [ 26%]
+tests/test_eligibility.py::test_valid_gwa[1.0-1.0] PASSED                [ 27%]
+tests/test_eligibility.py::test_valid_gwa[2.5-2.5] PASSED                [ 29%]
+tests/test_eligibility.py::test_valid_gwa[5-5.0] PASSED                  [ 30%]
+tests/test_eligibility.py::test_valid_gwa[ 1.756 -1.76] PASSED           [ 31%]
+tests/test_eligibility.py::test_invalid_gwa[] PASSED                     [ 32%]
+tests/test_eligibility.py::test_invalid_gwa[abc] PASSED                  [ 33%]
+tests/test_eligibility.py::test_invalid_gwa[0.9] PASSED                  [ 34%]
+tests/test_eligibility.py::test_invalid_gwa[5.1] PASSED                  [ 35%]
+tests/test_eligibility.py::test_invalid_gwa[-1] PASSED                   [ 36%]
+tests/test_eligibility.py::test_invalid_gwa[nan] PASSED                  [ 37%]
+tests/test_eligibility.py::test_invalid_gwa[inf] PASSED                  [ 38%]
+tests/test_eligibility.py::test_valid_income[0-0.0] PASSED               [ 39%]
+tests/test_eligibility.py::test_valid_income[150000-150000.0] PASSED     [ 40%]
+tests/test_eligibility.py::test_valid_income[1,250,000.50-1250000.5] PASSED [ 41%]
+tests/test_eligibility.py::test_invalid_income[] PASSED                  [ 43%]
+tests/test_eligibility.py::test_invalid_income[-5] PASSED                [ 44%]
+tests/test_eligibility.py::test_invalid_income[lots] PASSED              [ 45%]
+tests/test_eligibility.py::test_invalid_income[999999999999] PASSED      [ 46%]
+tests/test_eligibility.py::test_valid_residency PASSED                   [ 47%]
+tests/test_eligibility.py::test_invalid_residency[] PASSED               [ 48%]
+tests/test_eligibility.py::test_invalid_residency[   ] PASSED            [ 49%]
+tests/test_eligibility.py::test_invalid_residency[abc] PASSED            [ 50%]
+tests/test_eligibility.py::test_email_and_contact_validation PASSED      [ 51%]
+tests/test_eligibility.py::test_application_form_collects_every_error PASSED [ 52%]
+tests/test_eligibility.py::test_good_application_form_has_no_errors PASSED [ 53%]
+tests/test_eligibility.py::test_settings_weights_must_add_up_to_100 PASSED [ 54%]
+tests/test_scoring.py::test_academic_score_scale PASSED                  [ 55%]
+tests/test_scoring.py::test_financial_score_scale PASSED                 [ 56%]
+tests/test_scoring.py::test_total_score_uses_60_40_weights PASSED        [ 58%]
+tests/test_scoring.py::test_total_score_with_custom_weights PASSED       [ 59%]
+tests/test_scoring.py::test_perfect_applicant_gets_100 PASSED            [ 60%]
+tests/test_scoring.py::test_evaluate_application_returns_dictionary PASSED [ 61%]
+tests/test_scoring.py::test_not_eligible_applicant_scores_zero PASSED    [ 62%]
+tests/test_scoring.py::test_ranking_sorts_highest_score_first PASSED     [ 63%]
+tests/test_scoring.py::test_ranking_leaves_out_not_qualified PASSED      [ 64%]
+tests/test_scoring.py::test_ranking_breaks_ties_with_better_gwa PASSED   [ 65%]
+tests/test_scoring.py::test_ranking_empty_list PASSED                    [ 66%]
+tests/test_scoring.py::test_dashboard_stats PASSED                       [ 67%]
+tests/test_security.py::test_form_token_login_rotation_and_cookie_flags PASSED [ 68%]
+tests/test_security.py::test_registration_and_api_tokens PASSED          [ 69%]
+tests/test_security.py::test_api_ownership_delete_lock_and_return_privacy PASSED [ 70%]
+tests/test_security.py::test_conflict_claim_release_and_submit PASSED    [ 72%]
+tests/test_security.py::test_late_conflict_and_stale_decision PASSED     [ 73%]
+tests/test_security.py::test_pipeline_get_does_not_run_and_post_requires_token PASSED [ 74%]
+tests/test_seed.py::test_seed_creates_twenty_users_per_role PASSED       [ 75%]
+tests/test_seed.py::test_seed_fills_every_main_table_with_twenty_records PASSED [ 76%]
+tests/test_seed.py::test_seed_is_repeatable PASSED                       [ 77%]
+tests/test_seed.py::test_seed_leaves_work_for_committee_and_coordinator PASSED [ 78%]
+tests/test_seed.py::test_seeded_passwords_are_hashed PASSED              [ 79%]
+tests/test_seed.py::test_seed_if_empty_runs_once PASSED                  [ 80%]
+tests/test_seed.py::test_auto_seed_runs_at_startup_when_enabled PASSED   [ 81%]
+tests/test_seed.py::test_auto_seed_is_off_by_default PASSED              [ 82%]
+tests/test_seed.py::test_coordinator_can_open_seeded_review_queue PASSED [ 83%]
+tests/test_unittest_suite.py::ScholarshipSystemTests::test_admin_can_run_pipeline_api PASSED [ 84%]
+tests/test_unittest_suite.py::ScholarshipSystemTests::test_api_admin_can_update_but_not_delete PASSED [ 86%]
+tests/test_unittest_suite.py::ScholarshipSystemTests::test_api_create_list_and_read_application PASSED [ 87%]
+tests/test_unittest_suite.py::ScholarshipSystemTests::test_api_rejects_invalid_application PASSED [ 88%]
+tests/test_unittest_suite.py::ScholarshipSystemTests::test_api_requires_login PASSED [ 89%]
+tests/test_unittest_suite.py::ScholarshipSystemTests::test_applicant_access_modifiers_keep_values_available_through_properties PASSED [ 90%]
+tests/test_unittest_suite.py::ScholarshipSystemTests::test_applicant_cannot_run_admin_pipeline_api PASSED [ 91%]
+tests/test_unittest_suite.py::ScholarshipSystemTests::test_clean_stage_trims_and_normalizes PASSED [ 92%]
+tests/test_unittest_suite.py::ScholarshipSystemTests::test_pipeline_positive_and_duplicate_cleaning PASSED [ 93%]
+tests/test_unittest_suite.py::ScholarshipSystemTests::test_pipeline_rejects_invalid_boundary_value PASSED [ 94%]
+tests/test_unittest_suite.py::ScholarshipSystemTests::test_psgc_api_failure_raises_friendly_custom_error PASSED [ 95%]
+tests/test_unittest_suite.py::ScholarshipSystemTests::test_psgc_api_success_is_normalized PASSED [ 96%]
+tests/test_unittest_suite.py::ScholarshipSystemTests::test_psgc_route_returns_503_when_provider_fails PASSED [ 97%]
+tests/test_unittest_suite.py::ScholarshipSystemTests::test_public_architecture_and_compare_pages PASSED [ 98%]
+tests/test_unittest_suite.py::ScholarshipSystemTests::test_recursive_error_flattening PASSED [100%]
 
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-78 passed, 1 warning in 4.19s
+============================= 93 passed in 43.18s ==============================

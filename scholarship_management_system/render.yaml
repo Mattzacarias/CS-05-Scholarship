@@ -1,13 +1,22 @@
 # Optional: lets Render read the settings automatically ("Blueprint").
+# Render's free plan has no permanent disk, so the SQLite file is empty after every
+# restart or redeploy. AUTO_SEED=true makes the app refill the demo data at start-up.
 services:
   - type: web
     name: scholarship-management-system
     runtime: python
+    plan: free
+    rootDir: scholarship_management_system
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn app:app
+    startCommand: gunicorn app:app --workers 1 --timeout 120
+    healthCheckPath: /
     envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
       - key: APP_ENV
         value: production
+      - key: AUTO_SEED
+        value: "true"
       - key: SECRET_KEY
         generateValue: true
       - key: ADMIN_EMAIL

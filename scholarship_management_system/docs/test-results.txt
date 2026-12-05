@@ -1,20 +1,20 @@
-test_admin_can_run_pipeline_api (test_unittest_suite.ScholarshipSystemTests.test_admin_can_run_pipeline_api) ... ok
-test_api_admin_can_update_and_delete (test_unittest_suite.ScholarshipSystemTests.test_api_admin_can_update_and_delete) ... ok
-test_api_create_list_and_read_application (test_unittest_suite.ScholarshipSystemTests.test_api_create_list_and_read_application) ... ok
-test_api_rejects_invalid_application (test_unittest_suite.ScholarshipSystemTests.test_api_rejects_invalid_application) ... ok
-test_api_requires_login (test_unittest_suite.ScholarshipSystemTests.test_api_requires_login) ... ok
-test_applicant_access_modifiers_keep_values_available_through_properties (test_unittest_suite.ScholarshipSystemTests.test_applicant_access_modifiers_keep_values_available_through_properties) ... ok
-test_applicant_cannot_run_admin_pipeline_api (test_unittest_suite.ScholarshipSystemTests.test_applicant_cannot_run_admin_pipeline_api) ... ok
-test_clean_stage_trims_and_normalizes (test_unittest_suite.ScholarshipSystemTests.test_clean_stage_trims_and_normalizes) ... ok
-test_pipeline_positive_and_duplicate_cleaning (test_unittest_suite.ScholarshipSystemTests.test_pipeline_positive_and_duplicate_cleaning) ... ok
-test_pipeline_rejects_invalid_boundary_value (test_unittest_suite.ScholarshipSystemTests.test_pipeline_rejects_invalid_boundary_value) ... ok
-test_psgc_api_failure_raises_friendly_custom_error (test_unittest_suite.ScholarshipSystemTests.test_psgc_api_failure_raises_friendly_custom_error) ... ok
-test_psgc_api_success_is_normalized (test_unittest_suite.ScholarshipSystemTests.test_psgc_api_success_is_normalized) ... ok
-test_psgc_route_returns_503_when_provider_fails (test_unittest_suite.ScholarshipSystemTests.test_psgc_route_returns_503_when_provider_fails) ... ok
-test_public_architecture_and_compare_pages (test_unittest_suite.ScholarshipSystemTests.test_public_architecture_and_compare_pages) ... ok
-test_recursive_error_flattening (test_unittest_suite.ScholarshipSystemTests.test_recursive_error_flattening) ... ok
+test_admin_can_run_pipeline_api (tests.test_unittest_suite.ScholarshipSystemTests.test_admin_can_run_pipeline_api) ... ok
+test_api_admin_can_update_but_not_delete (tests.test_unittest_suite.ScholarshipSystemTests.test_api_admin_can_update_but_not_delete) ... ok
+test_api_create_list_and_read_application (tests.test_unittest_suite.ScholarshipSystemTests.test_api_create_list_and_read_application) ... ok
+test_api_rejects_invalid_application (tests.test_unittest_suite.ScholarshipSystemTests.test_api_rejects_invalid_application) ... ok
+test_api_requires_login (tests.test_unittest_suite.ScholarshipSystemTests.test_api_requires_login) ... ok
+test_applicant_access_modifiers_keep_values_available_through_properties (tests.test_unittest_suite.ScholarshipSystemTests.test_applicant_access_modifiers_keep_values_available_through_properties) ... ok
+test_applicant_cannot_run_admin_pipeline_api (tests.test_unittest_suite.ScholarshipSystemTests.test_applicant_cannot_run_admin_pipeline_api) ... ok
+test_clean_stage_trims_and_normalizes (tests.test_unittest_suite.ScholarshipSystemTests.test_clean_stage_trims_and_normalizes) ... ok
+test_pipeline_positive_and_duplicate_cleaning (tests.test_unittest_suite.ScholarshipSystemTests.test_pipeline_positive_and_duplicate_cleaning) ... ok
+test_pipeline_rejects_invalid_boundary_value (tests.test_unittest_suite.ScholarshipSystemTests.test_pipeline_rejects_invalid_boundary_value) ... ok
+test_psgc_api_failure_raises_friendly_custom_error (tests.test_unittest_suite.ScholarshipSystemTests.test_psgc_api_failure_raises_friendly_custom_error) ... ok
+test_psgc_api_success_is_normalized (tests.test_unittest_suite.ScholarshipSystemTests.test_psgc_api_success_is_normalized) ... ok
+test_psgc_route_returns_503_when_provider_fails (tests.test_unittest_suite.ScholarshipSystemTests.test_psgc_route_returns_503_when_provider_fails) ... ok
+test_public_architecture_and_compare_pages (tests.test_unittest_suite.ScholarshipSystemTests.test_public_architecture_and_compare_pages) ... ok
+test_recursive_error_flattening (tests.test_unittest_suite.ScholarshipSystemTests.test_recursive_error_flattening) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 1.109s
+Ran 15 tests in 1.127s
 
 OK
