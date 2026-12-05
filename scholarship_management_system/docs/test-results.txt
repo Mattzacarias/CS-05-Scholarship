@@ -15,6 +15,6 @@ test_public_architecture_and_compare_pages (tests.test_unittest_suite.Scholarshi
 test_recursive_error_flattening (tests.test_unittest_suite.ScholarshipSystemTests.test_recursive_error_flattening) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 1.127s
+Ran 15 tests in 1.226s
 
 OK
