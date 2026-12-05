@@ -1,31 +1,972 @@
+
 {% extends "admin_base.html" %}
 {% from "_macros.html" import field %}
-{% block title %}Criteria &amp; Weights{% endblock %}
+
+{% block title %}Criteria & Weights | DAYEWISKO{% endblock %}
+
 {% block admin_content %}
-<h3 class="text-primary mb-3">Scholarship criteria &amp; score weights</h3>
-<div class="row"><div class="col-xl-8">
-  <div class="card shadow-sm"><div class="card-body p-4">
-    <form method="post" novalidate>
-      <div class="mb-3">
-        <label class="form-label" for="scholarship_type">Scholarship type</label>
-        <select class="form-select {% if errors.get('scholarship_type') %}is-invalid{% endif %}" id="scholarship_type" name="scholarship_type">
-          {% for key, cls in types.items() %}
-            <option value="{{ key }}" {% if form.get('scholarship_type') == key %}selected{% endif %}>{{ cls.type_label }} - {{ cls.type_description }}</option>
-          {% endfor %}
-        </select>
-        {% if errors.get('scholarship_type') %}<div class="invalid-feedback">{{ errors['scholarship_type'] }}</div>{% endif %}
-      </div>
-      <div class="row">
-        <div class="col-md-6">{{ field('max_gwa', 'Maximum GWA allowed (1.0 is best)', form, errors, type='number', step='0.01') }}</div>
-        <div class="col-md-6">{{ field('max_income', 'Maximum annual family income (PHP)', form, errors, type='number', step='0.01') }}</div>
-      </div>
-      {{ field('required_residency', 'Required residency (text the address must contain; leave blank for any location)', form, errors, placeholder='e.g. Pampanga') }}
-      <div class="row">
-        <div class="col-md-6">{{ field('academic_weight', 'Academic performance weight (%)', form, errors, type='number', step='0.01') }}</div>
-        <div class="col-md-6">{{ field('financial_weight', 'Financial need weight (%)', form, errors, type='number', step='0.01') }}</div>
-      </div>
-      <button class="btn btn-primary" type="submit">Save criteria</button>
+
+<section class="criteria-page">
+
+    <!-- PAGE BANNER -->
+
+    <div class="management-welcome">
+
+        <div class="management-welcome-text">
+
+            <span class="management-eyebrow">
+                <i class="bi bi-sliders me-1"></i>
+                Scholarship Configuration
+            </span>
+
+            <h1>Criteria & Weights</h1>
+
+            <p>
+                Configure scholarship eligibility requirements
+                and applicant ranking preferences.
+            </p>
+
+        </div>
+
+        <a href="{{ url_for('rankings') }}"
+           class="btn btn-brand-gold">
+
+            <i class="bi bi-trophy me-2"></i>
+            View Rankings
+
+        </a>
+
+    </div>
+
+
+    <!-- IMPORTANT REMINDER -->
+
+    <div class="criteria-notice mb-4">
+
+        <div class="criteria-notice-icon">
+            <i class="bi bi-info-circle"></i>
+        </div>
+
+        <div>
+
+            <strong>Before updating scholarship criteria</strong>
+
+            <p>
+                Changes to eligibility requirements and scoring
+                weights may affect applicant qualification and
+                scholarship rankings. Applicants are automatically
+                re-evaluated after saving the criteria.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- MAIN CONFIGURATION FORM -->
+
+    <form method="post"
+          id="criteriaForm"
+          novalidate>
+
+        <div class="row g-4">
+
+            <!-- LEFT COLUMN -->
+
+            <div class="col-xl-8">
+
+                <!-- SCHOLARSHIP TYPE -->
+
+                <article class="criteria-panel mb-4">
+
+                    <div class="criteria-panel-header">
+
+                        <div class="criteria-panel-icon">
+                            <i class="bi bi-mortarboard"></i>
+                        </div>
+
+                        <div>
+
+                            <h2>Scholarship Type</h2>
+
+                            <p>
+                                Configure the scholarship program.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="criteria-panel-body">
+
+                        <label class="form-label"
+                               for="scholarship_type">
+
+                            Scholarship Program
+
+                        </label>
+
+                        <select
+                            class="form-select {% if errors.get('scholarship_type') %}is-invalid{% endif %}"
+                            id="scholarship_type"
+                            name="scholarship_type">
+
+                            {% for key, cls in types.items() %}
+
+                                <option value="{{ key }}"
+                                    {% if form.get('scholarship_type') == key %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ cls.type_label }} -
+                                    {{ cls.type_description }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                        {% if errors.get('scholarship_type') %}
+
+                            <div class="invalid-feedback">
+
+                                {{ errors['scholarship_type'] }}
+
+                            </div>
+
+                        {% endif %}
+
+                        <div class="form-text">
+
+                            Select the scholarship program used
+                            during applicant screening.
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                <!-- ELIGIBILITY REQUIREMENTS -->
+
+                <article class="criteria-panel mb-4">
+
+                    <div class="criteria-panel-header">
+
+                        <div class="criteria-panel-icon">
+                            <i class="bi bi-clipboard-check"></i>
+                        </div>
+
+                        <div>
+
+                            <h2>Eligibility Requirements</h2>
+
+                            <p>
+                                Set the minimum qualification standards.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="criteria-panel-body">
+
+                        <div class="row g-3">
+
+                            <!-- GWA REQUIREMENT -->
+
+                            <div class="col-md-6">
+
+                                <div class="criteria-field-heading">
+
+                                    <i class="bi bi-book"></i>
+
+                                    Academic Requirement
+
+                                </div>
+
+                                {{ field(
+                                    'max_gwa',
+                                    'Maximum GWA allowed',
+                                    form,
+                                    errors,
+                                    type='number',
+                                    step='0.01'
+                                ) }}
+
+                                <p class="criteria-field-help">
+
+                                    A GWA of 1.00 represents the
+                                    highest academic performance.
+
+                                </p>
+
+                            </div>
+
+
+                            <!-- INCOME REQUIREMENT -->
+
+                            <div class="col-md-6">
+
+                                <div class="criteria-field-heading">
+
+                                    <i class="bi bi-wallet2"></i>
+
+                                    Financial Requirement
+
+                                </div>
+
+                                {{ field(
+                                    'max_income',
+                                    'Maximum annual family income (PHP)',
+                                    form,
+                                    errors,
+                                    type='number',
+                                    step='0.01'
+                                ) }}
+
+                                <p class="criteria-field-help">
+
+                                    Maximum annual family income
+                                    allowed for scholarship eligibility.
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <hr class="criteria-divider">
+
+
+                        <!-- RESIDENCY REQUIREMENT -->
+
+                        <div class="criteria-field-heading">
+
+                            <i class="bi bi-geo-alt"></i>
+
+                            Residency Requirement
+
+                        </div>
+
+                        {{ field(
+                            'required_residency',
+                            'Required residency',
+                            form,
+                            errors,
+                            placeholder='e.g. Pangasinan'
+                        ) }}
+
+                        <p class="criteria-field-help">
+
+                            Enter the location that must appear
+                            in the applicant's residential address.
+                            Leave blank to accept any location.
+
+                        </p>
+
+                    </div>
+
+                </article>
+
+
+                <!-- SCORING WEIGHTS -->
+
+                <article class="criteria-panel mb-4">
+
+                    <div class="criteria-panel-header">
+
+                        <div class="criteria-panel-icon">
+                            <i class="bi bi-bar-chart"></i>
+                        </div>
+
+                        <div>
+
+                            <h2>Scoring Weights</h2>
+
+                            <p>
+                                Determine how applicants are ranked.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="criteria-panel-body">
+
+                        <div class="row g-3">
+
+                            <!-- ACADEMIC WEIGHT -->
+
+                            <div class="col-md-6">
+
+                                <div class="criteria-weight-input">
+
+                                    <div class="criteria-weight-icon academic-weight-icon">
+
+                                        <i class="bi bi-mortarboard"></i>
+
+                                    </div>
+
+                                    {{ field(
+                                        'academic_weight',
+                                        'Academic performance weight (%)',
+                                        form,
+                                        errors,
+                                        type='number',
+                                        step='0.01'
+                                    ) }}
+
+                                    <p>
+
+                                        Contribution of academic
+                                        performance to the total score.
+
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- FINANCIAL WEIGHT -->
+
+                            <div class="col-md-6">
+
+                                <div class="criteria-weight-input">
+
+                                    <div class="criteria-weight-icon financial-weight-icon">
+
+                                        <i class="bi bi-wallet2"></i>
+
+                                    </div>
+
+                                    {{ field(
+                                        'financial_weight',
+                                        'Financial need weight (%)',
+                                        form,
+                                        errors,
+                                        type='number',
+                                        step='0.01'
+                                    ) }}
+
+                                    <p>
+
+                                        Contribution of financial
+                                        need to the total score.
+
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- COMBINED WEIGHT VALIDATION -->
+
+                        <div id="weightValidation"
+                             class="criteria-weight-validation mt-3"
+                             role="status"
+                             aria-live="polite">
+
+                            <i id="weightValidationIcon"
+                               class="bi bi-info-circle"></i>
+
+                            <div>
+
+                                <strong id="weightValidationTitle">
+
+                                    Combined Weight
+
+                                </strong>
+
+                                <p id="weightValidationMessage">
+
+                                    Both scoring weights must total 100%.
+
+                                </p>
+
+                            </div>
+
+                            <strong id="combinedWeight"
+                                    class="criteria-combined-value">
+
+                                0%
+
+                            </strong>
+
+                        </div>
+
+
+                        <!-- BACKEND WEIGHT ERRORS -->
+
+                        {% for key, message in errors.items() %}
+
+                            {% if key not in [
+                                'scholarship_type',
+                                'max_gwa',
+                                'max_income',
+                                'required_residency',
+                                'academic_weight',
+                                'financial_weight'
+                            ] %}
+
+                                <div class="alert alert-danger mt-3 mb-0">
+
+                                    {{ message }}
+
+                                </div>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                    </div>
+
+                </article>
+
+
+                <!-- FORM ACTIONS -->
+
+                <div class="criteria-form-actions">
+
+                    <div>
+
+                        <strong>Save your configuration</strong>
+
+                        <p>
+                            Changes take effect after saving.
+                        </p>
+
+                    </div>
+
+                    <div class="criteria-action-buttons">
+
+                        <button type="button"
+                                id="resetCriteria"
+                                class="btn btn-outline-secondary">
+
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>
+                            Reset Changes
+
+                        </button>
+
+                        <button type="submit"
+                                id="saveCriteria"
+                                class="btn btn-primary">
+
+                            <i class="bi bi-check2-circle me-1"></i>
+                            Save Criteria
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- RIGHT COLUMN -->
+
+            <div class="col-xl-4">
+
+                <!-- LIVE WEIGHT PREVIEW -->
+
+                <article class="criteria-panel mb-4">
+
+                    <div class="criteria-panel-header">
+
+                        <div class="criteria-panel-icon">
+                            <i class="bi bi-pie-chart"></i>
+                        </div>
+
+                        <div>
+
+                            <h2>Weight Distribution</h2>
+
+                            <p>Live configuration preview</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="criteria-panel-body">
+
+                        <div class="criteria-donut-wrapper">
+
+                            <div class="criteria-donut"
+                                 id="criteriaDonut"
+                                 aria-hidden="true">
+
+                                <div class="criteria-donut-center">
+
+                                    <strong id="donutTotal">
+                                        0%
+                                    </strong>
+
+                                    <span>Total Weight</span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ACADEMIC LEGEND -->
+
+                        <div class="criteria-legend-item">
+
+                            <span class="criteria-legend-dot academic-dot"></span>
+
+                            <div>
+
+                                <strong>Academic Performance</strong>
+
+                                <small>Academic merit</small>
+
+                            </div>
+
+                            <strong id="academicPreview">
+
+                                0%
+
+                            </strong>
+
+                        </div>
+
+
+                        <!-- FINANCIAL LEGEND -->
+
+                        <div class="criteria-legend-item">
+
+                            <span class="criteria-legend-dot financial-dot"></span>
+
+                            <div>
+
+                                <strong>Financial Need</strong>
+
+                                <small>Financial assessment</small>
+
+                            </div>
+
+                            <strong id="financialPreview">
+
+                                0%
+
+                            </strong>
+
+                        </div>
+
+                        <div class="criteria-preview-note">
+
+                            <i class="bi bi-info-circle"></i>
+
+                            This preview updates as you change
+                            the scoring weights.
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                <!-- ELIGIBILITY PREVIEW -->
+
+                <article class="criteria-panel mb-4">
+
+                    <div class="criteria-panel-header">
+
+                        <div class="criteria-panel-icon">
+                            <i class="bi bi-eye"></i>
+                        </div>
+
+                        <div>
+
+                            <h2>Configured Requirements</h2>
+
+                            <p>Current form values</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="criteria-panel-body">
+
+                        <div class="criteria-preview-item">
+
+                            <div class="criteria-preview-icon">
+                                <i class="bi bi-book"></i>
+                            </div>
+
+                            <div>
+
+                                <span>Maximum GWA</span>
+
+                                <strong id="gwaPreview">—</strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="criteria-preview-item">
+
+                            <div class="criteria-preview-icon">
+                                <i class="bi bi-wallet2"></i>
+                            </div>
+
+                            <div>
+
+                                <span>Maximum Annual Income</span>
+
+                                <strong id="incomePreview">—</strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="criteria-preview-item">
+
+                            <div class="criteria-preview-icon">
+                                <i class="bi bi-geo-alt"></i>
+                            </div>
+
+                            <div>
+
+                                <span>Required Residency</span>
+
+                                <strong id="residencyPreview">
+
+                                    Any location
+
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="criteria-preview-note">
+
+                            <i class="bi bi-info-circle"></i>
+
+                            Effective eligibility limits may also
+                            depend on the selected scholarship type.
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                <!-- CONFIGURATION GUIDE -->
+
+                <article class="criteria-guide">
+
+                    <div class="criteria-guide-icon">
+                        <i class="bi bi-lightbulb"></i>
+                    </div>
+
+                    <h3>Configuration Guide</h3>
+
+                    <ul>
+
+                        <li>
+                            Lower GWA values represent better
+                            academic performance.
+                        </li>
+
+                        <li>
+                            Higher academic weight gives more
+                            importance to academic performance.
+                        </li>
+
+                        <li>
+                            Higher financial weight gives more
+                            importance to financial need.
+                        </li>
+
+                        <li>
+                            Combined scoring weights must
+                            always equal 100%.
+                        </li>
+
+                    </ul>
+
+                </article>
+
+            </div>
+
+        </div>
+
     </form>
-  </div></div>
-</div></div>
+
+</section>
+
+
+<!-- CRITERIA PAGE JAVASCRIPT -->
+
+<script>
+
+(function () {
+
+    "use strict";
+
+    function initializeCriteria() {
+
+        const form = document.getElementById("criteriaForm");
+
+        const academic = document.getElementById("academic_weight");
+
+        const financial = document.getElementById("financial_weight");
+
+        const gwa = document.getElementById("max_gwa");
+
+        const income = document.getElementById("max_income");
+
+        const residency = document.getElementById("required_residency");
+
+        const saveButton = document.getElementById("saveCriteria");
+
+        const resetButton = document.getElementById("resetCriteria");
+
+        if (!form || !academic || !financial ||
+            !gwa || !income || !residency ||
+            !saveButton || !resetButton) {
+
+            return;
+
+        }
+
+
+        function formatWeight(value) {
+
+            return Number(value.toFixed(2)) + "%";
+
+        }
+
+
+        function updatePreview() {
+
+            const academicValue = academic.valueAsNumber;
+
+            const financialValue = financial.valueAsNumber;
+
+            const validNumbers =
+                Number.isFinite(academicValue) &&
+                Number.isFinite(financialValue);
+
+            const a = validNumbers ? academicValue : 0;
+
+            const f = validNumbers ? financialValue : 0;
+
+            const total = a + f;
+
+            const valid =
+                validNumbers &&
+                a >= 0 && a <= 100 &&
+                f >= 0 && f <= 100 &&
+                Math.abs(total - 100) < 0.000001;
+
+
+            // Update weight labels.
+
+            document.getElementById(
+                "academicPreview"
+            ).textContent = Number.isFinite(academicValue)
+                ? formatWeight(academicValue) : "—";
+
+            document.getElementById(
+                "financialPreview"
+            ).textContent = Number.isFinite(financialValue)
+                ? formatWeight(financialValue) : "—";
+
+            document.getElementById(
+                "combinedWeight"
+            ).textContent = validNumbers
+                ? formatWeight(total) : "—";
+
+            document.getElementById(
+                "donutTotal"
+            ).textContent = validNumbers
+                ? formatWeight(total) : "—";
+
+
+            // Update the donut visualization.
+
+            const safeAcademic = Math.max(
+                0, Math.min(100, a)
+            );
+
+            const safeFinancial = Math.max(
+                0, Math.min(100 - safeAcademic, f)
+            );
+
+            const donut = document.getElementById(
+                "criteriaDonut"
+            );
+
+            donut.style.setProperty(
+                "--academic-pct",
+                safeAcademic + "%"
+            );
+
+            donut.style.setProperty(
+                "--combined-pct",
+                (safeAcademic + safeFinancial) + "%"
+            );
+
+
+            // Update validation state.
+
+            const validation = document.getElementById(
+                "weightValidation"
+            );
+
+            const icon = document.getElementById(
+                "weightValidationIcon"
+            );
+
+            const title = document.getElementById(
+                "weightValidationTitle"
+            );
+
+            const message = document.getElementById(
+                "weightValidationMessage"
+            );
+
+            validation.classList.toggle(
+                "criteria-valid",
+                valid
+            );
+
+            validation.classList.toggle(
+                "criteria-invalid",
+                !valid
+            );
+
+            if (valid) {
+
+                icon.className = "bi bi-check-circle-fill";
+
+                title.textContent = "Valid Weight Distribution";
+
+                message.textContent =
+                    "Combined scoring weights equal 100%.";
+
+            } else {
+
+                icon.className = "bi bi-exclamation-circle-fill";
+
+                title.textContent = "Invalid Weight Distribution";
+
+                message.textContent =
+                    "Enter weights between 0 and 100 that total 100%.";
+
+            }
+
+            saveButton.disabled = !valid;
+
+
+            // Update eligibility preview.
+
+            document.getElementById(
+                "gwaPreview"
+            ).textContent = Number.isFinite(gwa.valueAsNumber)
+                ? gwa.valueAsNumber.toFixed(2)
+                : "—";
+
+            document.getElementById(
+                "incomePreview"
+            ).textContent = Number.isFinite(income.valueAsNumber)
+                ? new Intl.NumberFormat("en-PH", {
+                    style: "currency",
+                    currency: "PHP"
+                }).format(income.valueAsNumber)
+                : "—";
+
+            document.getElementById(
+                "residencyPreview"
+            ).textContent =
+                residency.value.trim() || "Any location";
+
+            return valid;
+
+        }
+
+
+        // Update preview whenever a field changes.
+
+        form.addEventListener(
+            "input",
+            updatePreview
+        );
+
+        form.addEventListener(
+            "change",
+            updatePreview
+        );
+
+
+        // Restore values loaded when the page opened.
+
+        resetButton.addEventListener(
+            "click",
+            function () {
+
+                form.reset();
+
+                updatePreview();
+
+            }
+        );
+
+
+        // Prevent invalid weight submission.
+
+        form.addEventListener(
+            "submit",
+            function (event) {
+
+                if (!updatePreview()) {
+
+                    event.preventDefault();
+
+                    academic.focus();
+
+                }
+
+            }
+        );
+
+
+        // Initial preview.
+
+        updatePreview();
+
+    }
+
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            initializeCriteria
+        );
+
+    } else {
+
+        initializeCriteria();
+
+    }
+
+})();
+
+</script>
+
 {% endblock %}

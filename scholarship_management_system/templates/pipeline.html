@@ -1,16 +1,1087 @@
 {% extends "base.html" %}
-{% block title %}Processing Pipeline | Scholarship Management{% endblock %}
+
+{% block title %}Processing Pipeline | DAYEWISKO{% endblock %}
+
 {% block content %}
-<div class="container py-5"><div class="d-flex justify-content-between align-items-start flex-wrap gap-3"><div><span class="badge text-bg-primary">LIVE PIPELINE</span><h1 class="mt-2">Scholarship Screening Pipeline</h1><p class="text-secondary">Last run: {{ latest.created_at if latest else 'Not yet run' }} · Status: {{ result.status|upper }}</p></div><form method="post" action="{{ url_for('api_run_pipeline') }}"><button class="btn btn-primary" type="submit">Run pipeline again</button></form></div>
-<div class="card p-4 my-3"><div class="mermaid">flowchart LR
- A[Acquire applications] --> B[Validate required fields and ranges]
- B --> C[Clean names and remove duplicate emails]
- C --> D[Process eligibility and weighted score]
- D --> E[(Store run log in SQLite)]
- E --> F[Serve rankings and dashboard]
- B -->|invalid| X[Validation error list]</div></div>
-<div class="row g-3 mb-4"><div class="col-md-4"><div class="card p-3"><div class="text-secondary">Records in</div><h2>{{ result.records_in }}</h2></div></div><div class="col-md-4"><div class="card p-3"><div class="text-secondary">Qualified and ranked</div><h2>{{ result.qualified }}</h2></div></div><div class="col-md-4"><div class="card p-3"><div class="text-secondary">Run duration</div><h2>{{ result.duration_ms }} ms</h2></div></div></div>
-<div class="card p-3"><h5>Stage results</h5><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Stage</th><th>Status</th><th>Records in</th><th>Records out</th><th>Time</th></tr></thead><tbody>{% for stage in result.stages %}<tr><td>{{ stage.name }}</td><td><span class="badge text-bg-{{ 'success' if stage.status == 'done' else 'danger' }}">{{ stage.status }}</span></td><td>{{ stage.records_in }}</td><td>{{ stage.records_out }}</td><td>{{ stage.duration_ms }} ms</td></tr>{% endfor %}</tbody></table></div></div>
-{% if result.validation_errors %}<div class="alert alert-warning mt-3"><strong>Validation notes</strong><ul class="mb-0">{% for error in result.validation_errors %}<li>{{ error.error }}</li>{% endfor %}</ul></div>{% endif %}</div>
-<script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs'; mermaid.initialize({startOnLoad:true,theme:'neutral'});</script>
+
+{% set stages = [
+    ('acquire', 'Acquire', 'bi-cloud-download',
+    'Retrieve scholarship application records.'),
+    ('validate', 'Validate', 'bi-shield-check',
+    'Check required fields and valid data ranges.'),
+    ('clean', 'Clean / Preprocess', 'bi-funnel',
+    'Standardize information and remove duplicates.'),
+    ('process', 'Process (Business Logic)', 'bi-cpu',
+    'Evaluate eligibility and calculate weighted scores.'),
+    ('store', 'Store', 'bi-database',
+    'Save processing results and execution logs.'),
+    ('serve', 'Serve and Visualize', 'bi-display',
+    'Provide rankings and dashboard results.')
+] %}
+
+<div class="container py-4 py-lg-5 pipeline-page">
+
+    <!-- PAGE HEADER -->
+    <div class="pipeline-hero">
+
+        <div class="pipeline-hero-content">
+
+            <span class="pipeline-eyebrow">
+                <i class="bi bi-diagram-3 me-2"></i>
+                DATA PROCESSING ENGINE
+            </span>
+
+            <h1>Scholarship Screening Pipeline</h1>
+
+            <p>
+                Monitor the six-stage processing workflow
+                used to validate, evaluate, and rank
+                scholarship applications.
+            </p>
+
+            <div class="pipeline-last-run">
+                <i class="bi bi-clock-history"></i>
+
+                <span id="pipelineLastRun">
+                    Last run:
+                    {{ latest.created_at if latest else 'Not yet run' }}
+                </span>
+            </div>
+
+        </div>
+
+        <div class="pipeline-hero-actions">
+
+            <button type="button"
+                    id="runPipelineButton"
+                    data-url="{{ url_for('api_run_pipeline') }}"
+                    class="btn btn-brand-gold">
+
+                <i class="bi bi-play-circle me-2"></i>
+                <span id="runPipelineText">
+                    Run Pipeline Again
+                </span>
+
+            </button>
+
+            <a href="{{ url_for('admin_dashboard') }}"
+               class="btn pipeline-outline-btn">
+
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to Dashboard
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- EXECUTION FEEDBACK -->
+    <div id="pipelineFeedback"
+         class="alert d-none"
+         role="status"
+         aria-live="polite">
+    </div>
+
+    <!-- EXECUTION OVERVIEW -->
+    <div class="pipeline-section-heading">
+
+        <div>
+            <span class="pipeline-section-label">
+                EXECUTION OVERVIEW
+            </span>
+
+            <h2>Latest Processing Results</h2>
+        </div>
+
+        <span id="pipelineRunStatus"
+              class="pipeline-run-status">
+
+            <i class="bi bi-activity"></i>
+            <span id="pipelineStatusText">
+                {{ result.status|upper }}
+            </span>
+
+        </span>
+
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="row g-3 mb-4">
+
+        {% set summary_cards = [
+            ('pipelineRecordsIn', 'Records In',
+             'bi-folder2-open', 'pipeline-blue',
+             'Acquired applications'),
+
+            ('pipelineQualified', 'Qualified & Ranked',
+             'bi-person-check', 'pipeline-green',
+             'Eligible applications'),
+
+            ('pipelineCompleted', 'Stages Completed',
+             'bi-check2-all', 'pipeline-teal',
+             'Processing stages'),
+
+            ('pipelineDuration', 'Run Duration',
+             'bi-stopwatch', 'pipeline-gold',
+             'Total execution time')
+        ] %}
+
+        {% for id, label, icon, color, description in summary_cards %}
+
+        <div class="col-6 col-lg-3">
+
+            <article class="pipeline-stat">
+
+                <div class="pipeline-stat-icon {{ color }}">
+                    <i class="bi {{ icon }}"></i>
+                </div>
+
+                <span>{{ label }}</span>
+
+                <strong id="{{ id }}">—</strong>
+
+                <small>{{ description }}</small>
+
+            </article>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- PIPELINE WORKFLOW -->
+    <article class="pipeline-panel mb-4">
+
+        <div class="pipeline-panel-header">
+
+            <div class="pipeline-panel-icon">
+                <i class="bi bi-diagram-3"></i>
+            </div>
+
+            <div>
+                <h2>Processing Workflow</h2>
+
+                <p>
+                    Six sequential stages of scholarship
+                    application processing.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="pipeline-workflow">
+
+            {% for key, name, icon, description in stages %}
+
+            <div class="pipeline-stage-wrapper">
+
+                <article class="pipeline-stage stage-pending"
+                         data-stage="{{ key }}">
+
+                    <div class="pipeline-stage-top">
+
+                        <span class="pipeline-stage-number">
+                            {{ '%02d'|format(loop.index) }}
+                        </span>
+
+                        <i class="bi bi-clock pipeline-pending-icon"
+                           data-field="icon"
+                           aria-label="Not Executed"></i>
+
+                    </div>
+
+                    <div class="pipeline-stage-icon">
+                        <i class="bi {{ icon }}"></i>
+                    </div>
+
+                    <h3>{{ name }}</h3>
+
+                    <p>{{ description }}</p>
+
+                    <span class="pipeline-stage-state"
+                          data-field="status">
+                        Not Executed
+                    </span>
+
+                    <div class="pipeline-stage-metrics">
+
+                        <div class="pipeline-metric-row">
+                            <span>Records In</span>
+                            <strong data-field="records-in">—</strong>
+                        </div>
+
+                        <div class="pipeline-metric-row">
+                            <span>Records Out</span>
+                            <strong data-field="records-out">—</strong>
+                        </div>
+
+                    </div>
+
+                    <div class="pipeline-stage-duration">
+
+                        <i class="bi bi-stopwatch"></i>
+
+                        <span data-field="duration">—</span>
+
+                    </div>
+
+                </article>
+
+                {% if not loop.last %}
+
+                <div class="pipeline-connector"
+                     aria-hidden="true">
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- COMPLETION PROGRESS -->
+        <div class="pipeline-progress-section">
+
+            <div class="pipeline-progress-heading">
+
+                <span>Stage Completion</span>
+
+                <strong id="pipelineProgressText">
+                    0 of 6 completed
+                </strong>
+
+            </div>
+
+            <div id="pipelineProgressTrack"
+                 class="pipeline-progress-track"
+                 role="progressbar"
+                 aria-label="Pipeline stage completion"
+                 aria-valuemin="0"
+                 aria-valuemax="6"
+                 aria-valuenow="0">
+
+                {% for key, name, icon, description in stages %}
+
+                <div class="pipeline-progress-segment segment-pending"
+                     data-segment="{{ key }}">
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="pipeline-legend">
+
+                <span>
+                    <i class="pipeline-legend-dot dot-success"></i>
+                    Completed
+                </span>
+
+                <span>
+                    <i class="pipeline-legend-dot dot-error"></i>
+                    Failed
+                </span>
+
+                <span>
+                    <i class="pipeline-legend-dot dot-pending"></i>
+                    Not Executed
+                </span>
+
+            </div>
+
+        </div>
+
+    </article>
+
+    <!-- ADDITIONAL PROCESSING SUMMARY -->
+    <div class="row g-3 mb-4">
+
+        {% set mini_cards = [
+            ('pipelineRecordsOut', 'Records Out',
+             'bi-database-check', 'pipeline-teal'),
+
+            ('pipelineDuplicates', 'Duplicates Removed',
+             'bi-files', 'pipeline-blue'),
+
+            ('pipelineErrorCount', 'Validation Issues',
+             'bi-exclamation-triangle', 'pipeline-gold')
+        ] %}
+
+        {% for id, label, icon, color in mini_cards %}
+
+        <div class="col-12 col-md-4">
+
+            <article class="pipeline-mini-stat">
+
+                <div class="pipeline-stat-icon {{ color }}">
+                    <i class="bi {{ icon }}"></i>
+                </div>
+
+                <div>
+                    <span>{{ label }}</span>
+                    <strong id="{{ id }}">—</strong>
+                </div>
+
+            </article>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- STAGE EXECUTION DETAILS -->
+    <article class="pipeline-panel mb-4">
+
+        <div class="pipeline-panel-header">
+
+            <div class="pipeline-panel-icon">
+                <i class="bi bi-table"></i>
+            </div>
+
+            <div>
+                <h2>Stage Execution Details</h2>
+
+                <p>
+                    Actual record counts, execution status,
+                    duration, and errors for each stage.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0 pipeline-table">
+
+                <thead>
+                    <tr>
+                        <th scope="col">Stage</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Records In</th>
+                        <th scope="col">Records Out</th>
+                        <th scope="col">Duration</th>
+                        <th scope="col">Error</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for key, name, icon, description in stages %}
+
+                    <tr data-stage-row="{{ key }}">
+
+                        <td>
+                            <div class="pipeline-table-stage">
+
+                                <span class="pipeline-table-number">
+                                    {{ '%02d'|format(loop.index) }}
+                                </span>
+
+                                <strong>{{ name }}</strong>
+
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="pipeline-status-badge pipeline-status-pending"
+                                  data-field="status">
+                                Not Executed
+                            </span>
+                        </td>
+
+                        <td data-field="records-in">—</td>
+
+                        <td data-field="records-out">—</td>
+
+                        <td data-field="duration">—</td>
+
+                        <td class="pipeline-table-error"
+                            data-field="error">
+                            —
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="pipeline-panel-footer">
+
+            <i class="bi bi-info-circle"></i>
+
+            <span>
+                Record counts may change during validation,
+                cleaning, and eligibility processing.
+            </span>
+
+        </div>
+
+    </article>
+
+    <!-- VALIDATION REPORT -->
+    <article class="pipeline-panel mb-4">
+
+        <div class="pipeline-panel-header">
+
+            <div class="pipeline-panel-icon">
+                <i class="bi bi-shield-check"></i>
+            </div>
+
+            <div>
+                <h2>Validation Report</h2>
+
+                <p>
+                    Issues detected during application
+                    data validation.
+                </p>
+            </div>
+
+        </div>
+
+        <div id="pipelineValidation"
+             class="pipeline-validation-content">
+        </div>
+
+    </article>
+
+    <!-- SYSTEM INFORMATION -->
+    <div class="pipeline-information">
+
+        <div class="pipeline-information-icon">
+            <i class="bi bi-info-circle"></i>
+        </div>
+
+        <div>
+
+            <h3>About the Processing Pipeline</h3>
+
+            <p>
+                The pipeline supports scholarship screening
+                through structured data acquisition,
+                validation, cleaning, processing,
+                storage, and visualization.
+
+                Qualification and ranking support the
+                review process but do not automatically
+                grant scholarship approval.
+            </p>
+
+            <a href="{{ url_for('architecture') }}">
+                View System Architecture
+                <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+
+        </div>
+
+    </div>
+
+    <noscript>
+        <div class="alert alert-warning mt-4">
+            JavaScript is required to display processing
+            results and execute the pipeline.
+        </div>
+    </noscript>
+
+</div>
+
+<!-- INITIAL DATA FROM FLASK -->
+<script type="application/json" id="initialPipelineData">
+    {{ result|tojson }}
+</script>
+
+<!-- PIPELINE JAVASCRIPT -->
+<script>
+(function () {
+
+    "use strict";
+
+    const button = document.getElementById("runPipelineButton");
+    const buttonText = document.getElementById("runPipelineText");
+    const feedback = document.getElementById("pipelineFeedback");
+    const initialData = document.getElementById("initialPipelineData");
+
+    const stageKeys = [
+        "acquire",
+        "validate",
+        "clean",
+        "process",
+        "store",
+        "serve"
+    ];
+
+    if (!button || !buttonText || !feedback || !initialData) {
+        return;
+    }
+
+    // GENERAL HELPERS
+
+    function setText(id, value) {
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.textContent = value ?? "—";
+        }
+    }
+
+    function setField(container, field, value) {
+        if (!container) return;
+
+        const element = container.querySelector(
+            '[data-field="' + field + '"]'
+        );
+
+        if (element) {
+            element.textContent = value ?? "—";
+        }
+    }
+
+    function showFeedback(message, type) {
+        feedback.className = "alert alert-" + type;
+        feedback.textContent = message;
+    }
+
+    function normalizeStage(name) {
+        const normalized = String(name || "")
+            .trim()
+            .toLowerCase();
+
+        return stageKeys.find(
+            key => normalized.startsWith(key)
+        ) || normalized;
+    }
+
+    function formatDuration(value) {
+        if (value === null ||
+            value === undefined ||
+            value === "") {
+            return "—";
+        }
+
+        const duration = Number(value);
+
+        return Number.isFinite(duration)
+            ? duration.toFixed(2) + " ms"
+            : "—";
+    }
+
+    function errorMessage(error) {
+        if (typeof error === "string") {
+            return error;
+        }
+
+        if (error && typeof error === "object") {
+            return String(
+                error.error ||
+                error.message ||
+                JSON.stringify(error)
+            );
+        }
+
+        return String(error || "Unknown error");
+    }
+
+    function getStageStatus(stage) {
+        if (!stage) return "pending";
+
+        const status = String(stage.status || "").toLowerCase();
+
+        if (status === "done") return "done";
+        if (status === "failed") return "failed";
+
+        return "unknown";
+    }
+
+    function getStatusLabel(status, stage) {
+        if (status === "done") return "Completed";
+        if (status === "failed") return "Failed";
+        if (status === "pending") return "Not Executed";
+
+        return String(stage?.status || "Unknown");
+    }
+
+    // UPDATE SUMMARY CARDS
+
+    function updateSummary(result, completed) {
+
+        setText("pipelineRecordsIn", result.records_in);
+        setText("pipelineQualified", result.qualified);
+        setText("pipelineCompleted", completed + "/6");
+        setText("pipelineDuration", formatDuration(result.duration_ms));
+        setText("pipelineRecordsOut", result.records_out);
+        setText("pipelineDuplicates", result.duplicates_removed);
+
+        const errors = Array.isArray(result.validation_errors)
+            ? result.validation_errors
+            : null;
+
+        setText(
+            "pipelineErrorCount",
+            errors ? errors.length : "—"
+        );
+
+        const status = String(result.status || "unknown")
+            .toLowerCase();
+
+        setText(
+            "pipelineStatusText",
+            status === "done"
+                ? "COMPLETED"
+                : status.toUpperCase()
+        );
+
+        const badge = document.getElementById("pipelineRunStatus");
+
+        if (badge) {
+            badge.classList.toggle(
+                "pipeline-run-success",
+                status === "done"
+            );
+
+            badge.classList.toggle(
+                "pipeline-run-failed",
+                status === "failed"
+            );
+        }
+    }
+
+    // UPDATE STAGE CARD
+
+    function updateStageCard(key, stage) {
+
+        const card = document.querySelector(
+            '[data-stage="' + key + '"]'
+        );
+
+        if (!card) return;
+
+        const status = getStageStatus(stage);
+        const label = getStatusLabel(status, stage);
+
+        card.classList.remove(
+            "stage-done",
+            "stage-failed",
+            "stage-pending"
+        );
+
+        card.classList.add(
+            status === "done" ? "stage-done" :
+            status === "failed" ? "stage-failed" :
+            "stage-pending"
+        );
+
+        const icon = card.querySelector('[data-field="icon"]');
+
+        if (icon) {
+
+            icon.className =
+                status === "done"
+                    ? "bi bi-check-circle-fill pipeline-success-icon"
+                    : status === "failed"
+                    ? "bi bi-exclamation-circle-fill pipeline-error-icon"
+                    : "bi bi-clock pipeline-pending-icon";
+
+            icon.setAttribute("aria-label", label);
+        }
+
+        setField(card, "status", label);
+
+        setField(
+            card,
+            "records-in",
+            stage?.records_in
+        );
+
+        setField(
+            card,
+            "records-out",
+            stage?.records_out
+        );
+
+        setField(
+            card,
+            "duration",
+            formatDuration(stage?.duration_ms)
+        );
+    }
+
+    // UPDATE EXECUTION TABLE
+
+    function updateStageRow(key, stage) {
+
+        const row = document.querySelector(
+            '[data-stage-row="' + key + '"]'
+        );
+
+        if (!row) return;
+
+        const status = getStageStatus(stage);
+        const badge = row.querySelector('[data-field="status"]');
+
+        if (badge) {
+
+            badge.className =
+                "pipeline-status-badge " +
+                (
+                    status === "done"
+                        ? "pipeline-status-success"
+                        : status === "failed"
+                        ? "pipeline-status-error"
+                        : "pipeline-status-pending"
+                );
+
+            badge.textContent = getStatusLabel(status, stage);
+        }
+
+        setField(row, "records-in", stage?.records_in);
+        setField(row, "records-out", stage?.records_out);
+
+        setField(
+            row,
+            "duration",
+            formatDuration(stage?.duration_ms)
+        );
+
+        setField(
+            row,
+            "error",
+            stage?.error
+                ? errorMessage(stage.error)
+                : "—"
+        );
+    }
+
+    // UPDATE PROGRESS BAR
+
+    function updateProgress(stageMap, completed) {
+
+        stageKeys.forEach(key => {
+
+            const segment = document.querySelector(
+                '[data-segment="' + key + '"]'
+            );
+
+            if (!segment) return;
+
+            const status = getStageStatus(stageMap.get(key));
+
+            segment.classList.remove(
+                "segment-done",
+                "segment-failed",
+                "segment-pending"
+            );
+
+            segment.classList.add(
+                status === "done"
+                    ? "segment-done"
+                    : status === "failed"
+                    ? "segment-failed"
+                    : "segment-pending"
+            );
+
+        });
+
+        setText(
+            "pipelineProgressText",
+            completed + " of 6 completed"
+        );
+
+        const track = document.getElementById(
+            "pipelineProgressTrack"
+        );
+
+        if (track) {
+            track.setAttribute("aria-valuenow", completed);
+        }
+    }
+
+    // UPDATE VALIDATION REPORT
+
+    function updateValidation(result, stageMap) {
+
+        const container = document.getElementById(
+            "pipelineValidation"
+        );
+
+        if (!container) return;
+
+        container.replaceChildren();
+
+        const errors = Array.isArray(result.validation_errors)
+            ? result.validation_errors
+            : null;
+
+        const validationDone =
+            getStageStatus(stageMap.get("validate")) === "done";
+
+        const report = document.createElement("div");
+        const icon = document.createElement("i");
+        const iconBox = document.createElement("div");
+        const content = document.createElement("div");
+        const title = document.createElement("strong");
+        const description = document.createElement("p");
+
+        iconBox.className = "pipeline-validation-icon";
+
+        if (errors && errors.length > 0) {
+
+            report.className = "pipeline-validation-warning";
+            icon.className = "bi bi-exclamation-triangle-fill";
+
+            title.textContent =
+                errors.length + " validation issue(s) detected";
+
+            description.textContent =
+                "Review the recorded validation notes below.";
+
+        } else if (errors && validationDone) {
+
+            report.className = "pipeline-validation-success";
+            icon.className = "bi bi-shield-check";
+
+            title.textContent =
+                "No validation errors reported";
+
+            description.textContent =
+                "The completed validation stage contains no recorded validation errors.";
+
+        } else {
+
+            report.className = "pipeline-validation-warning";
+            icon.className = "bi bi-info-circle";
+
+            title.textContent =
+                "Validation results unavailable";
+
+            description.textContent =
+                "A complete validation report is not available for this run.";
+        }
+
+        iconBox.appendChild(icon);
+        content.append(title, description);
+        report.append(iconBox, content);
+        container.appendChild(report);
+
+        if (errors && errors.length > 0) {
+
+            const list = document.createElement("div");
+            list.className = "pipeline-error-list";
+
+            errors.forEach((error, index) => {
+
+                const item = document.createElement("div");
+                item.className = "pipeline-error-item";
+
+                const number = document.createElement("span");
+                number.textContent = index + 1;
+
+                const detail = document.createElement("p");
+                detail.textContent = errorMessage(error);
+
+                item.append(number, detail);
+                list.appendChild(item);
+
+            });
+
+            container.appendChild(list);
+        }
+    }
+
+    // RENDER COMPLETE RESULTS
+
+    function renderResults(result) {
+
+        if (!result || !Array.isArray(result.stages)) {
+            throw new Error("Invalid pipeline response received.");
+        }
+
+        const stageMap = new Map();
+
+        result.stages.forEach(stage => {
+
+            stageMap.set(
+                normalizeStage(stage.name),
+                stage
+            );
+
+        });
+
+        const completed = stageKeys.filter(
+            key => getStageStatus(stageMap.get(key)) === "done"
+        ).length;
+
+        updateSummary(result, completed);
+
+        stageKeys.forEach(key => {
+
+            const stage = stageMap.get(key);
+
+            updateStageCard(key, stage);
+            updateStageRow(key, stage);
+
+        });
+
+        updateProgress(stageMap, completed);
+        updateValidation(result, stageMap);
+    }
+
+    // LOADING STATE
+
+    function setLoading(loading) {
+
+        button.disabled = loading;
+
+        button.classList.toggle(
+            "pipeline-running",
+            loading
+        );
+
+        buttonText.textContent = loading
+            ? "Processing..."
+            : "Run Pipeline Again";
+
+        if (loading) {
+            button.setAttribute("aria-busy", "true");
+        } else {
+            button.removeAttribute("aria-busy");
+        }
+
+        const icon = button.querySelector("i");
+
+        if (icon) {
+            icon.className = loading
+                ? "bi bi-arrow-repeat me-2 pipeline-spin"
+                : "bi bi-play-circle me-2";
+        }
+    }
+
+    // RUN PIPELINE THROUGH REST API
+
+    async function runPipeline() {
+
+        if (button.disabled) return;
+
+        setLoading(true);
+
+        showFeedback(
+            "Processing scholarship applications. Please wait.",
+            "info"
+        );
+
+        try {
+
+            const response = await fetch(button.dataset.url, {
+
+                method: "POST",
+
+                credentials: "same-origin",
+
+                headers: {
+                    "Accept": "application/json"
+                }
+
+            });
+
+            const contentType =
+                response.headers.get("content-type") || "";
+
+            if (!contentType.includes("application/json")) {
+
+                throw new Error(
+                    "Unexpected server response. Please check your session."
+                );
+            }
+
+            const result = await response.json();
+
+            if (Array.isArray(result.stages)) {
+
+                renderResults(result);
+
+                setText(
+                    "pipelineLastRun",
+                    "Latest result received: " +
+                    new Date().toLocaleString()
+                );
+            }
+
+            if (!response.ok || result.status !== "done") {
+
+                const failedStage = Array.isArray(result.stages)
+                    ? result.stages.find(
+                        stage => stage.status === "failed"
+                    )
+                    : null;
+
+                throw new Error(
+
+                    failedStage?.error
+                        ? errorMessage(failedStage.error)
+                        : result.error ||
+                          result.message ||
+                          "Pipeline execution failed."
+
+                );
+            }
+
+            if (!Array.isArray(result.stages)) {
+                throw new Error("Processing results are unavailable.");
+            }
+
+            showFeedback(
+                "Pipeline completed successfully. Processing results have been updated.",
+                "success"
+            );
+
+        } catch (error) {
+
+            console.error("Pipeline error:", error);
+
+            showFeedback(
+                error.message || "Unable to execute the pipeline.",
+                "danger"
+            );
+
+        } finally {
+
+            setLoading(false);
+
+        }
+    }
+
+    // INITIALIZE PAGE
+
+    try {
+
+        const result = JSON.parse(initialData.textContent);
+
+        renderResults(result);
+
+    } catch (error) {
+
+        console.error("Initial pipeline error:", error);
+
+        showFeedback(
+            "Unable to display the initial processing results.",
+            "danger"
+        );
+    }
+
+    button.addEventListener("click", runPipeline);
+
+})();
+</script>
+
 {% endblock %}

@@ -1,17 +1,1167 @@
+
 {% extends "base.html" %}
-{% block title %}How it works | DAYEWISKO{% endblock %}
+
+{% block title %}How It Works | DAYEWISKO{% endblock %}
+
 {% block content %}
-<div class="container py-5 how-page">
-  <div class="eyebrow">SYSTEM GUIDE</div>
-  <h1 class="mt-2">How DAYEWISKO works</h1>
-  <p class="lead text-secondary">DAYEWISKO helps students submit scholarship applications and helps scholarship administrators screen, rank, and review those applications in one place.</p>
-  <section class="card p-4 my-4"><h2 class="h4">1. Create an account and sign in</h2><p class="mb-0">Students register using their name, email address, and password. Administrators sign in using their assigned administrator account. Each account is directed to the dashboard that matches its role.</p></section>
-  <section class="card p-4 my-4"><h2 class="h4">2. Submit scholarship information</h2><p class="mb-0">Applicants complete the application form with their personal details, contact information, course, year level, general weighted average (GWA), annual family income, and address. The system validates the submitted information before saving it.</p></section>
-  <section class="card p-4 my-4"><h2 class="h4">3. Check eligibility</h2><p class="mb-0">DAYEWISKO evaluates each application using the scholarship criteria configured by the administrator. These may include academic standing, family income, and residency. The applicant can view the result and the reasons associated with eligibility.</p></section>
-  <section class="card p-4 my-4"><h2 class="h4">4. Calculate scores and rank applicants</h2><p class="mb-0">The system calculates academic and financial scores using the configured weights. Applicants who meet the eligibility requirements can be ranked to help the scholarship committee compare applications. A ranking is a decision-support result, not an automatic final award.</p></section>
-  <section class="card p-4 my-4"><h2 class="h4">5. Administrator review and decision</h2><p class="mb-0">Administrators inspect application details, review rankings, and record a decision such as For Review, Approved, or Rejected with a written comment. The system checks eligibility before allowing an approval.</p></section>
-  <section class="card p-4 my-4"><h2 class="h4">6. Track records and activity</h2><p class="mb-0">Applicants can check their application status from their dashboard. Administrators can review application records and the audit trail, which stores decision-related activity.</p></section>
-  <section class="card p-4 my-4"><h2 class="h4">7. Data services and processing</h2><p class="mb-0">The system provides REST API endpoints for application records and connects to the PSGC API to retrieve Philippine region information. Its screening pipeline validates, cleans, processes, stores, and serves application results.</p></section>
-  <div class="d-flex flex-wrap gap-2 mt-4"><a class="btn btn-primary" href="{{ url_for('login') }}">Go to login</a><a class="btn btn-outline-primary" href="{{ url_for('compare') }}">View UI before and after</a><a class="btn btn-outline-secondary" href="{{ url_for('architecture') }}">View architecture</a></div>
+
+<div class="how-guide-page">
+
+    <!-- HERO SECTION -->
+
+    <section class="how-hero">
+
+        <div class="container">
+
+            <div class="row align-items-center g-4">
+
+                <div class="col-lg-8">
+
+                    <span class="how-eyebrow">
+                        <i class="bi bi-compass me-2"></i>
+                        YOUR SCHOLARSHIP GUIDE
+                    </span>
+
+                    <h1>
+                        Your journey towards a
+                        <span>brighter future.</span>
+                    </h1>
+
+                    <p>
+                        Learn how DAYEWISKO simplifies scholarship
+                        applications, eligibility screening, ranking,
+                        and application tracking in one platform.
+                    </p>
+
+                    <div class="how-hero-actions">
+
+                        <a href="#applicationJourney"
+                           class="btn btn-brand-gold">
+
+                            <i class="bi bi-map me-2"></i>
+                            Explore the Process
+
+                        </a>
+
+                        {% if g.user %}
+
+                            <a href="{{ url_for('dashboard') }}"
+                               class="btn how-outline-button">
+
+                                Go to Dashboard
+                                <i class="bi bi-arrow-right ms-2"></i>
+
+                            </a>
+
+                        {% else %}
+
+                            <a href="{{ url_for('register') }}"
+                               class="btn how-outline-button">
+
+                                Get Started
+                                <i class="bi bi-arrow-right ms-2"></i>
+
+                            </a>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                <div class="col-lg-4">
+
+                    <div class="how-hero-illustration"
+                         aria-hidden="true">
+
+                        <div class="how-illustration-circle">
+
+                            <i class="bi bi-mortarboard-fill"></i>
+
+                        </div>
+
+                        <div class="how-floating-icon how-floating-one">
+                            <i class="bi bi-file-earmark-check"></i>
+                        </div>
+
+                        <div class="how-floating-icon how-floating-two">
+                            <i class="bi bi-trophy"></i>
+                        </div>
+
+                        <div class="how-floating-icon how-floating-three">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- APPLICATION JOURNEY -->
+
+    <section class="how-section"
+             id="applicationJourney">
+
+        <div class="container">
+
+            <div class="how-section-heading">
+
+                <span class="how-section-label">
+                    APPLICATION JOURNEY
+                </span>
+
+                <h2>Six steps to your scholarship application</h2>
+
+                <p>
+                    From creating your account to receiving
+                    your application decision, here's how
+                    the process works.
+                </p>
+
+            </div>
+
+
+            <div class="how-timeline">
+
+
+                <!-- STEP 01 -->
+
+                <article class="how-step">
+
+                    <div class="how-step-number">01</div>
+
+                    <div class="how-step-card">
+
+                        <div class="how-step-icon">
+                            <i class="bi bi-person-plus"></i>
+                        </div>
+
+                        <div class="how-step-content">
+
+                            <span class="how-step-category">
+                                GET STARTED
+                            </span>
+
+                            <h3>Create an account</h3>
+
+                            <p>
+                                Register using your full name,
+                                email address, and password.
+                                Sign in to access your personal
+                                applicant dashboard.
+                            </p>
+
+                            <div class="how-step-tip">
+
+                                <i class="bi bi-lightbulb"></i>
+
+                                Use an email address that you
+                                can easily access.
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                <!-- STEP 02 -->
+
+                <article class="how-step">
+
+                    <div class="how-step-number">02</div>
+
+                    <div class="how-step-card">
+
+                        <div class="how-step-icon">
+                            <i class="bi bi-file-earmark-text"></i>
+                        </div>
+
+                        <div class="how-step-content">
+
+                            <span class="how-step-category">
+                                APPLICATION
+                            </span>
+
+                            <h3>Complete your application</h3>
+
+                            <p>
+                                Provide your personal information,
+                                contact details, residential address,
+                                course, year level, GWA, and annual
+                                family income.
+                            </p>
+
+                            <div class="how-step-tip">
+
+                                <i class="bi bi-lightbulb"></i>
+
+                                Double-check your information
+                                before submitting.
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                <!-- STEP 03 -->
+
+                <article class="how-step">
+
+                    <div class="how-step-number">03</div>
+
+                    <div class="how-step-card">
+
+                        <div class="how-step-icon">
+                            <i class="bi bi-clipboard-check"></i>
+                        </div>
+
+                        <div class="how-step-content">
+
+                            <span class="how-step-category">
+                                ELIGIBILITY SCREENING
+                            </span>
+
+                            <h3>Check your eligibility</h3>
+
+                            <p>
+                                The system evaluates your application
+                                based on the configured scholarship
+                                requirements, including academic
+                                performance, family income, and residency.
+                            </p>
+
+                            <div class="how-step-tip">
+
+                                <i class="bi bi-info-circle"></i>
+
+                                Your eligibility result and its
+                                associated reasons are available
+                                on your dashboard.
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                <!-- STEP 04 -->
+
+                <article class="how-step">
+
+                    <div class="how-step-number">04</div>
+
+                    <div class="how-step-card">
+
+                        <div class="how-step-icon">
+                            <i class="bi bi-bar-chart-line"></i>
+                        </div>
+
+                        <div class="how-step-content">
+
+                            <span class="how-step-category">
+                                SCORING & RANKING
+                            </span>
+
+                            <h3>Application scoring and ranking</h3>
+
+                            <p>
+                                Academic performance and financial
+                                need are evaluated using the configured
+                                scoring weights. Eligible applicants
+                                can be ranked to support the
+                                scholarship review process.
+                            </p>
+
+                            <div class="how-step-tip">
+
+                                <i class="bi bi-info-circle"></i>
+
+                                A high ranking does not automatically
+                                guarantee scholarship approval.
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                <!-- STEP 05 -->
+
+                <article class="how-step">
+
+                    <div class="how-step-number">05</div>
+
+                    <div class="how-step-card">
+
+                        <div class="how-step-icon">
+                            <i class="bi bi-person-check"></i>
+                        </div>
+
+                        <div class="how-step-content">
+
+                            <span class="how-step-category">
+                                APPLICATION REVIEW
+                            </span>
+
+                            <h3>Scholarship review and decision</h3>
+
+                            <p>
+                                Authorized scholarship personnel
+                                review application details,
+                                eligibility results, and rankings
+                                before recording an application
+                                decision and relevant remarks.
+                            </p>
+
+                            <div class="how-step-tip">
+
+                                <i class="bi bi-shield-check"></i>
+
+                                Final approval requires an authorized
+                                scholarship decision.
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                <!-- STEP 06 -->
+
+                <article class="how-step">
+
+                    <div class="how-step-number">06</div>
+
+                    <div class="how-step-card">
+
+                        <div class="how-step-icon">
+                            <i class="bi bi-speedometer2"></i>
+                        </div>
+
+                        <div class="how-step-content">
+
+                            <span class="how-step-category">
+                                APPLICATION TRACKING
+                            </span>
+
+                            <h3>Track your application status</h3>
+
+                            <p>
+                                Visit your applicant dashboard
+                                to check your current application
+                                status, eligibility result, and
+                                available review remarks.
+                            </p>
+
+                            <div class="how-step-tip">
+
+                                <i class="bi bi-clock-history"></i>
+
+                                Administrative decisions are
+                                recorded in the system's audit trail.
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- APPLICATION REQUIREMENTS -->
+
+    <section class="how-section how-alternate-section">
+
+        <div class="container">
+
+            <div class="how-section-heading">
+
+                <span class="how-section-label">
+                    BEFORE YOU APPLY
+                </span>
+
+                <h2>What information do you need?</h2>
+
+                <p>
+                    Prepare these details before completing
+                    your scholarship application.
+                </p>
+
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-md-6 col-lg-3">
+
+                    <article class="how-requirement-card">
+
+                        <div class="how-requirement-icon">
+                            <i class="bi bi-person-vcard"></i>
+                        </div>
+
+                        <h3>Personal Information</h3>
+
+                        <ul>
+                            <li>Full name</li>
+                            <li>Email address</li>
+                            <li>Contact number</li>
+                        </ul>
+
+                    </article>
+
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+
+                    <article class="how-requirement-card">
+
+                        <div class="how-requirement-icon">
+                            <i class="bi bi-mortarboard"></i>
+                        </div>
+
+                        <h3>Academic Information</h3>
+
+                        <ul>
+                            <li>Course or program</li>
+                            <li>Current year level</li>
+                            <li>General weighted average</li>
+                        </ul>
+
+                    </article>
+
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+
+                    <article class="how-requirement-card">
+
+                        <div class="how-requirement-icon">
+                            <i class="bi bi-wallet2"></i>
+                        </div>
+
+                        <h3>Financial Information</h3>
+
+                        <ul>
+                            <li>Annual family income</li>
+                            <li>Accurate income amount</li>
+                        </ul>
+
+                    </article>
+
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+
+                    <article class="how-requirement-card">
+
+                        <div class="how-requirement-icon">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+
+                        <h3>Residency Information</h3>
+
+                        <ul>
+                            <li>Residential address</li>
+                            <li>Applicable residency details</li>
+                        </ul>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+            <div class="how-requirements-notice">
+
+                <i class="bi bi-info-circle"></i>
+
+                <div>
+
+                    <strong>Scholarship eligibility requirements may vary.</strong>
+
+                    <p>
+                        Qualification depends on the currently
+                        configured scholarship program and
+                        eligibility criteria.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ELIGIBILITY AND DECISION EXPLANATION -->
+
+    <section class="how-section">
+
+        <div class="container">
+
+            <div class="how-section-heading">
+
+                <span class="how-section-label">
+                    UNDERSTANDING YOUR RESULTS
+                </span>
+
+                <h2>Eligibility is different from approval</h2>
+
+                <p>
+                    Know the difference between your screening
+                    result and your final application decision.
+                </p>
+
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-lg-6">
+
+                    <article class="how-result-panel">
+
+                        <div class="how-result-heading">
+
+                            <div class="how-requirement-icon">
+                                <i class="bi bi-clipboard-check"></i>
+                            </div>
+
+                            <div>
+
+                                <h3>Eligibility Result</h3>
+
+                                <p>System-generated screening result</p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="how-result-item">
+
+                            <span class="how-status-icon how-status-success">
+                                <i class="bi bi-check-circle"></i>
+                            </span>
+
+                            <div>
+
+                                <strong>Qualified</strong>
+
+                                <p>
+                                    Your application meets the
+                                    configured eligibility requirements.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="how-result-item">
+
+                            <span class="how-status-icon how-status-danger">
+                                <i class="bi bi-x-circle"></i>
+                            </span>
+
+                            <div>
+
+                                <strong>Not Qualified</strong>
+
+                                <p>
+                                    One or more scholarship eligibility
+                                    requirements have not been satisfied.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+                <div class="col-lg-6">
+
+                    <article class="how-result-panel">
+
+                        <div class="how-result-heading">
+
+                            <div class="how-requirement-icon">
+                                <i class="bi bi-person-check"></i>
+                            </div>
+
+                            <div>
+
+                                <h3>Application Decision</h3>
+
+                                <p>Scholarship review status</p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="how-result-item">
+
+                            <span class="how-status-icon how-status-warning">
+                                <i class="bi bi-hourglass-split"></i>
+                            </span>
+
+                            <div>
+
+                                <strong>Pending / For Review</strong>
+
+                                <p>
+                                    Your application is awaiting
+                                    or undergoing review.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="how-result-item">
+
+                            <span class="how-status-icon how-status-success">
+                                <i class="bi bi-check-circle"></i>
+                            </span>
+
+                            <div>
+
+                                <strong>Approved</strong>
+
+                                <p>
+                                    Your application has received
+                                    an approval decision.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="how-result-item">
+
+                            <span class="how-status-icon how-status-danger">
+                                <i class="bi bi-x-circle"></i>
+                            </span>
+
+                            <div>
+
+                                <strong>Rejected</strong>
+
+                                <p>
+                                    Your application has received
+                                    a rejection decision.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- SYSTEM PROCESSING -->
+
+    <section class="how-section how-alternate-section">
+
+        <div class="container">
+
+            <div class="how-section-heading">
+
+                <span class="how-section-label">
+                    BEHIND THE SYSTEM
+                </span>
+
+                <h2>How your application data is processed</h2>
+
+                <p>
+                    DAYEWISKO uses a structured data processing
+                    pipeline to handle scholarship application records.
+                </p>
+
+            </div>
+
+            <div class="how-processing-grid">
+
+                <article class="how-processing-card">
+
+                    <span>01</span>
+
+                    <i class="bi bi-cloud-download"></i>
+
+                    <h3>Acquire</h3>
+
+                    <p>Collect application data.</p>
+
+                </article>
+
+                <article class="how-processing-card">
+
+                    <span>02</span>
+
+                    <i class="bi bi-shield-check"></i>
+
+                    <h3>Validate</h3>
+
+                    <p>Check data requirements.</p>
+
+                </article>
+
+                <article class="how-processing-card">
+
+                    <span>03</span>
+
+                    <i class="bi bi-funnel"></i>
+
+                    <h3>Clean</h3>
+
+                    <p>Standardize application data.</p>
+
+                </article>
+
+                <article class="how-processing-card">
+
+                    <span>04</span>
+
+                    <i class="bi bi-cpu"></i>
+
+                    <h3>Process</h3>
+
+                    <p>Evaluate and calculate scores.</p>
+
+                </article>
+
+                <article class="how-processing-card">
+
+                    <span>05</span>
+
+                    <i class="bi bi-database"></i>
+
+                    <h3>Store</h3>
+
+                    <p>Save processing results.</p>
+
+                </article>
+
+                <article class="how-processing-card">
+
+                    <span>06</span>
+
+                    <i class="bi bi-display"></i>
+
+                    <h3>Serve</h3>
+
+                    <p>Provide application results.</p>
+
+                </article>
+
+            </div>
+
+            <div class="how-system-note">
+
+                <div class="how-requirement-icon">
+                    <i class="bi bi-diagram-3"></i>
+                </div>
+
+                <div>
+
+                    <h3>Integrated Data Services</h3>
+
+                    <p>
+                        DAYEWISKO provides REST API endpoints
+                        for application records and integrates
+                        with the PSGC API to retrieve Philippine
+                        region information.
+                    </p>
+
+                    <a href="{{ url_for('architecture') }}">
+                        Explore System Architecture
+                        <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FREQUENTLY ASKED QUESTIONS -->
+
+    <section class="how-section">
+
+        <div class="container">
+
+            <div class="how-section-heading">
+
+                <span class="how-section-label">
+                    NEED HELP?
+                </span>
+
+                <h2>Frequently Asked Questions</h2>
+
+                <p>
+                    Find answers to common questions
+                    about scholarship applications.
+                </p>
+
+            </div>
+
+            <div class="accordion how-faq"
+                 id="howFaq">
+
+
+                <!-- FAQ 01 -->
+
+                <div class="accordion-item">
+
+                    <h3 class="accordion-header">
+
+                        <button class="accordion-button collapsed"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#howFaqOne"
+                                aria-expanded="false"
+                                aria-controls="howFaqOne">
+
+                            How do I create an applicant account?
+
+                        </button>
+
+                    </h3>
+
+                    <div id="howFaqOne"
+                         class="accordion-collapse collapse"
+                         data-bs-parent="#howFaq">
+
+                        <div class="accordion-body">
+
+                            Open the registration page and provide
+                            your full name, email address, and password.
+                            After registration, sign in to access
+                            your applicant dashboard.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FAQ 02 -->
+
+                <div class="accordion-item">
+
+                    <h3 class="accordion-header">
+
+                        <button class="accordion-button collapsed"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#howFaqTwo"
+                                aria-expanded="false"
+                                aria-controls="howFaqTwo">
+
+                            Does being qualified mean I am already approved?
+
+                        </button>
+
+                    </h3>
+
+                    <div id="howFaqTwo"
+                         class="accordion-collapse collapse"
+                         data-bs-parent="#howFaq">
+
+                        <div class="accordion-body">
+
+                            No. Being qualified means that you meet
+                            the configured eligibility requirements.
+                            Your application must still undergo
+                            scholarship review before receiving
+                            a final approval decision.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FAQ 03 -->
+
+                <div class="accordion-item">
+
+                    <h3 class="accordion-header">
+
+                        <button class="accordion-button collapsed"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#howFaqThree"
+                                aria-expanded="false"
+                                aria-controls="howFaqThree">
+
+                            Can I edit my submitted application?
+
+                        </button>
+
+                    </h3>
+
+                    <div id="howFaqThree"
+                         class="accordion-collapse collapse"
+                         data-bs-parent="#howFaq">
+
+                        <div class="accordion-body">
+
+                            You may update your application while
+                            its current status permits editing.
+                            Check your applicant dashboard to see
+                            whether the edit option is available.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FAQ 04 -->
+
+                <div class="accordion-item">
+
+                    <h3 class="accordion-header">
+
+                        <button class="accordion-button collapsed"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#howFaqFour"
+                                aria-expanded="false"
+                                aria-controls="howFaqFour">
+
+                            How are scholarship applicants ranked?
+
+                        </button>
+
+                    </h3>
+
+                    <div id="howFaqFour"
+                         class="accordion-collapse collapse"
+                         data-bs-parent="#howFaq">
+
+                        <div class="accordion-body">
+
+                            The system calculates scores based on
+                            academic performance and financial need,
+                            using the configured scoring weights.
+                            Rankings support scholarship review
+                            but do not automatically determine
+                            the final award.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FAQ 05 -->
+
+                <div class="accordion-item">
+
+                    <h3 class="accordion-header">
+
+                        <button class="accordion-button collapsed"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#howFaqFive"
+                                aria-expanded="false"
+                                aria-controls="howFaqFive">
+
+                            Where can I check my application result?
+
+                        </button>
+
+                    </h3>
+
+                    <div id="howFaqFive"
+                         class="accordion-collapse collapse"
+                         data-bs-parent="#howFaq">
+
+                        <div class="accordion-body">
+
+                            Sign in to your account and open your
+                            applicant dashboard. Your application
+                            status, eligibility result, and available
+                            review remarks will be displayed there.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FAQ 06 -->
+
+                <div class="accordion-item">
+
+                    <h3 class="accordion-header">
+
+                        <button class="accordion-button collapsed"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#howFaqSix"
+                                aria-expanded="false"
+                                aria-controls="howFaqSix">
+
+                            What if my application is not qualified?
+
+                        </button>
+
+                    </h3>
+
+                    <div id="howFaqSix"
+                         class="accordion-collapse collapse"
+                         data-bs-parent="#howFaq">
+
+                        <div class="accordion-body">
+
+                            Review the eligibility reasons displayed
+                            on your dashboard. If your application
+                            contains incorrect information and editing
+                            is still permitted, you may update it.
+                            Qualification remains subject to the
+                            configured scholarship requirements.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CALL TO ACTION -->
+
+    <section class="how-bottom-section">
+
+        <div class="container">
+
+            <div class="how-cta">
+
+                <div class="how-cta-icon">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+
+                <span class="how-eyebrow">
+                    EVERY POTENTIAL DESERVES RECOGNITION
+                </span>
+
+                <h2>Take the next step towards your future.</h2>
+
+                <p>
+                    Begin your scholarship application journey
+                    with DAYEWISKO.
+                </p>
+
+                <div class="how-hero-actions justify-content-center">
+
+                    {% if g.user %}
+
+                        <a href="{{ url_for('dashboard') }}"
+                           class="btn btn-brand-gold">
+
+                            Go to Dashboard
+                            <i class="bi bi-arrow-right ms-2"></i>
+
+                        </a>
+
+                    {% else %}
+
+                        <a href="{{ url_for('register') }}"
+                           class="btn btn-brand-gold">
+
+                            <i class="bi bi-person-plus me-2"></i>
+                            Create an Account
+
+                        </a>
+
+                        <a href="{{ url_for('login') }}"
+                           class="btn how-outline-button">
+
+                            Sign In
+
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <div class="how-technical-links">
+
+                <a href="{{ url_for('architecture') }}">
+
+                    <i class="bi bi-diagram-3"></i>
+                    System Architecture
+
+                </a>
+
+                <a href="{{ url_for('compare') }}">
+
+                    <i class="bi bi-layout-split"></i>
+                    UI Before & After
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
 </div>
+
 {% endblock %}

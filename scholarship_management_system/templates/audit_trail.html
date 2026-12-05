@@ -1,23 +1,634 @@
+
 {% extends "admin_base.html" %}
 {% from "_macros.html" import status_badge %}
-{% block title %}Audit Trail{% endblock %}
+
+{% block title %}Audit Trail | DAYEWISKO{% endblock %}
+
 {% block admin_content %}
-<h3 class="text-primary mb-1">Audit trail</h3>
-<p class="text-muted">Every committee decision is recorded here. Entries cannot be edited or deleted from the website.</p>
-<div class="card shadow-sm">
-  <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
-      <thead><tr><th>Date &amp; time</th><th>Applicant</th><th>Decision</th><th>Administrator</th><th>Reason / comments</th></tr></thead>
-      <tbody>
-      {% for log in logs %}
-        <tr><td class="small">{{ log.created_at }}</td>
-          <td><a href="{{ url_for('admin_application_detail', application_id=log.application_id) }}">{{ log.applicant_name }}</a></td>
-          <td>{{ status_badge(log.decision) }}</td><td>{{ log.admin_name }}</td><td>{{ log.comments }}</td></tr>
-      {% else %}
-        <tr><td colspan="5" class="text-center text-muted py-4">No decisions have been recorded yet.</td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
+
+{% set total = logs|length %}
+{% set approved = logs|selectattr('decision', 'equalto', 'Approved')|list|length %}
+{% set rejected = logs|selectattr('decision', 'equalto', 'Rejected')|list|length %}
+
+<section class="audit-page">
+
+    <!-- PAGE BANNER -->
+
+    <div class="management-welcome">
+
+        <div class="management-welcome-text">
+
+            <span class="management-eyebrow">
+                <i class="bi bi-shield-check me-1"></i>
+                Accountability & Transparency
+            </span>
+
+            <h1>Audit Trail</h1>
+
+            <p>
+                Monitor recorded scholarship decisions
+                and administrative review activities.
+            </p>
+
+        </div>
+
+        <div class="audit-readonly">
+            <i class="bi bi-lock-fill"></i>
+            Read-only Records
+        </div>
+
+    </div>
+
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-md-4">
+
+            <article class="management-stat">
+
+                <div class="management-stat-icon stat-blue">
+                    <i class="bi bi-journal-text"></i>
+                </div>
+
+                <div class="management-stat-content">
+                    <span>Total Records</span>
+                    <strong>{{ total }}</strong>
+                    <small>Recorded decisions</small>
+                </div>
+
+            </article>
+
+        </div>
+
+        <div class="col-6 col-md-4">
+
+            <article class="management-stat">
+
+                <div class="management-stat-icon stat-green">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+                <div class="management-stat-content">
+
+                    <span>Approval Records</span>
+
+                    <strong class="management-positive">
+                        {{ approved }}
+                    </strong>
+
+                    <small>Recorded approvals</small>
+
+                </div>
+
+            </article>
+
+        </div>
+
+        <div class="col-6 col-md-4">
+
+            <article class="management-stat">
+
+                <div class="management-stat-icon stat-red">
+                    <i class="bi bi-x-circle"></i>
+                </div>
+
+                <div class="management-stat-content">
+
+                    <span>Rejection Records</span>
+
+                    <strong class="management-negative">
+                        {{ rejected }}
+                    </strong>
+
+                    <small>Recorded rejections</small>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </div>
+
+
+    <!-- AUDIT INFORMATION -->
+
+    <div class="audit-notice mb-4">
+
+        <div class="audit-notice-icon">
+            <i class="bi bi-shield-lock"></i>
+        </div>
+
+        <div>
+
+            <strong>Protected Decision History</strong>
+
+            <p>
+                Recorded scholarship decisions are displayed
+                as read-only records. This history supports
+                accountability and transparency in the
+                review process.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- ACTIVITY RECORDS -->
+
+    <article class="audit-panel">
+
+        <div class="audit-panel-header">
+
+            <div class="audit-panel-icon">
+                <i class="bi bi-clock-history"></i>
+            </div>
+
+            <div>
+
+                <h2>Decision History</h2>
+
+                <p>
+                    Browse recorded scholarship review decisions.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- SEARCH AND FILTERS -->
+
+        <div class="audit-toolbar">
+
+            <div class="audit-filter-grid">
+
+                <div>
+
+                    <label for="auditSearch"
+                           class="form-label">
+                        Search Records
+                    </label>
+
+                    <div class="audit-search">
+
+                        <i class="bi bi-search"></i>
+
+                        <input type="search"
+                               id="auditSearch"
+                               class="form-control"
+                               placeholder="Applicant, administrator, remarks..."
+                               autocomplete="off">
+
+                    </div>
+
+                </div>
+
+                <div>
+
+                    <label for="auditDecisionFilter"
+                           class="form-label">
+                        Decision
+                    </label>
+
+                    <select id="auditDecisionFilter"
+                            class="form-select">
+
+                        <option value="">
+                            All Decisions
+                        </option>
+
+                        {% for decision in logs|map(attribute='decision')|unique|sort %}
+
+                            <option value="{{ decision }}">
+                                {{ decision }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="audit-reset-container">
+
+                    <button type="button"
+                            id="resetAuditFilters"
+                            class="btn btn-outline-secondary">
+
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+                        Reset Filters
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- RESULT COUNTER -->
+
+        <div class="audit-results-bar">
+
+            <span id="auditResultCount"
+                  role="status"
+                  aria-live="polite">
+
+                Showing {{ total }} of {{ total }} records
+
+            </span>
+
+            <span class="audit-history-label">
+
+                <i class="bi bi-journal-check"></i>
+                Decision History
+
+            </span>
+
+        </div>
+
+
+        <!-- AUDIT TABLE -->
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0 audit-table">
+
+                <thead>
+
+                    <tr>
+                        <th scope="col">Date &amp; Time</th>
+                        <th scope="col">Applicant</th>
+                        <th scope="col">Decision</th>
+                        <th scope="col">Administrator</th>
+                        <th scope="col">Reason / Comments</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="auditTableBody">
+
+                    {% for log in logs %}
+
+                        <tr class="audit-record"
+                            data-search="{{ log.applicant_name }} {{ log.admin_name }} {{ log.comments or '' }} {{ log.created_at }} {{ log.decision }}"
+                            data-decision="{{ log.decision }}">
+
+                            <!-- DATE AND TIME -->
+
+                            <td>
+
+                                <div class="audit-date">
+
+                                    <i class="bi bi-calendar3"></i>
+
+                                    <span>{{ log.created_at }}</span>
+
+                                </div>
+
+                            </td>
+
+
+                            <!-- APPLICANT -->
+
+                            <td>
+
+                                <div class="audit-person">
+
+                                    <div class="audit-avatar">
+                                        {{ log.applicant_name[:1]|upper }}
+                                    </div>
+
+                                    <div class="audit-person-info">
+
+                                        <a href="{{ url_for('admin_application_detail', application_id=log.application_id) }}"
+                                           class="audit-applicant-link">
+
+                                            {{ log.applicant_name }}
+
+                                        </a>
+
+                                        <small>
+                                            Application #{{ log.application_id }}
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+
+                            <!-- DECISION -->
+
+                            <td>
+                                {{ status_badge(log.decision) }}
+                            </td>
+
+
+                            <!-- ADMINISTRATOR -->
+
+                            <td>
+
+                                <div class="audit-person">
+
+                                    <div class="audit-admin-avatar">
+                                        <i class="bi bi-person-badge"></i>
+                                    </div>
+
+                                    <div class="audit-person-info">
+
+                                        <strong>{{ log.admin_name }}</strong>
+
+                                        <small>Administrator</small>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+
+                            <!-- COMMENTS - FIXED WHITESPACE -->
+
+                            <td class="audit-comment-cell">
+
+                                <div class="audit-comment">{{ (log.comments or '')|trim or 'No remarks provided.' }}</div>
+
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+
+                            <td colspan="5">
+
+                                <div class="audit-empty-state">
+
+                                    <div class="audit-empty-icon">
+                                        <i class="bi bi-journal-text"></i>
+                                    </div>
+
+                                    <h3>No decisions recorded yet</h3>
+
+                                    <p>
+                                        Scholarship decisions will appear
+                                        here after they have been recorded.
+                                    </p>
+
+                                    <a href="{{ url_for('admin_applications') }}"
+                                       class="btn btn-primary">
+
+                                        <i class="bi bi-folder2-open me-1"></i>
+                                        View Applications
+
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+
+                    <!-- NO FILTER MATCHES -->
+
+                    <tr id="noMatchingAuditRecords" hidden>
+
+                        <td colspan="5">
+
+                            <div class="audit-empty-state">
+
+                                <div class="audit-empty-icon">
+                                    <i class="bi bi-search"></i>
+                                </div>
+
+                                <h3>No matching records</h3>
+
+                                <p>
+                                    Try another search term
+                                    or change the selected decision.
+                                </p>
+
+                                <button type="button"
+                                        id="clearAuditFilters"
+                                        class="btn btn-outline-primary">
+
+                                    Clear Filters
+
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- TABLE FOOTER -->
+
+        <div class="audit-panel-footer">
+
+            <i class="bi bi-lock"></i>
+
+            Historical records are displayed for reference only.
+
+        </div>
+
+    </article>
+
+</section>
+
+
+<!-- AUDIT TRAIL JAVASCRIPT -->
+
+<script>
+
+(function () {
+
+    "use strict";
+
+    function initializeAuditTrail() {
+
+        const search = document.getElementById(
+            "auditSearch"
+        );
+
+        const decisionFilter = document.getElementById(
+            "auditDecisionFilter"
+        );
+
+        const reset = document.getElementById(
+            "resetAuditFilters"
+        );
+
+        const clear = document.getElementById(
+            "clearAuditFilters"
+        );
+
+        const resultCount = document.getElementById(
+            "auditResultCount"
+        );
+
+        const emptyState = document.getElementById(
+            "noMatchingAuditRecords"
+        );
+
+        const rows = Array.from(
+            document.querySelectorAll(
+                "#auditTableBody .audit-record"
+            )
+        );
+
+        if (!search || !decisionFilter || !reset ||
+            !resultCount || !emptyState) {
+
+            console.warn(
+                "Audit Trail: required elements missing."
+            );
+
+            return;
+
+        }
+
+
+        function normalize(value) {
+
+            return String(value || "")
+                .toLowerCase()
+                .trim()
+                .replace(/\s+/g, " ");
+
+        }
+
+
+        function filterRecords() {
+
+            const terms = normalize(search.value)
+                .split(" ")
+                .filter(Boolean);
+
+            const selectedDecision = normalize(
+                decisionFilter.value
+            );
+
+            let visibleCount = 0;
+
+            rows.forEach(function (row) {
+
+                const searchableText = normalize(
+                    row.dataset.search + " " + row.textContent
+                );
+
+                const decision = normalize(
+                    row.dataset.decision
+                );
+
+                const matchesSearch = terms.every(
+                    function (term) {
+                        return searchableText.includes(term);
+                    }
+                );
+
+                const matchesDecision =
+                    selectedDecision === "" ||
+                    decision === selectedDecision;
+
+                const visible =
+                    matchesSearch && matchesDecision;
+
+                row.hidden = !visible;
+
+                if (visible) {
+                    visibleCount++;
+                }
+
+            });
+
+            resultCount.textContent =
+                "Showing " + visibleCount +
+                " of " + rows.length +
+                " records";
+
+            emptyState.hidden = !(
+                rows.length > 0 && visibleCount === 0
+            );
+
+        }
+
+
+        function resetFilters() {
+
+            search.value = "";
+
+            decisionFilter.value = "";
+
+            filterRecords();
+
+            search.focus();
+
+        }
+
+
+        search.addEventListener(
+            "input",
+            filterRecords
+        );
+
+        decisionFilter.addEventListener(
+            "change",
+            filterRecords
+        );
+
+        reset.addEventListener(
+            "click",
+            resetFilters
+        );
+
+        if (clear) {
+
+            clear.addEventListener(
+                "click",
+                resetFilters
+            );
+
+        }
+
+        filterRecords();
+
+    }
+
+
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            initializeAuditTrail
+        );
+
+    } else {
+
+        initializeAuditTrail();
+
+    }
+
+})();
+
+</script>
+
 {% endblock %}

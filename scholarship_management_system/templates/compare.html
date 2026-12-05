@@ -1,9 +1,1191 @@
+
 {% extends "base.html" %}
-{% block title %}AI Slop vs Engineered UI | DAYEWISKO{% endblock %}
+
+{% block title %}
+AI Slop Comparison | DAYEWISKO
+{% endblock %}
+
 {% block content %}
-<div class="container py-5"><span class="badge text-bg-primary">ENGINEERING REVIEW</span><h1 class="mt-2">AI Slop vs. Engineered Version</h1><p class="text-secondary">The course requires a same-size before-and-after screenshot comparison. The before image below is a labelled placeholder: capture and place the actual unreviewed first draft in <code>ai-slop/</code> before presentation. Do not deploy that draft.</p>
-<div class="row g-3"><div class="col-md-6"><div class="card p-3 h-100"><h5>Before: unreviewed draft</h5><div class="border rounded p-4 bg-light text-dark"><h4>Scholarship Dashboard</h4><p>Generic summary cards and a basic application form.</p><button class="btn btn-secondary" disabled>Example action (not functional)</button><p class="small mt-3 mb-0">Replace this panel with your actual AI-slop screenshot.</p></div></div></div><div class="col-md-6"><div class="card p-3 h-100"><h5>After: engineered system</h5><div class="border rounded p-4"><h4>Scholarship screening</h4><p>Validated applications, weighted scores, ranking and review trail.</p><a class="btn btn-primary" href="{{ url_for('index') }}">Open working system</a><p class="small mt-3 mb-0">Use a screenshot of the actual dashboard here for final submission.</p></div></div></div></div>
-<div class="table-responsive mt-4"><table class="table table-bordered"><thead><tr><th>Comparison area</th><th>Unreviewed first draft</th><th>Engineered version</th></tr></thead><tbody>
-{% for item in [('Code structure','May place unrelated logic in one file.','Separated models, services, pipeline, routes and tests.'),('Readability','Generic names and repeated code.','Named functions and focused modules.'),('Validation','May accept missing or invalid values.','Server-side checks for all application fields.'),('Error handling','May fail without a useful message.','Consistent JSON errors and handled API failures.'),('Security','May expose secrets or trust browser input.','Hashed passwords, role checks and environment secrets.'),('Accessibility','May miss labels and clear feedback.','Semantic headings, labels and responsive Bootstrap layout.'),('Responsiveness','May break on smaller screens.','Bootstrap responsive layout.'),('Performance','May repeat unnecessary work.','Small SQLite queries and timed pipeline stages.'),('Tests','May have no automated checks.','Python unittest suite.'),('Documentation','May omit setup and API details.','README, architecture and pipeline documentation.') ] %}<tr><td>{{ item[0] }}</td><td>{{ item[1] }}</td><td>{{ item[2] }}</td></tr>{% endfor %}</tbody></table></div>
-<p class="small text-secondary">Evidence still to capture: desktop and phone screenshots of both versions, plus test output proving which checks the unreviewed version fails. Do not claim test results for a version that has not been tested.</p></div>
+
+<style>
+
+    /* ========================================
+       DAYEWISKO — AI SLOP COMPARISON
+    ======================================== */
+
+    .comparison-page {
+        color: var(--ink);
+    }
+
+    /* HERO SECTION */
+
+    .comparison-hero {
+        padding: 2.5rem;
+        background: linear-gradient(
+            125deg,
+            #102c3c,
+            #173b4f,
+            #167b78
+        );
+        border-radius: 16px;
+        color: #ffffff;
+    }
+
+    .comparison-eyebrow {
+        display: block;
+        color: #e5c47e;
+        font-size: .72rem;
+        font-weight: 750;
+        letter-spacing: 1.2px;
+        margin-bottom: 1rem;
+    }
+
+    .comparison-page .comparison-hero h1 {
+        color: #ffffff;
+        font-size: clamp(1.8rem, 4vw, 2.8rem);
+        font-weight: 800;
+        margin-bottom: 1rem;
+    }
+
+    .comparison-hero p {
+        max-width: 800px;
+        color: #d4e2e8;
+        font-size: .9rem;
+        line-height: 1.8;
+        margin-bottom: 0;
+    }
+
+    /* SECTION HEADINGS */
+
+    .comparison-section-heading {
+        margin-top: 2.5rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .comparison-section-heading > span {
+        display: block;
+        color: var(--teal-dark);
+        font-size: .7rem;
+        font-weight: 750;
+        letter-spacing: 1px;
+        margin-bottom: .5rem;
+    }
+
+    .comparison-page .comparison-section-heading h2 {
+        color: var(--ink);
+        font-size: 1.4rem;
+        font-weight: 800;
+        margin-bottom: .5rem;
+    }
+
+    .comparison-section-heading p {
+        color: var(--muted);
+        font-size: .85rem;
+        line-height: 1.7;
+        margin-bottom: 0;
+    }
+
+    /* SCREENSHOT PANELS */
+
+    .comparison-panel {
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+        height: 100%;
+    }
+
+    .comparison-panel-header {
+        padding: 1.25rem;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .comparison-panel-header h3 {
+        color: var(--ink);
+        font-size: 1.05rem;
+        font-weight: 750;
+        margin-bottom: .5rem;
+    }
+
+    .comparison-panel-header p {
+        color: var(--muted);
+        font-size: .8rem;
+        line-height: 1.6;
+        margin-bottom: 0;
+    }
+
+    .comparison-before {
+        border-top: 4px solid #bd5954;
+    }
+
+    .comparison-after {
+        border-top: 4px solid #167b78;
+    }
+
+    .comparison-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: .35rem .65rem;
+        border-radius: 5px;
+        font-size: .65rem;
+        font-weight: 750;
+        margin-bottom: .75rem;
+    }
+
+    .comparison-label-before {
+        background: #fceceb;
+        color: #a12c28;
+    }
+
+    .comparison-label-after {
+        background: #e7f3f1;
+        color: #116461;
+    }
+
+    .comparison-device-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: .6rem .9rem;
+        margin-bottom: 1rem;
+        background: var(--teal-soft);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--teal-dark);
+        font-size: .78rem;
+        font-weight: 650;
+    }
+
+    /* SCREENSHOT DISPLAY */
+
+    .comparison-image-area {
+        padding: 1rem;
+        background: var(--page);
+    }
+
+    .comparison-image-frame {
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 16 / 9;
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+    }
+
+    .comparison-image-frame img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .comparison-placeholder {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 1rem;
+        color: var(--muted);
+    }
+
+    .comparison-placeholder i {
+        font-size: 2.2rem;
+        color: var(--teal-dark);
+        margin-bottom: .75rem;
+    }
+
+    .comparison-placeholder strong {
+        color: var(--ink);
+        font-size: .85rem;
+        margin-bottom: .5rem;
+    }
+
+    .comparison-placeholder small {
+        font-size: .72rem;
+        overflow-wrap: anywhere;
+    }
+
+    .comparison-page [hidden] {
+        display: none !important;
+    }
+
+    .comparison-image-caption {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: .75rem;
+        padding: .85rem 1rem;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: .75rem;
+    }
+
+    .comparison-image-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--teal-dark);
+        font-size: .75rem;
+        font-weight: 650;
+        text-decoration: none;
+    }
+
+    .comparison-image-link:hover {
+        text-decoration: underline;
+    }
+
+    /* INFORMATION NOTE */
+
+    .comparison-evidence-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 1rem;
+        margin-top: 1rem;
+        background: var(--teal-soft);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--ink);
+        font-size: .8rem;
+        line-height: 1.7;
+    }
+
+    .comparison-evidence-note i {
+        color: var(--teal-dark);
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    /* COMPARISON TABLE */
+
+    .comparison-table {
+        min-width: 760px;
+        margin-bottom: 0;
+    }
+
+    .comparison-table thead th {
+        padding: 1rem;
+        background: var(--page);
+        color: var(--ink);
+        font-size: .75rem;
+        font-weight: 750;
+        border-color: var(--line);
+    }
+
+    .comparison-table tbody td {
+        padding: 1rem;
+        background: var(--white);
+        color: var(--muted);
+        font-size: .8rem;
+        line-height: 1.7;
+        vertical-align: middle;
+        border-color: var(--line);
+    }
+
+    .comparison-table tbody td:first-child {
+        color: var(--ink);
+        font-weight: 700;
+        width: 19%;
+    }
+
+    .comparison-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .comparison-pending {
+        display: inline-block;
+        padding: .35rem .65rem;
+        background: #fff2d8;
+        color: #946b1d;
+        border-radius: 5px;
+        font-size: .7rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    /* FEATURE COMPARISON */
+
+    .comparison-feature-card {
+        height: 100%;
+        padding: 1.25rem;
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+    }
+
+    .comparison-feature-icon {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        background: var(--teal-soft);
+        color: var(--teal-dark);
+        border-radius: 10px;
+        font-size: 1.3rem;
+        margin-bottom: 1rem;
+    }
+
+    .comparison-feature-card h3 {
+        color: var(--ink);
+        font-size: 1rem;
+        font-weight: 750;
+        margin-bottom: .75rem;
+    }
+
+    .comparison-feature-card p,
+    .comparison-feature-card li {
+        color: var(--muted);
+        font-size: .8rem;
+        line-height: 1.8;
+    }
+
+    .comparison-feature-card ul {
+        padding-left: 1.1rem;
+        margin-bottom: 0;
+    }
+
+    .comparison-feature-card li {
+        margin-bottom: .5rem;
+    }
+
+    /* FOOTER ACTIONS */
+
+    .comparison-footer-panel {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1.5rem;
+        margin-top: 2rem;
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+    }
+
+    .comparison-footer-panel h3 {
+        color: var(--ink);
+        font-size: 1rem;
+        font-weight: 750;
+        margin-bottom: .5rem;
+    }
+
+    .comparison-footer-panel p {
+        color: var(--muted);
+        font-size: .8rem;
+        margin: 0;
+    }
+
+    /* DARK MODE */
+
+    [data-bs-theme="dark"] .comparison-label-before {
+        background: #432b2e;
+        color: #f3b2af;
+    }
+
+    [data-bs-theme="dark"] .comparison-label-after {
+        background: #203d40;
+        color: #9cddd5;
+    }
+
+    [data-bs-theme="dark"] .comparison-pending {
+        background: #443b29;
+        color: #e5c47e;
+    }
+
+    /* RESPONSIVE LAYOUT */
+
+    @media (max-width: 575.98px) {
+
+        .comparison-hero {
+            padding: 1.5rem;
+        }
+
+        .comparison-section-heading {
+            margin-top: 2rem;
+        }
+
+        .comparison-image-area {
+            padding: .75rem;
+        }
+
+        .comparison-panel-header {
+            padding: 1rem;
+        }
+
+        .comparison-footer-panel {
+            padding: 1rem;
+        }
+
+        .comparison-footer-actions {
+            width: 100%;
+        }
+
+        .comparison-footer-panel .btn {
+            width: 100%;
+        }
+
+    }
+
+</style>
+
+
+<div class="container py-4 py-lg-5 comparison-page">
+
+    <!-- ========================================
+         PAGE HEADER
+    ========================================= -->
+
+    <section class="comparison-hero">
+
+        <span class="comparison-eyebrow">
+            <i class="bi bi-code-square me-2"></i>
+            CS-05 · ENGINEERING REVIEW
+        </span>
+
+        <h1>AI Slop vs. Engineered Version</h1>
+
+        <p>
+            An engineering comparison documenting the
+            development of DAYEWISKO, from its initial
+            interface to a redesigned scholarship management
+            system with improved usability, visual consistency,
+            and software engineering practices.
+        </p>
+
+    </section>
+
+
+    <!-- ========================================
+         UI COMPARISON
+    ========================================= -->
+
+    <div class="comparison-section-heading">
+
+        <span>01 — USER INTERFACE</span>
+
+        <h2>Before and After UI/UX</h2>
+
+        <p>
+            A side-by-side desktop comparison of the
+            original and redesigned DAYEWISKO interfaces.
+        </p>
+
+    </div>
+
+
+    <div class="comparison-device-label">
+
+        <i class="bi bi-display"></i>
+
+        Desktop Comparison
+
+    </div>
+
+
+    <div class="row g-3">
+
+        <!-- BEFORE SCREENSHOT -->
+
+        <div class="col-12 col-lg-6">
+
+            <article class="comparison-panel comparison-before">
+
+                <header class="comparison-panel-header">
+
+                    <span class="comparison-label comparison-label-before">
+
+                        <i class="bi bi-clock-history"></i>
+
+                        BEFORE
+
+                    </span>
+
+                    <h3>Original Interface</h3>
+
+                    <p>
+                        DAYEWISKO before the user interface
+                        redesign and visual improvements.
+                    </p>
+
+                </header>
+
+
+                <div class="comparison-image-area">
+
+                    <div class="comparison-image-frame">
+
+                        <img
+                            id="beforeScreenshot"
+                            src="{{ url_for('static', filename='images/comparison/before-desktop.png') }}"
+                            alt="Original DAYEWISKO desktop interface"
+                            hidden
+                        >
+
+                        <div class="comparison-placeholder"
+                             id="beforePlaceholder">
+
+                            <i class="bi bi-image"></i>
+
+                            <strong>
+                                Original Screenshot Needed
+                            </strong>
+
+                            <small>
+                                before-desktop.png
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="comparison-image-caption">
+
+                    <span>
+
+                        <i class="bi bi-display me-1"></i>
+
+                        Original desktop interface
+
+                    </span>
+
+                    <a href="{{ url_for('static', filename='images/comparison/before-desktop.png') }}"
+                       class="comparison-image-link"
+                       id="beforeImageLink"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       hidden>
+
+                        <i class="bi bi-arrows-fullscreen"></i>
+
+                        View Full Image
+
+                    </a>
+
+                </div>
+
+            </article>
+
+        </div>
+
+
+        <!-- AFTER SCREENSHOT -->
+
+        <div class="col-12 col-lg-6">
+
+            <article class="comparison-panel comparison-after">
+
+                <header class="comparison-panel-header">
+
+                    <span class="comparison-label comparison-label-after">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        AFTER
+
+                    </span>
+
+                    <h3>Redesigned DAYEWISKO</h3>
+
+                    <p>
+                        Updated interface with consistent
+                        styling, improved layouts, and
+                        enhanced user interactions.
+                    </p>
+
+                </header>
+
+
+                <div class="comparison-image-area">
+
+                    <div class="comparison-image-frame">
+
+                        <img
+                            id="afterScreenshot"
+                            src="{{ url_for('static', filename='images/comparison/after-desktop.png') }}"
+                            alt="Redesigned DAYEWISKO desktop interface"
+                            hidden
+                        >
+
+                        <div class="comparison-placeholder"
+                             id="afterPlaceholder">
+
+                            <i class="bi bi-image"></i>
+
+                            <strong>
+                                Redesigned Screenshot Needed
+                            </strong>
+
+                            <small>
+                                after-desktop.png
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="comparison-image-caption">
+
+                    <span>
+
+                        <i class="bi bi-display me-1"></i>
+
+                        Redesigned desktop interface
+
+                    </span>
+
+                    <a href="{{ url_for('static', filename='images/comparison/after-desktop.png') }}"
+                       class="comparison-image-link"
+                       id="afterImageLink"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       hidden>
+
+                        <i class="bi bi-arrows-fullscreen"></i>
+
+                        View Full Image
+
+                    </a>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </div>
+
+
+    <div class="comparison-evidence-note">
+
+        <i class="bi bi-info-circle"></i>
+
+        <span>
+            This section documents the desktop interface
+            improvements. Screenshots should represent
+            the same screen and use matching viewport
+            dimensions for a fair comparison.
+            Mobile screenshot evidence is not yet included.
+        </span>
+
+    </div>
+
+
+    <!-- ========================================
+         ENGINEERING COMPARISON
+    ========================================= -->
+
+    <div class="comparison-section-heading">
+
+        <span>02 — ENGINEERING QUALITY</span>
+
+        <h2>Engineering Comparison</h2>
+
+        <p>
+            Evaluation of the original and engineered
+            implementations based on software quality
+            and development practices.
+        </p>
+
+    </div>
+
+
+    {% set comparisons = [
+
+        (
+            'Code Structure',
+            'Original source structure requires verification.',
+            'Organized routes, models, services, pipeline modules, and interface templates.'
+        ),
+
+        (
+            'Readability',
+            'Original naming and organization require review.',
+            'Descriptive component names and organized interface sections.'
+        ),
+
+        (
+            'Validation',
+            'Original input validation requires testing.',
+            'Server-side application validation and field-specific feedback.'
+        ),
+
+        (
+            'Error Handling',
+            'Original error scenarios require testing.',
+            'Validation messages, empty states, and external API error feedback.'
+        ),
+
+        (
+            'Security',
+            'Original authentication and data handling require inspection.',
+            'Password hashing, protected routes, and parameterized database queries.'
+        ),
+
+        (
+            'Accessibility',
+            'Original labels, contrast, and keyboard navigation require inspection.',
+            'Form labels, semantic headings, accessible controls, and improved visual hierarchy.'
+        ),
+
+        (
+            'Responsiveness',
+            'Original responsive behavior requires verification.',
+            'Responsive layouts and device-specific CSS. Mobile evidence is pending.'
+        ),
+
+        (
+            'Performance',
+            'Original execution performance requires measurement.',
+            'Pipeline execution timing is available for evaluation.'
+        ),
+
+        (
+            'Tests',
+            'Original test results have not been recorded.',
+            'Python unittest suite available for verification.'
+        ),
+
+        (
+            'Documentation',
+            'Original documentation requires inspection.',
+            'README, system architecture, and processing pipeline documentation.'
+        )
+
+    ] %}
+
+
+    <div class="comparison-panel">
+
+        <div class="table-responsive">
+
+            <table class="table comparison-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th scope="col">
+                            Comparison Area
+                        </th>
+
+                        <th scope="col">
+                            Original Version
+                        </th>
+
+                        <th scope="col">
+                            Engineered Version
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for area, before, after in comparisons %}
+
+                    <tr>
+
+                        <td>{{ area }}</td>
+
+                        <td>{{ before }}</td>
+
+                        <td>{{ after }}</td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================
+         FEATURE COMPARISON
+    ========================================= -->
+
+    <div class="comparison-section-heading">
+
+        <span>03 — FEATURE ENGINEERING</span>
+
+        <h2>Feature Before and After</h2>
+
+        <p>
+            Selected workflow for engineering evaluation:
+            scholarship application validation.
+        </p>
+
+    </div>
+
+
+    <div class="row g-3">
+
+        <!-- ORIGINAL FEATURE -->
+
+        <div class="col-12 col-md-6">
+
+            <article class="comparison-feature-card">
+
+                <div class="comparison-feature-icon">
+
+                    <i class="bi bi-file-earmark-code"></i>
+
+                </div>
+
+                <span class="comparison-label comparison-label-before">
+
+                    ORIGINAL FEATURE
+
+                </span>
+
+                <h3>Original Application Validation</h3>
+
+                <p>
+                    The original validation implementation
+                    must be inspected and tested before its
+                    behavior can be compared with the
+                    engineered version.
+                </p>
+
+                <span class="comparison-pending">
+
+                    Evidence Pending
+
+                </span>
+
+            </article>
+
+        </div>
+
+
+        <!-- ENGINEERED FEATURE -->
+
+        <div class="col-12 col-md-6">
+
+            <article class="comparison-feature-card">
+
+                <div class="comparison-feature-icon">
+
+                    <i class="bi bi-shield-check"></i>
+
+                </div>
+
+                <span class="comparison-label comparison-label-after">
+
+                    ENGINEERED FEATURE
+
+                </span>
+
+                <h3>Application Validation Service</h3>
+
+                <ul>
+
+                    <li>
+                        Required application field checks.
+                    </li>
+
+                    <li>
+                        Academic and financial value validation.
+                    </li>
+
+                    <li>
+                        Server-side validation before saving.
+                    </li>
+
+                    <li>
+                        Field-specific validation feedback.
+                    </li>
+
+                    <li>
+                        Integration with scholarship evaluation.
+                    </li>
+
+                </ul>
+
+            </article>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================
+         UNIT TEST COMPARISON
+    ========================================= -->
+
+    <div class="comparison-section-heading">
+
+        <span>04 — SOFTWARE TESTING</span>
+
+        <h2>Unit Test Comparison</h2>
+
+        <p>
+            Evaluation of application validation using
+            equivalent test scenarios for both versions.
+        </p>
+
+    </div>
+
+
+    {% set test_cases = [
+
+        (
+            'Positive Test',
+            'Accept valid application information.'
+        ),
+
+        (
+            'Negative Test',
+            'Reject missing required information.'
+        ),
+
+        (
+            'Invalid Input Test',
+            'Reject invalid academic or financial values.'
+        ),
+
+        (
+            'Boundary Test',
+            'Handle values at defined validation limits.'
+        )
+
+    ] %}
+
+
+    <div class="comparison-panel">
+
+        <div class="table-responsive">
+
+            <table class="table comparison-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th scope="col">
+                            Test Scenario
+                        </th>
+
+                        <th scope="col">
+                            Expected Behavior
+                        </th>
+
+                        <th scope="col">
+                            Before
+                        </th>
+
+                        <th scope="col">
+                            After
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for name, expected in test_cases %}
+
+                    <tr>
+
+                        <td>{{ name }}</td>
+
+                        <td>{{ expected }}</td>
+
+                        <td>
+
+                            <span class="comparison-pending">
+
+                                Not Recorded
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <span class="comparison-pending">
+
+                                Not Recorded
+
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <div class="comparison-evidence-note">
+
+        <i class="bi bi-clipboard-check"></i>
+
+        <span>
+            Test results must be based on actual execution.
+            Outcomes are not marked as passed or failed
+            until verified. The original unreviewed AI
+            implementation must remain separate from
+            the publicly deployed system.
+        </span>
+
+    </div>
+
+
+    <!-- ========================================
+         FOOTER ACTIONS
+    ========================================= -->
+
+    <section class="comparison-footer-panel">
+
+        <div>
+
+            <h3>Explore the Engineered System</h3>
+
+            <p>
+                View the working application and its
+                documented technical architecture.
+            </p>
+
+        </div>
+
+
+        <div class="d-flex flex-wrap gap-2 comparison-footer-actions">
+
+            <a href="{{ url_for('architecture') }}"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-diagram-3 me-2"></i>
+
+                Architecture
+
+            </a>
+
+            <a href="{{ url_for('index') }}"
+               class="btn btn-primary">
+
+                <i class="bi bi-arrow-up-right me-2"></i>
+
+                Open System
+
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- ========================================
+     SCREENSHOT AVAILABILITY
+========================================= -->
+
+<script>
+
+(function () {
+
+    function initializeScreenshot(
+        imageId,
+        placeholderId,
+        linkId
+    ) {
+
+        const image = document.getElementById(imageId);
+
+        const placeholder = document.getElementById(
+            placeholderId
+        );
+
+        const link = document.getElementById(linkId);
+
+        if (!image || !placeholder || !link) {
+            return;
+        }
+
+        function showImage() {
+
+            image.hidden = false;
+
+            placeholder.hidden = true;
+
+            link.hidden = false;
+
+        }
+
+        function showPlaceholder() {
+
+            image.hidden = true;
+
+            placeholder.hidden = false;
+
+            link.hidden = true;
+
+        }
+
+        image.addEventListener("load", showImage);
+
+        image.addEventListener("error", showPlaceholder);
+
+        if (image.complete) {
+
+            if (image.naturalWidth > 0) {
+
+                showImage();
+
+            } else {
+
+                showPlaceholder();
+
+            }
+
+        }
+
+    }
+
+
+    initializeScreenshot(
+        "beforeScreenshot",
+        "beforePlaceholder",
+        "beforeImageLink"
+    );
+
+
+    initializeScreenshot(
+        "afterScreenshot",
+        "afterPlaceholder",
+        "afterImageLink"
+    );
+
+})();
+
+</script>
+
 {% endblock %}

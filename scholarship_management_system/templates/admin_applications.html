@@ -1,27 +1,971 @@
+
 {% extends "admin_base.html" %}
 {% from "_macros.html" import status_badge, eligibility_badge %}
-{% block title %}All Applications{% endblock %}
+
+{% block title %}Application Management | DAYEWISKO{% endblock %}
+
 {% block admin_content %}
-<div class="mb-4"><div class="eyebrow">Application management</div><h3 class="mb-1">All applications</h3><p class="text-muted mb-0">Review applicant information, eligibility, and submission status.</p></div>
-<div class="card shadow-sm">
-  <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
-      <thead><tr><th>Applicant</th><th>Course</th><th>GWA</th><th>Income</th><th>Eligibility</th><th>Status</th><th>Submitted</th><th></th></tr></thead>
-      <tbody>
-      {% for r in results %}
-        <tr>
-          <td>{{ r.full_name }}<div class="small text-muted">{{ r.email }}</div></td>
-          <td>{{ r.course }}<div class="small text-muted">{{ r.year_level }}</div></td>
-          <td>{{ "%.2f"|format(r.gwa) }}</td><td>{{ r.annual_income|peso }}</td>
-          <td>{{ eligibility_badge(r.eligible) }}</td><td>{{ status_badge(r.status) }}</td>
-          <td class="small">{{ r.created_at }}</td>
-          <td><a class="btn btn-sm btn-primary" href="{{ url_for('admin_application_detail', application_id=r.id) }}">View</a></td>
-        </tr>
-      {% else %}
-        <tr><td colspan="8" class="text-center text-muted py-4">No applications have been submitted yet.</td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
+
+{% set total = results|length %}
+{% set qualified = results|selectattr("eligible")|list|length %}
+{% set not_qualified = total - qualified %}
+
+<section class="applications-page">
+
+    <!-- =====================================
+         WELCOME BANNER
+         ===================================== -->
+
+    <div class="management-welcome">
+
+        <div class="management-welcome-text">
+
+            <span class="management-eyebrow">
+                <i class="bi bi-folder2-open me-1"></i>
+                Scholarship Management
+            </span>
+
+            <h1>Application Management</h1>
+
+            <p>
+                Review applicant information, eligibility,
+                and scholarship application status.
+            </p>
+
+        </div>
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="btn btn-brand-gold">
+
+            <i class="bi bi-arrow-left me-2"></i>
+            Back to Dashboard
+
+        </a>
+
+    </div>
+
+
+    <!-- =====================================
+         SUMMARY CARDS
+         ===================================== -->
+
+    <div class="row g-3 mb-4">
+
+        <!-- TOTAL APPLICATIONS -->
+
+        <div class="col-12 col-md-4">
+
+            <article class="management-stat">
+
+                <div class="management-stat-icon stat-blue">
+
+                    <i class="bi bi-people"></i>
+
+                </div>
+
+                <div class="management-stat-content">
+
+                    <span>Total Applications</span>
+
+                    <strong>{{ total }}</strong>
+
+                    <small>All submitted applications</small>
+
+                </div>
+
+            </article>
+
+        </div>
+
+
+        <!-- QUALIFIED -->
+
+        <div class="col-6 col-md-4">
+
+            <article class="management-stat">
+
+                <div class="management-stat-icon stat-green">
+
+                    <i class="bi bi-patch-check"></i>
+
+                </div>
+
+                <div class="management-stat-content">
+
+                    <span>Qualified</span>
+
+                    <strong class="management-positive">
+
+                        {{ qualified }}
+
+                    </strong>
+
+                    <small>Meets screening criteria</small>
+
+                </div>
+
+            </article>
+
+        </div>
+
+
+        <!-- NOT QUALIFIED -->
+
+        <div class="col-6 col-md-4">
+
+            <article class="management-stat">
+
+                <div class="management-stat-icon stat-red">
+
+                    <i class="bi bi-person-x"></i>
+
+                </div>
+
+                <div class="management-stat-content">
+
+                    <span>Not Qualified</span>
+
+                    <strong class="management-negative">
+
+                        {{ not_qualified }}
+
+                    </strong>
+
+                    <small>Requirements not met</small>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         APPLICATION MANAGEMENT PANEL
+         ===================================== -->
+
+    <article class="management-panel applications-panel">
+
+        <div class="management-panel-header">
+
+            <div>
+
+                <h2>
+
+                    <i class="bi bi-folder2-open me-2"></i>
+                    All Applications
+
+                </h2>
+
+                <p>
+                    Search, filter, and review submitted applications.
+                </p>
+
+            </div>
+
+            <span class="management-data-label">
+
+                <i class="bi bi-database me-1"></i>
+
+                {{ total }} records
+
+            </span>
+
+        </div>
+
+
+        <!-- =====================================
+             SEARCH AND FILTERS
+             ===================================== -->
+
+        <div class="applications-toolbar">
+
+            <div class="applications-filter-grid">
+
+                <!-- SEARCH INPUT -->
+
+                <div class="applications-search-group">
+
+                    <label for="applicationSearch"
+                           class="applications-filter-label">
+
+                        Search Applicants
+
+                    </label>
+
+                    <div class="applications-search">
+
+                        <i class="bi bi-search"></i>
+
+                        <input type="search"
+                               class="form-control"
+                               id="applicationSearch"
+                               placeholder="Search name, email, or course..."
+                               autocomplete="off">
+
+                    </div>
+
+                </div>
+
+
+                <!-- ELIGIBILITY FILTER -->
+
+                <div>
+
+                    <label for="eligibilityFilter"
+                           class="applications-filter-label">
+
+                        Eligibility
+
+                    </label>
+
+                    <select class="form-select"
+                            id="eligibilityFilter">
+
+                        <option value="">
+                            All Eligibility
+                        </option>
+
+                        <option value="qualified">
+                            Qualified
+                        </option>
+
+                        <option value="not-qualified">
+                            Not Qualified
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- STATUS FILTER -->
+
+                <div>
+
+                    <label for="statusFilter"
+                           class="applications-filter-label">
+
+                        Application Status
+
+                    </label>
+
+                    <select class="form-select"
+                            id="statusFilter">
+
+                        <option value="">
+                            All Statuses
+                        </option>
+
+                        {% for status in results|map(attribute="status")|unique|sort %}
+
+                            <option value="{{ status }}">
+
+                                {{ status }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- RESET BUTTON -->
+
+                <div class="applications-reset-group">
+
+                    <button type="button"
+                            class="btn applications-reset-btn"
+                            id="resetApplicationFilters">
+
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+
+                        Reset
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================
+             RESULTS COUNTER
+             ===================================== -->
+
+        <div class="applications-results-bar">
+
+            <span id="applicationResultCount"
+                  role="status"
+                  aria-live="polite">
+
+                Showing {{ total }} of {{ total }} applications
+
+            </span>
+
+            <span class="applications-table-hint">
+
+                <i class="bi bi-info-circle me-1"></i>
+
+                Select Review to view application details.
+
+            </span>
+
+        </div>
+
+
+        <!-- =====================================
+             APPLICATION TABLE
+             ===================================== -->
+
+        <div class="table-responsive applications-table-wrapper">
+
+            <table class="table table-hover align-middle mb-0 applications-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th scope="col">Applicant</th>
+
+                        <th scope="col">Course / Year</th>
+
+                        <th scope="col">GWA</th>
+
+                        <th scope="col">Annual Income</th>
+
+                        <th scope="col">Eligibility</th>
+
+                        <th scope="col">Status</th>
+
+                        <th scope="col">Submitted</th>
+
+                        <th scope="col">Action</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="applicationTableBody">
+
+                    {% for r in results %}
+
+                        <tr class="application-record"
+                            data-search="{{ r.full_name }} {{ r.email }} {{ r.course }} {{ r.year_level }}"
+                            data-eligibility="{{ 'qualified' if r.eligible else 'not-qualified' }}"
+                            data-status="{{ r.status }}">
+
+
+                            <!-- APPLICANT INFORMATION -->
+
+                            <td>
+
+                                <div class="applications-person">
+
+                                    <div class="applications-avatar"
+                                         aria-hidden="true">
+
+                                        {{ r.full_name[:1]|upper }}
+
+                                    </div>
+
+                                    <div class="applications-person-info">
+
+                                        <strong>
+
+                                            {{ r.full_name }}
+
+                                        </strong>
+
+                                        <small>
+
+                                            {{ r.email }}
+
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+
+                            <!-- COURSE AND YEAR LEVEL -->
+
+                            <td>
+
+                                <div class="applications-course">
+
+                                    <strong>
+
+                                        {{ r.course }}
+
+                                    </strong>
+
+                                    <small>
+
+                                        {{ r.year_level }}
+
+                                    </small>
+
+                                </div>
+
+                            </td>
+
+
+                            <!-- GENERAL WEIGHTED AVERAGE -->
+
+                            <td>
+
+                                <span class="applications-gwa">
+
+                                    {{ "%.2f"|format(r.gwa) }}
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- ANNUAL FAMILY INCOME -->
+
+                            <td class="applications-income">
+
+                                {{ r.annual_income|peso }}
+
+                            </td>
+
+
+                            <!-- ELIGIBILITY RESULT -->
+
+                            <td>
+
+                                {{ eligibility_badge(r.eligible) }}
+
+                            </td>
+
+
+                            <!-- APPLICATION STATUS -->
+
+                            <td>
+
+                                {{ status_badge(r.status) }}
+
+                            </td>
+
+
+                            <!-- SUBMISSION DATE -->
+
+                            <td>
+
+                                <span class="applications-date">
+
+                                    <i class="bi bi-calendar3 me-1"></i>
+
+                                    {{ r.created_at }}
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- REVIEW BUTTON -->
+
+                            <td>
+
+                                <a href="{{ url_for('admin_application_detail', application_id=r.id) }}"
+                                   class="btn btn-sm management-review-btn"
+                                   aria-label="Review application of {{ r.full_name }}">
+
+                                    <i class="bi bi-eye me-1"></i>
+
+                                    Review
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+
+                    <!-- =====================================
+                         EMPTY DATABASE STATE
+                         ===================================== -->
+
+                    {% if not results %}
+
+                        <tr>
+
+                            <td colspan="8">
+
+                                <div class="applications-empty-state">
+
+                                    <div class="applications-empty-icon">
+
+                                        <i class="bi bi-inbox"></i>
+
+                                    </div>
+
+                                    <h3>No applications yet</h3>
+
+                                    <p>
+                                        Submitted scholarship applications
+                                        will appear here.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endif %}
+
+
+                    <!-- =====================================
+                         NO MATCHING FILTER RESULTS
+                         ===================================== -->
+
+                    <tr id="noMatchingApplications" hidden>
+
+                        <td colspan="8">
+
+                            <div class="applications-empty-state">
+
+                                <div class="applications-empty-icon">
+
+                                    <i class="bi bi-search"></i>
+
+                                </div>
+
+                                <h3>No matching applications</h3>
+
+                                <p>
+                                    No applications match your current
+                                    search or selected filters.
+                                </p>
+
+                                <button type="button"
+                                        class="btn btn-outline-primary btn-sm"
+                                        id="clearEmptyFilters">
+
+                                    <i class="bi bi-arrow-counterclockwise me-1"></i>
+
+                                    Clear Filters
+
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- =====================================
+             TABLE FOOTER
+             ===================================== -->
+
+        <div class="applications-table-footer">
+
+            <span>
+
+                <i class="bi bi-shield-check me-1"></i>
+
+                Applicant information is for authorized review only.
+
+            </span>
+
+            <a href="{{ url_for('rankings') }}">
+
+                View Scholarship Rankings
+
+                <i class="bi bi-arrow-right ms-1"></i>
+
+            </a>
+
+        </div>
+
+    </article>
+
+
+    <!-- =====================================
+         ELIGIBILITY REMINDER
+         ===================================== -->
+
+    <div class="applications-information">
+
+        <div class="applications-information-icon">
+
+            <i class="bi bi-info-circle"></i>
+
+        </div>
+
+        <div>
+
+            <strong>
+                Eligibility and Application Decisions
+            </strong>
+
+            <p>
+                A qualified screening result does not automatically
+                mean that a scholarship application is approved.
+                Applications remain subject to authorized review
+                and final decision.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================
+     APPLICATION FILTERING SCRIPT
+     ========================================= -->
+
+<script>
+
+(function () {
+
+    "use strict";
+
+
+    function initializeApplicationFilters() {
+
+        // Get all required HTML elements.
+
+        const searchInput = document.getElementById(
+            "applicationSearch"
+        );
+
+        const eligibilityFilter = document.getElementById(
+            "eligibilityFilter"
+        );
+
+        const statusFilter = document.getElementById(
+            "statusFilter"
+        );
+
+        const resetButton = document.getElementById(
+            "resetApplicationFilters"
+        );
+
+        const clearButton = document.getElementById(
+            "clearEmptyFilters"
+        );
+
+        const resultCount = document.getElementById(
+            "applicationResultCount"
+        );
+
+        const emptyState = document.getElementById(
+            "noMatchingApplications"
+        );
+
+        const tableBody = document.getElementById(
+            "applicationTableBody"
+        );
+
+
+        // Validate required elements.
+
+        if (
+            !searchInput ||
+            !eligibilityFilter ||
+            !statusFilter ||
+            !resetButton ||
+            !resultCount ||
+            !emptyState ||
+            !tableBody
+        ) {
+
+            console.error(
+                "Application filters: required elements are missing."
+            );
+
+            return;
+
+        }
+
+
+        // Prevent duplicate initialization.
+
+        if (tableBody.dataset.filtersInitialized === "true") {
+
+            return;
+
+        }
+
+        tableBody.dataset.filtersInitialized = "true";
+
+
+        // Get all application records.
+
+        const rows = Array.from(
+            tableBody.querySelectorAll(
+                ".application-record"
+            )
+        );
+
+
+        // Normalize values for consistent comparison.
+
+        function normalize(value) {
+
+            return String(value || "")
+                .trim()
+                .toLowerCase()
+                .replace(/\s+/g, " ");
+
+        }
+
+
+        // Control table row visibility.
+
+        function setRowVisibility(row, visible) {
+
+            row.hidden = !visible;
+
+            row.style.display = visible
+                ? "table-row"
+                : "none";
+
+        }
+
+
+        // Main filtering function.
+
+        function filterApplications() {
+
+            const searchValue = normalize(
+                searchInput.value
+            );
+
+            const eligibilityValue = normalize(
+                eligibilityFilter.value
+            );
+
+            const statusValue = normalize(
+                statusFilter.value
+            );
+
+
+            const searchTerms = searchValue
+                .split(" ")
+                .filter(Boolean);
+
+
+            let visibleCount = 0;
+
+
+            rows.forEach(function (row) {
+
+                // Applicant searchable information.
+
+                const searchableText = normalize(
+                    row.dataset.search
+                );
+
+
+                // Actual eligibility value.
+
+                const rowEligibility = normalize(
+                    row.dataset.eligibility
+                );
+
+
+                // Actual application status.
+
+                const rowStatus = normalize(
+                    row.dataset.status
+                );
+
+
+                // Search matching.
+
+                const matchesSearch = searchTerms.every(
+                    function (term) {
+
+                        return searchableText.includes(term);
+
+                    }
+                );
+
+
+                // Eligibility matching.
+
+                const matchesEligibility =
+                    eligibilityValue === "" ||
+                    rowEligibility === eligibilityValue;
+
+
+                // Status matching.
+
+                const matchesStatus =
+                    statusValue === "" ||
+                    rowStatus === statusValue;
+
+
+                // Combine all selected filters.
+
+                const isVisible =
+                    matchesSearch &&
+                    matchesEligibility &&
+                    matchesStatus;
+
+
+                // Show or hide the application record.
+
+                setRowVisibility(row, isVisible);
+
+
+                // Count matching applications.
+
+                if (isVisible) {
+
+                    visibleCount++;
+
+                }
+
+            });
+
+
+            // Update the displayed result count.
+
+            resultCount.textContent =
+                "Showing " +
+                visibleCount +
+                " of " +
+                rows.length +
+                " applications";
+
+
+            // Show empty state when filters have no matches.
+
+            const showEmptyState =
+                rows.length > 0 &&
+                visibleCount === 0;
+
+            setRowVisibility(
+                emptyState,
+                showEmptyState
+            );
+
+        }
+
+
+        // Reset search and dropdown filters.
+
+        function resetFilters() {
+
+            searchInput.value = "";
+
+            eligibilityFilter.value = "";
+
+            statusFilter.value = "";
+
+            filterApplications();
+
+            searchInput.focus();
+
+        }
+
+
+        // Search input event.
+
+        searchInput.addEventListener(
+            "input",
+            filterApplications
+        );
+
+
+        // Eligibility dropdown event.
+
+        eligibilityFilter.addEventListener(
+            "change",
+            filterApplications
+        );
+
+
+        // Application status dropdown event.
+
+        statusFilter.addEventListener(
+            "change",
+            filterApplications
+        );
+
+
+        // Reset button event.
+
+        resetButton.addEventListener(
+            "click",
+            resetFilters
+        );
+
+
+        // Empty state clear button event.
+
+        if (clearButton) {
+
+            clearButton.addEventListener(
+                "click",
+                resetFilters
+            );
+
+        }
+
+
+        // Run filters when the page loads.
+
+        filterApplications();
+
+
+        // Browser console confirmation.
+
+        console.log(
+            "Application filters initialized successfully."
+        );
+
+        console.log(
+            rows.length + " application records loaded."
+        );
+
+    }
+
+
+    // Initialize after the HTML is ready.
+
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            initializeApplicationFilters
+        );
+
+    } else {
+
+        initializeApplicationFilters();
+
+    }
+
+})();
+
+</script>
+
 {% endblock %}

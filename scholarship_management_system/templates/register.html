@@ -1,22 +1,311 @@
+
 {% extends "base.html" %}
-{% from "_macros.html" import field %}
-{% block title %}Create account - Scholarship Management System{% endblock %}
+
+{% block title %}Create Account | DAYEWISKO{% endblock %}
+
 {% block content %}
-<div class="auth-shell">
-  <section class="card auth-card">
-    <div class="card-body p-4 p-md-5">
-      <div class="eyebrow mb-2">Applicant registration</div>
-      <h2 class="auth-heading h3 mb-2">Create your account</h2>
-      <p class="auth-intro mb-4">Register to start and manage your scholarship application.</p>
-      <form method="post" novalidate>
-        {{ field('full_name', 'Full name', form, errors, placeholder='Enter your full name') }}
-        {{ field('email', 'Email address', form, errors, type='email', placeholder='you@example.com') }}
-        {{ field('password', 'Password (at least 8 characters)', {}, errors, type='password') }}
-        {{ field('confirm_password', 'Confirm password', {}, errors, type='password') }}
-        <button class="btn btn-primary w-100 mt-1" type="submit">Create account</button>
-      </form>
-      <div class="text-center mt-4 small text-muted">Already have an account? <a class="fw-semibold" href="{{ url_for('login') }}">Log in</a></div>
-    </div>
-  </section>
+
+<section class="auth-page">
+
+    <div class="container">
+
+        <div class="auth-layout auth-register-layout">
+
+            <!-- Branding Panel -->
+            <aside class="auth-brand-panel">
+
+               <div class="auth-official-brand">
+    <img
+        src="{{ url_for('static', filename='images/branding/dayew-isko-logo.png') }}"
+        alt="DAYEW ISKO Scholarship Management System"
+        class="auth-official-logo"
+    >
 </div>
+
+                <h1>
+                    A new opportunity.
+                    <span>A brighter future.</span>
+                </h1>
+
+                <p>
+                    Create your applicant account
+                    and begin your scholarship journey
+                    with DAYEWISKO.
+                </p>
+
+                <div class="auth-benefits">
+
+                    <div>
+                        <i class="bi bi-check-circle-fill"></i>
+                        Create your applicant profile
+                    </div>
+
+                    <div>
+                        <i class="bi bi-check-circle-fill"></i>
+                        Submit your scholarship application
+                    </div>
+
+                    <div>
+                        <i class="bi bi-check-circle-fill"></i>
+                        Monitor your application status
+                    </div>
+
+                </div>
+
+                <div class="auth-brand-footer">
+                    Every Potential Deserves Recognition.
+                </div>
+
+            </aside>
+
+            <!-- Registration Form -->
+            <div class="auth-form-panel">
+
+                <div class="auth-form-heading">
+
+                    <span class="auth-form-icon">
+                        <i class="bi bi-person-plus"></i>
+                    </span>
+
+                    <h2>Create your account</h2>
+
+                    <p>
+                        Complete the information below
+                        to get started.
+                    </p>
+
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('register') }}">
+
+                    <!-- Full Name -->
+                    <div class="mb-3">
+
+                        <label for="full_name" class="form-label">
+                            Full name
+                        </label>
+
+                        <div class="auth-input">
+
+                            <i class="bi bi-person auth-input-icon"></i>
+
+                            <input type="text"
+                                   class="form-control {% if errors.get('full_name') %}is-invalid{% endif %}"
+                                   id="full_name"
+                                   name="full_name"
+                                   value="{{ form.get('full_name', '') }}"
+                                   placeholder="Enter your full name"
+                                   autocomplete="name"
+                                   {% if errors.get('full_name') %}
+                                   aria-invalid="true"
+                                   aria-describedby="name-error"
+                                   {% endif %}
+                                   required>
+
+                        </div>
+
+                        {% if errors.get('full_name') %}
+
+                            <div class="auth-error" id="name-error">
+                                {{ errors.get('full_name') }}
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-3">
+
+                        <label for="email" class="form-label">
+                            Email address
+                        </label>
+
+                        <div class="auth-input">
+
+                            <i class="bi bi-envelope auth-input-icon"></i>
+
+                            <input type="email"
+                                   class="form-control {% if errors.get('email') %}is-invalid{% endif %}"
+                                   id="email"
+                                   name="email"
+                                   value="{{ form.get('email', '') }}"
+                                   placeholder="Enter your email address"
+                                   autocomplete="email"
+                                   {% if errors.get('email') %}
+                                   aria-invalid="true"
+                                   aria-describedby="email-error"
+                                   {% endif %}
+                                   required>
+
+                        </div>
+
+                        {% if errors.get('email') %}
+
+                            <div class="auth-error" id="email-error">
+                                {{ errors.get('email') }}
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                    <!-- Password -->
+                    <div class="mb-3">
+
+                        <label for="password" class="form-label">
+                            Password
+                        </label>
+
+                        <div class="auth-input">
+
+                            <i class="bi bi-lock auth-input-icon"></i>
+
+                            <input type="password"
+                                   class="form-control auth-password {% if errors.get('password') %}is-invalid{% endif %}"
+                                   id="password"
+                                   name="password"
+                                   placeholder="Create a password"
+                                   autocomplete="new-password"
+                                   minlength="8"
+                                   aria-describedby="password-hint{% if errors.get('password') %} password-error{% endif %}"
+                                   {% if errors.get('password') %}
+                                   aria-invalid="true"
+                                   {% endif %}
+                                   required>
+
+                            <button type="button"
+                                    class="password-toggle"
+                                    data-password-target="password"
+                                    aria-label="Show password"
+                                    aria-pressed="false">
+
+                                <i class="bi bi-eye"></i>
+
+                            </button>
+
+                        </div>
+
+                        <div class="form-text" id="password-hint">
+                            Use at least 8 characters.
+                        </div>
+
+                        {% if errors.get('password') %}
+
+                            <div class="auth-error" id="password-error">
+                                {{ errors.get('password') }}
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="mb-3">
+
+                        <label for="confirm_password"
+                               class="form-label">
+                            Confirm password
+                        </label>
+
+                        <div class="auth-input">
+
+                            <i class="bi bi-shield-lock auth-input-icon"></i>
+
+                            <input type="password"
+                                   class="form-control auth-password {% if errors.get('confirm_password') %}is-invalid{% endif %}"
+                                   id="confirm_password"
+                                   name="confirm_password"
+                                   placeholder="Re-enter your password"
+                                   autocomplete="new-password"
+                                   minlength="8"
+                                   aria-describedby="passwordMatch{% if errors.get('confirm_password') %} confirm-error{% endif %}"
+                                   {% if errors.get('confirm_password') %}
+                                   aria-invalid="true"
+                                   {% endif %}
+                                   required>
+
+                            <button type="button"
+                                    class="password-toggle"
+                                    data-password-target="confirm_password"
+                                    aria-label="Show confirm password"
+                                    aria-pressed="false">
+
+                                <i class="bi bi-eye"></i>
+
+                            </button>
+
+                        </div>
+
+                        <div id="passwordMatch"
+                             class="form-text"
+                             aria-live="polite"></div>
+
+                        {% if errors.get('confirm_password') %}
+
+                            <div class="auth-error" id="confirm-error">
+                                {{ errors.get('confirm_password') }}
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                    <!-- Account Information -->
+                    <div class="auth-info-note mb-4">
+
+                        <i class="bi bi-info-circle"></i>
+
+                        <span>
+                            This registration creates
+                            a scholarship applicant account.
+                        </span>
+
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit"
+                            class="btn btn-primary auth-submit">
+
+                        Create Account
+                        <i class="bi bi-arrow-right"></i>
+
+                    </button>
+
+                </form>
+
+                <div class="auth-switch">
+
+                    Already have an account?
+
+                    <a href="{{ url_for('login') }}">
+                        Sign In
+                    </a>
+
+                </div>
+
+                <div class="auth-bottom-link">
+
+                    <a href="{{ url_for('index') }}">
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Back to homepage
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+
 {% endblock %}

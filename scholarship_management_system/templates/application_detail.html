@@ -1,80 +1,569 @@
+
 {% extends "admin_base.html" %}
 {% from "_macros.html" import status_badge, eligibility_badge %}
-{% block title %}Review Application{% endblock %}
+
+{% block title %}Review Application | DAYEWISKO{% endblock %}
+
 {% block admin_content %}
-<a href="{{ url_for('admin_applications') }}" class="small">&larr; Back to applications</a>
-<div class="d-flex justify-content-between align-items-center mt-2 mb-3">
-  <h3 class="mb-0">{{ r.full_name }}</h3>{{ status_badge(r.status) }}
-</div>
 
-<div class="row g-3">
-  <div class="col-xl-7">
-    <div class="card shadow-sm mb-3">
-      <div class="card-header bg-white fw-semibold">Applicant information</div>
-      <table class="table mb-0">
-        <tr><th>Email</th><td>{{ r.email }}</td></tr>
-        <tr><th>Contact number</th><td>{{ r.contact_number }}</td></tr>
-        <tr><th>Address</th><td>{{ r.address }}</td></tr>
-        <tr><th>Course / Year</th><td>{{ r.course }} &middot; {{ r.year_level }}</td></tr>
-        <tr><th>GWA</th><td>{{ "%.2f"|format(r.gwa) }}</td></tr>
-        <tr><th>Annual family income</th><td>{{ r.annual_income|peso }}</td></tr>
-        <tr><th>Submitted</th><td>{{ r.created_at }}</td></tr>
-      </table>
+<section class="review-page">
+
+    <!-- PAGE NAVIGATION -->
+
+    <a href="{{ url_for('admin_applications') }}"
+       class="review-back-link">
+
+        <i class="bi bi-arrow-left"></i>
+        Back to Applications
+
+    </a>
+
+
+    <!-- APPLICANT PROFILE BANNER -->
+
+    <div class="review-banner">
+
+        <div class="review-profile">
+
+            <div class="review-avatar">
+                {{ r.full_name[:1]|upper }}
+            </div>
+
+            <div>
+
+                <span class="review-eyebrow">
+                    Scholarship Application Review
+                </span>
+
+                <h1>{{ r.full_name }}</h1>
+
+                <p>{{ r.course }} · {{ r.year_level }}</p>
+
+            </div>
+
+        </div>
+
+        <div class="review-banner-status">
+
+            <small>Application Status</small>
+
+            {{ status_badge(r.status) }}
+
+        </div>
+
     </div>
 
-    <div class="card shadow-sm">
-      <div class="card-header bg-white fw-semibold">Automatic evaluation ({{ criteria.type_label }})</div>
-      <div class="card-body">
-        <p>{{ eligibility_badge(r.eligible) }}</p>
-        {% if r.eligible %}
-          <p>Meets all requirements.</p>
-          <div class="row text-center g-2">
-            <div class="col-4"><div class="mini-box">Academic<br><strong>{{ "%.2f"|format(r.academic_score) }}</strong><br><span class="small text-muted">weight {{ criteria.academic_weight|int }}%</span></div></div>
-            <div class="col-4"><div class="mini-box">Financial need<br><strong>{{ "%.2f"|format(r.financial_score) }}</strong><br><span class="small text-muted">weight {{ criteria.financial_weight|int }}%</span></div></div>
-            <div class="col-4"><div class="mini-box mini-total">Total score<br><strong>{{ "%.2f"|format(r.total_score) }}</strong><br><span class="small">Rank {{ r.rank }} of {{ total_ranked }}</span></div></div>
-          </div>
-        {% else %}
-          <p>Requirement(s) not met:</p>
-          <ul class="mb-0">{% for reason in r.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
-        {% endif %}
-      </div>
-    </div>
-  </div>
 
-  <div class="col-xl-5">
-    <div class="card shadow-sm mb-3">
-      <div class="card-header bg-white fw-semibold">Committee decision</div>
-      <div class="card-body">
-        <p class="small text-muted">Scores only help the committee. Nothing is approved automatically.</p>
-        <form method="post" action="{{ url_for('record_decision', application_id=r.id) }}">
-          <div class="mb-3">
-            <label class="form-label" for="decision">Decision</label>
-            <select class="form-select" id="decision" name="decision" required>
-              {% for d in decisions %}<option value="{{ d }}" {% if d == r.status %}selected{% endif %}>{{ d }}</option>{% endfor %}
-            </select>
-          </div>
-          <div class="mb-3">
-            <label class="form-label" for="comments">Reason / comments (required)</label>
-            <textarea class="form-control" id="comments" name="comments" rows="4" required></textarea>
-          </div>
-          <button class="btn btn-primary" type="submit">Save decision</button>
-        </form>
-      </div>
+    <!-- SUMMARY CARDS -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-md-4">
+
+            <div class="review-summary-card">
+
+                <div class="review-summary-icon review-icon-blue">
+                    <i class="bi bi-mortarboard"></i>
+                </div>
+
+                <div>
+                    <span>General Weighted Average</span>
+                    <strong>{{ "%.2f"|format(r.gwa) }}</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-12 col-md-4">
+
+            <div class="review-summary-card">
+
+                <div class="review-summary-icon review-icon-gold">
+                    <i class="bi bi-wallet2"></i>
+                </div>
+
+                <div>
+                    <span>Annual Family Income</span>
+                    <strong>{{ r.annual_income|peso }}</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-12 col-md-4">
+
+            <div class="review-summary-card">
+
+                <div class="review-summary-icon review-icon-green">
+                    <i class="bi bi-clipboard-check"></i>
+                </div>
+
+                <div>
+                    <span>Screening Result</span>
+                    <div class="mt-1">
+                        {{ eligibility_badge(r.eligible) }}
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
     </div>
 
-    <div class="card shadow-sm">
-      <div class="card-header bg-white fw-semibold">Decision history</div>
-      <ul class="list-group list-group-flush">
-        {% for log in logs %}
-          <li class="list-group-item">
-            {{ status_badge(log.decision) }} <span class="small text-muted">{{ log.created_at }} &middot; {{ log.admin_name }}</span>
-            <div>{{ log.comments }}</div>
-          </li>
-        {% else %}
-          <li class="list-group-item text-muted">No decisions recorded yet.</li>
-        {% endfor %}
-      </ul>
+
+    <!-- MAIN CONTENT -->
+
+    <div class="row g-4">
+
+        <!-- LEFT COLUMN -->
+
+        <div class="col-xl-7">
+
+            <!-- APPLICANT INFORMATION -->
+
+            <article class="review-panel mb-4">
+
+                <div class="review-panel-header">
+
+                    <div class="review-panel-icon">
+                        <i class="bi bi-person-vcard"></i>
+                    </div>
+
+                    <div>
+                        <h2>Applicant Information</h2>
+                        <p>Personal and academic details</p>
+                    </div>
+
+                </div>
+
+                <div class="review-panel-body">
+
+                    <dl class="review-information-grid">
+
+                        <div class="review-field">
+                            <dt>Full Name</dt>
+                            <dd>{{ r.full_name }}</dd>
+                        </div>
+
+                        <div class="review-field">
+                            <dt>Email Address</dt>
+                            <dd>{{ r.email }}</dd>
+                        </div>
+
+                        <div class="review-field">
+                            <dt>Contact Number</dt>
+                            <dd>{{ r.contact_number }}</dd>
+                        </div>
+
+                        <div class="review-field">
+                            <dt>Course</dt>
+                            <dd>{{ r.course }}</dd>
+                        </div>
+
+                        <div class="review-field">
+                            <dt>Year Level</dt>
+                            <dd>{{ r.year_level }}</dd>
+                        </div>
+
+                        <div class="review-field">
+                            <dt>Date Submitted</dt>
+                            <dd>{{ r.created_at }}</dd>
+                        </div>
+
+                        <div class="review-field review-field-full">
+                            <dt>Residential Address</dt>
+                            <dd>{{ r.address }}</dd>
+                        </div>
+
+                    </dl>
+
+                </div>
+
+            </article>
+
+
+            <!-- AUTOMATIC EVALUATION -->
+
+            <article class="review-panel mb-4">
+
+                <div class="review-panel-header">
+
+                    <div class="review-panel-icon">
+                        <i class="bi bi-clipboard-data"></i>
+                    </div>
+
+                    <div>
+                        <h2>Automatic Evaluation</h2>
+                        <p>{{ criteria.type_label }}</p>
+                    </div>
+
+                </div>
+
+                <div class="review-panel-body">
+
+                    {% if r.eligible %}
+
+                        <div class="review-eligibility review-eligible">
+
+                            <i class="bi bi-check-circle-fill"></i>
+
+                            <div>
+
+                                <strong>Qualified Applicant</strong>
+
+                                <p>
+                                    The applicant meets all current
+                                    scholarship screening requirements.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- SCORE BREAKDOWN -->
+
+                        <h3 class="review-subheading">
+                            Score Breakdown
+                        </h3>
+
+                        <div class="review-score-grid">
+
+                            <div class="review-score-card">
+
+                                <i class="bi bi-book"></i>
+
+                                <span>Academic Score</span>
+
+                                <strong>
+                                    {{ "%.2f"|format(r.academic_score) }}
+                                </strong>
+
+                                <small>
+                                    {{ criteria.academic_weight|int }}% weight
+                                </small>
+
+                            </div>
+
+                            <div class="review-score-card">
+
+                                <i class="bi bi-wallet2"></i>
+
+                                <span>Financial Need</span>
+
+                                <strong>
+                                    {{ "%.2f"|format(r.financial_score) }}
+                                </strong>
+
+                                <small>
+                                    {{ criteria.financial_weight|int }}% weight
+                                </small>
+
+                            </div>
+
+                            <div class="review-score-card review-total-score">
+
+                                <i class="bi bi-trophy"></i>
+
+                                <span>Total Score</span>
+
+                                <strong>
+                                    {{ "%.2f"|format(r.total_score) }}
+                                </strong>
+
+                                <small>Combined score</small>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- APPLICANT RANK -->
+
+                        <div class="review-ranking">
+
+                            <div class="review-ranking-icon">
+                                <i class="bi bi-award"></i>
+                            </div>
+
+                            <div>
+
+                                <span>Scholarship Ranking</span>
+
+                                <strong>
+                                    Rank {{ r.rank }} of {{ total_ranked }}
+                                </strong>
+
+                                <small>
+                                    Among qualified applicants
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="review-eligibility review-not-eligible">
+
+                            <i class="bi bi-exclamation-circle-fill"></i>
+
+                            <div>
+
+                                <strong>Not Qualified</strong>
+
+                                <p>
+                                    The applicant does not meet one
+                                    or more screening requirements.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <h3 class="review-subheading">
+                            Requirements Not Met
+                        </h3>
+
+                        <ul class="review-reasons">
+
+                            {% for reason in r.reasons %}
+
+                                <li>
+                                    <i class="bi bi-x-circle"></i>
+                                    <span>{{ reason }}</span>
+                                </li>
+
+                            {% endfor %}
+
+                        </ul>
+
+                    {% endif %}
+
+                    <div class="review-information-note">
+
+                        <i class="bi bi-info-circle"></i>
+
+                        <span>
+                            Screening results and ranking scores
+                            support the review process. They do not
+                            automatically approve an application.
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        </div>
+
+
+        <!-- RIGHT COLUMN -->
+
+        <div class="col-xl-5">
+
+            <!-- APPLICATION DECISION -->
+
+            <article class="review-panel mb-4">
+
+                <div class="review-panel-header">
+
+                    <div class="review-panel-icon">
+                        <i class="bi bi-clipboard-check"></i>
+                    </div>
+
+                    <div>
+                        <h2>Application Decision</h2>
+                        <p>Record the scholarship review outcome</p>
+                    </div>
+
+                </div>
+
+                <div class="review-panel-body">
+
+                    <div class="review-current-status">
+
+                        <span>Current Status</span>
+
+                        {{ status_badge(r.status) }}
+
+                    </div>
+
+                    <form method="post"
+                          action="{{ url_for('record_decision', application_id=r.id) }}">
+
+                        <div class="mb-3">
+
+                            <label for="decision"
+                                   class="form-label">
+
+                                Select Decision
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <select id="decision"
+                                    name="decision"
+                                    class="form-select"
+                                    required>
+
+                                {% for d in decisions %}
+
+                                    <option value="{{ d }}"
+                                        {% if d == r.status %}selected{% endif %}>
+
+                                        {{ d }}
+
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="mb-3">
+
+                            <label for="comments"
+                                   class="form-label">
+
+                                Review Remarks
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <textarea id="comments"
+                                      name="comments"
+                                      class="form-control"
+                                      rows="5"
+                                      placeholder="Explain the reason for your decision..."
+                                      required></textarea>
+
+                            <div class="form-text">
+                                Provide a clear reason for the
+                                selected decision.
+                            </div>
+
+                        </div>
+
+
+                        {% if not r.eligible %}
+
+                            <div class="review-information-note mb-3">
+
+                                <i class="bi bi-exclamation-triangle"></i>
+
+                                <span>
+                                    This applicant cannot be approved
+                                    while the current eligibility
+                                    requirements are not met.
+                                </span>
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+
+                            <i class="bi bi-check2-circle me-2"></i>
+                            Save Decision
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </article>
+
+
+            <!-- DECISION HISTORY -->
+
+            <article class="review-panel mb-4">
+
+                <div class="review-panel-header">
+
+                    <div class="review-panel-icon">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+
+                    <div>
+                        <h2>Decision History</h2>
+                        <p>Previous recorded review activities</p>
+                    </div>
+
+                </div>
+
+                <div class="review-panel-body">
+
+                    {% if logs %}
+
+                        <div class="review-timeline">
+
+                            {% for log in logs %}
+
+                                <div class="review-timeline-item">
+
+                                    <div class="review-timeline-dot">
+                                        <i class="bi bi-check2"></i>
+                                    </div>
+
+                                    <div class="review-timeline-content">
+
+                                        <div class="mb-2">
+                                            {{ status_badge(log.decision) }}
+                                        </div>
+
+                                        <strong>
+                                            {{ log.admin_name }}
+                                        </strong>
+
+                                        <small>
+                                            {{ log.created_at }}
+                                        </small>
+
+                                        <p>{{ log.comments }}</p>
+
+                                    </div>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="review-empty-history">
+
+                            <i class="bi bi-clock-history"></i>
+
+                            <h3>No decisions recorded yet</h3>
+
+                            <p>
+                                Review activities will appear here
+                                once a decision has been saved.
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </article>
+
+        </div>
+
     </div>
-  </div>
-</div>
+
+</section>
+
 {% endblock %}
