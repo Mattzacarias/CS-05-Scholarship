@@ -17,6 +17,7 @@
         <div class="text-center mb-3"><div class="eyebrow">Quick demo access</div><p class="small text-muted mb-0">Fill the login form with a sample account. Click Log in when ready.</p></div>
         <div class="d-grid gap-2">
           <button class="btn btn-outline-primary" type="button" onclick="fillDemo('admin')">Use Sample Admin</button>
+          <button class="btn btn-outline-primary" type="button" onclick="fillDemo('committee')">Use Sample Committee Member</button>
           <button class="btn btn-outline-secondary" type="button" onclick="fillDemo('student')">Use Sample Student</button>
         </div>
         <p class="small text-muted mt-2 mb-0">Demo password: <code>DemoPass123!</code>. Sample accounts are created by running the project seed script.</p>
@@ -27,7 +28,8 @@
 </div>
 <script>
 function fillDemo(role) {
-  document.getElementById('email').value = role === 'admin' ? 'demo.admin01@example.test' : 'demo.applicant01@example.test';
+  var emails = {admin: 'demo.admin01@example.test', committee: 'demo.committee01@example.test', student: 'demo.applicant01@example.test'};
+  document.getElementById('email').value = emails[role];
   document.getElementById('password').value = 'DemoPass123!';
   document.getElementById('email').focus();
 }
