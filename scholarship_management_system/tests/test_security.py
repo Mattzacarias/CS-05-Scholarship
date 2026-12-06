@@ -6,7 +6,7 @@ from tests.csrf_helpers import csrf_request
 
 PASSWORD = "TestOnlyPassword123!"
 DATA = dict(full_name="Test Applicant", email="owner@example.test",
-            contact_number="09171234567", address="Angeles City, Pampanga",
+            contact_number="09171234567", address="Lingayen, Pangasinan",
             course="BS Information Technology", year_level="2nd Year",
             gwa="1.5", annual_income="50000")
 

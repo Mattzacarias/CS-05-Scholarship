@@ -60,7 +60,7 @@ def _seed_accounts():
             db.save_application(user_id, {
                 "full_name": name, "email": email,
                 "contact_number": f"0917000{i:04d}",
-                "address": f"Barangay {i}, Angeles City, Pampanga",
+                "address": f"Demo Address {i}, Lingayen, Pangasinan",
                 "course": COURSES[(i - 1) % len(COURSES)],
                 "year_level": f"{((i - 1) % 4) + 1}{['st', 'nd', 'rd', 'th'][((i - 1) % 4)]} Year",
                 "gwa": round(1.25 + ((i - 1) % 8) * 0.1, 2),
@@ -135,7 +135,7 @@ def _seed_pipeline_runs():
 def seed():
     db.init_db()
     db.save_settings({"scholarship_type": "standard", "max_gwa": 2.0, "max_income": 250000.0,
-                      "required_residency": "Pampanga", "academic_weight": 60.0,
+                      "required_residency": "Pangasinan", "academic_weight": 60.0,
                       "financial_weight": 40.0})
     applicant_ids, admin_ids, committee_ids = _seed_accounts()
     db.initialize_committee_queue()

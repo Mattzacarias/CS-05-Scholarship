@@ -9,437 +9,1026 @@ AI Slop Comparison | DAYEWISKO
 
 <style>
 
-    /* ========================================
-       DAYEWISKO — AI SLOP COMPARISON
-    ======================================== */
+/* ==========================================
+   DAYEW ISKO — AI SLOP COMPARISON
+========================================== */
 
-    .comparison-page {
-        color: var(--ink);
+.comparison-page {
+    color: var(--ink);
+}
+
+.comparison-page *,
+.comparison-page *::before,
+.comparison-page *::after {
+    box-sizing: border-box;
+}
+
+/* HERO SECTION */
+
+.comparison-hero {
+    padding: 2.5rem;
+    background: linear-gradient(
+        125deg,
+        #102c3c,
+        #173b4f,
+        #167b78
+    );
+    border-radius: 16px;
+    color: #ffffff;
+}
+
+.comparison-eyebrow {
+    display: block;
+    color: #e5c47e;
+    font-size: .72rem;
+    font-weight: 750;
+    letter-spacing: 1.2px;
+    margin-bottom: 1rem;
+}
+
+.comparison-page .comparison-hero h1 {
+    color: #ffffff;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800;
+    margin-bottom: 1rem;
+}
+
+.comparison-hero p {
+    max-width: 850px;
+    color: #d4e2e8;
+    font-size: .9rem;
+    line-height: 1.8;
+    margin-bottom: 0;
+}
+
+.comparison-hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.comparison-hero-tags span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border: 1px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.08);
+    color: #ffffff;
+    border-radius: 6px;
+    font-size: .72rem;
+    font-weight: 600;
+}
+
+/* SECTION HEADINGS */
+
+.comparison-section-heading {
+    margin-top: 2.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.comparison-section-heading > span {
+    display: block;
+    color: var(--teal-dark);
+    font-size: .7rem;
+    font-weight: 750;
+    letter-spacing: 1px;
+    margin-bottom: .5rem;
+}
+
+.comparison-page .comparison-section-heading h2 {
+    color: var(--ink);
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-bottom: .5rem;
+}
+
+.comparison-section-heading p {
+    color: var(--muted);
+    font-size: .85rem;
+    line-height: 1.7;
+    margin-bottom: 0;
+}
+
+/* OVERVIEW CARDS */
+
+.comparison-overview {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.comparison-overview-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    min-width: 0;
+}
+
+.comparison-overview-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    background: var(--teal-soft);
+    color: var(--teal-dark);
+    border-radius: 10px;
+    font-size: 1.25rem;
+}
+
+.comparison-overview-card span {
+    display: block;
+    color: var(--muted);
+    font-size: .75rem;
+    font-weight: 600;
+}
+
+.comparison-overview-card strong {
+    display: block;
+    color: var(--ink);
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.comparison-overview-card small {
+    display: block;
+    color: var(--muted);
+    font-size: .7rem;
+}
+
+/* SCREENSHOT GROUPS */
+
+.comparison-group {
+    margin-bottom: 32px;
+}
+
+.comparison-group-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+}
+
+.comparison-group-number {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    color: var(--teal-dark);
+    background: var(--teal-soft);
+    font-weight: 750;
+    font-size: .85rem;
+}
+
+.comparison-group-heading h3 {
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 750;
+    margin: 0 0 4px;
+}
+
+.comparison-group-heading p {
+    color: var(--muted);
+    font-size: .78rem;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.comparison-device-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-left: auto;
+    padding: .6rem .9rem;
+    background: var(--teal-soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--teal-dark);
+    font-size: .75rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.comparison-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 16px;
+    align-items: stretch;
+}
+
+/* SCREENSHOT PANELS */
+
+.comparison-panel {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    min-width: 0;
+    height: auto;
+}
+
+.comparison-panel-header {
+    padding: 1.25rem;
+    border-bottom: 1px solid var(--line);
+    min-height: 135px;
+}
+
+.comparison-panel-header h3 {
+    color: var(--ink);
+    font-size: 1.05rem;
+    font-weight: 750;
+    margin-bottom: .5rem;
+}
+
+.comparison-panel-header p {
+    color: var(--muted);
+    font-size: .8rem;
+    line-height: 1.6;
+    margin-bottom: 0;
+}
+
+.comparison-before {
+    border-top: 4px solid #bd5954;
+}
+
+.comparison-after {
+    border-top: 4px solid #167b78;
+}
+
+.comparison-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: .35rem .65rem;
+    border-radius: 5px;
+    font-size: .65rem;
+    font-weight: 750;
+    margin-bottom: .75rem;
+}
+
+.comparison-label-before {
+    background: #fceceb;
+    color: #a12c28;
+}
+
+.comparison-label-after {
+    background: #e7f3f1;
+    color: #116461;
+}
+
+/* SCREENSHOT DISPLAY */
+
+.comparison-image-area {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: var(--page);
+}
+
+.comparison-image-frame {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
+.comparison-image-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    cursor: zoom-in;
+}
+
+/* MOBILE SCREENSHOT DISPLAY */
+
+.comparison-mobile-area {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.comparison-mobile-frame {
+    width: 100%;
+    max-width: 390px;
+    aspect-ratio: 390 / 844;
+    height: auto;
+    box-sizing: content-box;
+    border: 5px solid #173b4f;
+    border-radius: 18px;
+    background: var(--page);
+    overflow: hidden;
+}
+
+.comparison-mobile-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+}
+
+.comparison-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1rem;
+    color: var(--muted);
+}
+
+.comparison-placeholder i {
+    font-size: 2.2rem;
+    color: var(--teal-dark);
+    margin-bottom: .75rem;
+}
+
+.comparison-placeholder strong {
+    color: var(--ink);
+    font-size: .85rem;
+    margin-bottom: .5rem;
+}
+
+.comparison-placeholder small {
+    font-size: .72rem;
+    overflow-wrap: anywhere;
+}
+
+.comparison-page [hidden] {
+    display: none !important;
+}
+
+.comparison-image-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .75rem;
+    padding: .85rem 1rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .75rem;
+}
+
+.comparison-image-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--teal-dark);
+    font-size: .75rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.comparison-image-link:hover {
+    text-decoration: underline;
+}
+
+/* INFORMATION NOTES */
+
+.comparison-evidence-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 1rem;
+    margin-top: 1rem;
+    background: var(--teal-soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--ink);
+    font-size: .8rem;
+    line-height: 1.7;
+}
+
+.comparison-evidence-note i {
+    color: var(--teal-dark);
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+/* COMPARISON TABLE */
+
+.comparison-table {
+    width: 100%;
+    min-width: 760px;
+    margin-bottom: 0;
+}
+
+.comparison-table thead th {
+    padding: 1rem;
+    background: var(--page);
+    color: var(--ink);
+    font-size: .75rem;
+    font-weight: 750;
+    border-color: var(--line);
+}
+
+.comparison-table tbody td {
+    padding: 1rem;
+    background: var(--white);
+    color: var(--muted);
+    font-size: .8rem;
+    line-height: 1.7;
+    vertical-align: middle;
+    border-color: var(--line);
+}
+
+.comparison-table tbody td:first-child {
+    color: var(--ink);
+    font-weight: 700;
+    width: 19%;
+}
+
+.comparison-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* STATUS LABELS */
+
+.comparison-pending,
+.comparison-passed,
+.comparison-failed {
+    display: inline-block;
+    padding: .35rem .65rem;
+    border-radius: 5px;
+    font-size: .7rem;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.comparison-pending {
+    background: #fff2d8;
+    color: #946b1d;
+}
+
+.comparison-passed {
+    background: #e5f2e9;
+    color: #166534;
+}
+
+.comparison-failed {
+    background: #fceceb;
+    color: #a12c28;
+}
+
+/* FEATURE CARDS */
+
+.comparison-feature-card {
+    padding: 1.25rem;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    min-width: 0;
+    height: auto;
+}
+
+.comparison-feature-card.comparison-before {
+    border-top: 4px solid #bd5954;
+}
+
+.comparison-feature-card.comparison-after {
+    border-top: 4px solid #167b78;
+}
+
+.comparison-feature-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    background: var(--teal-soft);
+    color: var(--teal-dark);
+    border-radius: 10px;
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+}
+
+.comparison-feature-card h3 {
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 750;
+    margin-bottom: .75rem;
+}
+
+.comparison-feature-card p,
+.comparison-feature-card li {
+    color: var(--muted);
+    font-size: .8rem;
+    line-height: 1.8;
+}
+
+.comparison-feature-card ul {
+    padding-left: 1.1rem;
+    margin-bottom: 0;
+}
+
+.comparison-feature-card li {
+    margin-bottom: .5rem;
+}
+
+.comparison-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+
+/* ROLE-BASED WORKFLOW */
+
+.comparison-workflow {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.comparison-workflow-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-top: 3px solid #167b78;
+    border-radius: 10px;
+    padding: 20px;
+    min-width: 0;
+}
+
+.comparison-workflow-card > span {
+    color: var(--teal-dark);
+    font-size: .7rem;
+    font-weight: 750;
+}
+
+.comparison-workflow-card h3 {
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 750;
+    margin-top: 12px;
+    margin-bottom: 8px;
+}
+
+.comparison-workflow-card p {
+    color: var(--muted);
+    font-size: .8rem;
+    line-height: 1.7;
+    margin-bottom: 0;
+}
+
+/* ==========================================
+   PERFORMANCE BENCHMARK
+   FIXED CONTENT-SAFE GRID LAYOUT
+========================================== */
+
+#performance-comparison {
+    display: flow-root;
+    min-width: 0;
+    margin-bottom: 2rem;
+}
+
+.comparison-performance-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+    align-items: stretch;
+}
+
+.comparison-performance-overview {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+    align-items: stretch;
+}
+
+.comparison-performance-panel {
+    padding: 1.5rem;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    height: auto;
+    min-width: 0;
+}
+
+.comparison-performance-panel h3 {
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 750;
+    line-height: 1.5;
+    margin-bottom: 1.25rem;
+}
+
+.comparison-performance-stat {
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--white);
+    height: auto;
+    min-height: 0;
+    min-width: 0;
+}
+
+.comparison-performance-stat small {
+    display: block;
+    color: var(--muted);
+    font-size: .78rem;
+    margin-bottom: 8px;
+}
+
+.comparison-performance-stat strong {
+    display: block;
+    font-size: 1.75rem;
+    font-weight: 750;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+}
+
+.comparison-performance-stat p {
+    color: var(--muted);
+    margin: 6px 0 0;
+    font-size: .78rem;
+    line-height: 1.7;
+}
+
+.comparison-benchmark-group {
+    margin-bottom: 1.25rem;
+}
+
+.comparison-benchmark-group:last-child {
+    margin-bottom: 0;
+}
+
+.comparison-benchmark-row {
+    margin-bottom: 1rem;
+}
+
+.comparison-benchmark-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--ink);
+    font-size: .8rem;
+    margin-bottom: 8px;
+}
+
+.comparison-benchmark-label strong {
+    font-variant-numeric: tabular-nums;
+}
+
+.comparison-benchmark-track {
+    height: 28px;
+    background: rgba(128,128,128,.12);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.comparison-benchmark-bar {
+    height: 100%;
+    border-radius: 6px;
+}
+
+.comparison-benchmark-before {
+    background: #94a3b8;
+}
+
+.comparison-benchmark-after {
+    background: #167b78;
+}
+
+.comparison-performance-pass {
+    color: #198754;
+}
+
+.comparison-performance-fail {
+    color: #bd5954;
+}
+
+/* REPORTING CARDS — OVERLAP FIX */
+
+.comparison-reporting-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--white);
+}
+
+.comparison-reporting-card.comparison-before {
+    border-top: 4px solid #bd5954;
+}
+
+.comparison-reporting-card.comparison-after {
+    border-top: 4px solid #167b78;
+}
+
+.comparison-reporting-card h3 {
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 750;
+    margin: 0;
+}
+
+.comparison-reporting-card
+.comparison-performance-stat {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 0;
+    width: 100%;
+}
+
+.comparison-reporting-card
+.comparison-passed,
+.comparison-reporting-card
+.comparison-failed {
+    align-self: flex-start;
+    flex: 0 0 auto;
+    white-space: normal;
+}
+
+.comparison-reporting-card > p {
+    color: var(--muted);
+    font-size: .8rem;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.comparison-reporting-card pre {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-top: auto;
+    margin-bottom: 0;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--page);
+    color: var(--ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    font-size: .78rem;
+    line-height: 1.7;
+}
+
+.comparison-reporting-card pre code {
+    color: inherit;
+    white-space: inherit;
+}
+
+/* BENCHMARK TABLES */
+
+.comparison-performance-table {
+    width: 100%;
+    margin-bottom: 0;
+    border-collapse: collapse;
+}
+
+.comparison-performance-table th,
+.comparison-performance-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+    font-size: .85rem;
+    line-height: 1.6;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.comparison-performance-table th {
+    background: var(--page);
+    color: var(--ink);
+    font-weight: 700;
+}
+
+.comparison-performance-table td {
+    color: var(--ink);
+}
+
+.comparison-performance-table tr:last-child td,
+.comparison-performance-table tr:last-child th {
+    border-bottom: none;
+}
+
+.comparison-methodology-table th {
+    width: 20%;
+    min-width: 150px;
+}
+
+.comparison-performance-note {
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--line);
+    border-left: 4px solid #167b78;
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--ink);
+    font-size: .85rem;
+    line-height: 1.7;
+}
+
+.comparison-performance-note p:last-child {
+    margin-bottom: 0;
+}
+
+.comparison-performance-note strong {
+    color: var(--ink);
+}
+
+/* FOOTER ACTIONS */
+
+.comparison-footer-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1.5rem;
+    margin-top: 2rem;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.comparison-footer-panel h3 {
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 750;
+    margin-bottom: .5rem;
+}
+
+.comparison-footer-panel p {
+    color: var(--muted);
+    font-size: .8rem;
+    margin: 0;
+}
+
+/* DARK MODE */
+
+[data-bs-theme="dark"] .comparison-label-before {
+    background: #432b2e;
+    color: #f3b2af;
+}
+
+[data-bs-theme="dark"] .comparison-label-after {
+    background: #203d40;
+    color: #9cddd5;
+}
+
+[data-bs-theme="dark"] .comparison-pending {
+    background: #443b29;
+    color: #e5c47e;
+}
+
+[data-bs-theme="dark"] .comparison-passed {
+    background: #203e30;
+    color: #9addb4;
+}
+
+[data-bs-theme="dark"] .comparison-failed {
+    background: #432b2e;
+    color: #f3b2af;
+}
+
+[data-bs-theme="dark"] .comparison-mobile-frame {
+    border-color: #49616e;
+}
+
+[data-bs-theme="dark"] .comparison-image-link {
+    color: #9cddd5;
+}
+
+[data-bs-theme="dark"] .comparison-performance-pass {
+    color: #75d5a5;
+}
+
+[data-bs-theme="dark"] .comparison-performance-fail {
+    color: #f29b97;
+}
+
+[data-bs-theme="dark"]
+.comparison-reporting-card pre {
+    background: var(--page);
+    color: var(--ink);
+}
+
+/* RESPONSIVE LAYOUT */
+
+@media (max-width: 991.98px) {
+
+    .comparison-overview,
+    .comparison-feature-grid,
+    .comparison-performance-overview {
+        grid-template-columns: repeat(2,minmax(0,1fr));
     }
 
-    /* HERO SECTION */
-
-    .comparison-hero {
-        padding: 2.5rem;
-        background: linear-gradient(
-            125deg,
-            #102c3c,
-            #173b4f,
-            #167b78
-        );
-        border-radius: 16px;
-        color: #ffffff;
+    .comparison-workflow {
+        grid-template-columns: minmax(0,1fr);
     }
 
-    .comparison-eyebrow {
-        display: block;
-        color: #e5c47e;
-        font-size: .72rem;
-        font-weight: 750;
-        letter-spacing: 1.2px;
-        margin-bottom: 1rem;
+}
+
+@media (max-width: 767.98px) {
+
+    .comparison-overview,
+    .comparison-pair,
+    .comparison-feature-grid,
+    .comparison-performance-grid {
+        grid-template-columns: minmax(0,1fr);
     }
 
-    .comparison-page .comparison-hero h1 {
-        color: #ffffff;
-        font-size: clamp(1.8rem, 4vw, 2.8rem);
-        font-weight: 800;
-        margin-bottom: 1rem;
-    }
-
-    .comparison-hero p {
-        max-width: 800px;
-        color: #d4e2e8;
-        font-size: .9rem;
-        line-height: 1.8;
-        margin-bottom: 0;
-    }
-
-    /* SECTION HEADINGS */
-
-    .comparison-section-heading {
-        margin-top: 2.5rem;
-        margin-bottom: 1.25rem;
-    }
-
-    .comparison-section-heading > span {
-        display: block;
-        color: var(--teal-dark);
-        font-size: .7rem;
-        font-weight: 750;
-        letter-spacing: 1px;
-        margin-bottom: .5rem;
-    }
-
-    .comparison-page .comparison-section-heading h2 {
-        color: var(--ink);
-        font-size: 1.4rem;
-        font-weight: 800;
-        margin-bottom: .5rem;
-    }
-
-    .comparison-section-heading p {
-        color: var(--muted);
-        font-size: .85rem;
-        line-height: 1.7;
-        margin-bottom: 0;
-    }
-
-    /* SCREENSHOT PANELS */
-
-    .comparison-panel {
-        background: var(--white);
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        overflow: hidden;
-        height: 100%;
-    }
-
-    .comparison-panel-header {
-        padding: 1.25rem;
-        border-bottom: 1px solid var(--line);
-    }
-
-    .comparison-panel-header h3 {
-        color: var(--ink);
-        font-size: 1.05rem;
-        font-weight: 750;
-        margin-bottom: .5rem;
-    }
-
-    .comparison-panel-header p {
-        color: var(--muted);
-        font-size: .8rem;
-        line-height: 1.6;
-        margin-bottom: 0;
-    }
-
-    .comparison-before {
-        border-top: 4px solid #bd5954;
-    }
-
-    .comparison-after {
-        border-top: 4px solid #167b78;
-    }
-
-    .comparison-label {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: .35rem .65rem;
-        border-radius: 5px;
-        font-size: .65rem;
-        font-weight: 750;
-        margin-bottom: .75rem;
-    }
-
-    .comparison-label-before {
-        background: #fceceb;
-        color: #a12c28;
-    }
-
-    .comparison-label-after {
-        background: #e7f3f1;
-        color: #116461;
+    .comparison-group-heading {
+        flex-wrap: wrap;
     }
 
     .comparison-device-label {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: .6rem .9rem;
-        margin-bottom: 1rem;
-        background: var(--teal-soft);
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        color: var(--teal-dark);
-        font-size: .78rem;
-        font-weight: 650;
+        margin-left: 0;
     }
 
-    /* SCREENSHOT DISPLAY */
+    .comparison-panel-header {
+        min-height: auto;
+    }
+
+    .comparison-performance-panel {
+        padding: 1rem;
+    }
+
+    .comparison-performance-table {
+        min-width: 480px;
+    }
+
+}
+
+@media (max-width: 575.98px) {
+
+    .comparison-hero {
+        padding: 1.5rem;
+    }
+
+    .comparison-section-heading {
+        margin-top: 2rem;
+    }
 
     .comparison-image-area {
-        padding: 1rem;
-        background: var(--page);
+        padding: .75rem;
     }
 
-    .comparison-image-frame {
-        position: relative;
-        overflow: hidden;
-        aspect-ratio: 16 / 9;
-        background: var(--white);
-        border: 1px solid var(--line);
-        border-radius: 8px;
+    .comparison-mobile-frame {
+        max-width: calc(100% - 10px);
     }
 
-    .comparison-image-frame img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-    }
-
-    .comparison-placeholder {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        padding: 1rem;
-        color: var(--muted);
-    }
-
-    .comparison-placeholder i {
-        font-size: 2.2rem;
-        color: var(--teal-dark);
-        margin-bottom: .75rem;
-    }
-
-    .comparison-placeholder strong {
-        color: var(--ink);
-        font-size: .85rem;
-        margin-bottom: .5rem;
-    }
-
-    .comparison-placeholder small {
-        font-size: .72rem;
-        overflow-wrap: anywhere;
-    }
-
-    .comparison-page [hidden] {
-        display: none !important;
-    }
-
-    .comparison-image-caption {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: .75rem;
-        padding: .85rem 1rem;
-        border-top: 1px solid var(--line);
-        color: var(--muted);
-        font-size: .75rem;
-    }
-
-    .comparison-image-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        color: var(--teal-dark);
-        font-size: .75rem;
-        font-weight: 650;
-        text-decoration: none;
-    }
-
-    .comparison-image-link:hover {
-        text-decoration: underline;
-    }
-
-    /* INFORMATION NOTE */
-
-    .comparison-evidence-note {
-        display: flex;
-        align-items: flex-start;
-        gap: 10px;
-        padding: 1rem;
-        margin-top: 1rem;
-        background: var(--teal-soft);
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        color: var(--ink);
-        font-size: .8rem;
-        line-height: 1.7;
-    }
-
-    .comparison-evidence-note i {
-        color: var(--teal-dark);
-        flex-shrink: 0;
-        margin-top: 2px;
-    }
-
-    /* COMPARISON TABLE */
-
-    .comparison-table {
-        min-width: 760px;
-        margin-bottom: 0;
-    }
-
-    .comparison-table thead th {
-        padding: 1rem;
-        background: var(--page);
-        color: var(--ink);
-        font-size: .75rem;
-        font-weight: 750;
-        border-color: var(--line);
-    }
-
-    .comparison-table tbody td {
-        padding: 1rem;
-        background: var(--white);
-        color: var(--muted);
-        font-size: .8rem;
-        line-height: 1.7;
-        vertical-align: middle;
-        border-color: var(--line);
-    }
-
-    .comparison-table tbody td:first-child {
-        color: var(--ink);
-        font-weight: 700;
-        width: 19%;
-    }
-
-    .comparison-table tbody tr:last-child td {
-        border-bottom: 0;
-    }
-
-    .comparison-pending {
-        display: inline-block;
-        padding: .35rem .65rem;
-        background: #fff2d8;
-        color: #946b1d;
-        border-radius: 5px;
-        font-size: .7rem;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-    /* FEATURE COMPARISON */
-
-    .comparison-feature-card {
-        height: 100%;
-        padding: 1.25rem;
-        background: var(--white);
-        border: 1px solid var(--line);
-        border-radius: 12px;
-    }
-
-    .comparison-feature-icon {
-        display: grid;
-        place-items: center;
-        width: 44px;
-        height: 44px;
-        background: var(--teal-soft);
-        color: var(--teal-dark);
-        border-radius: 10px;
-        font-size: 1.3rem;
-        margin-bottom: 1rem;
-    }
-
-    .comparison-feature-card h3 {
-        color: var(--ink);
-        font-size: 1rem;
-        font-weight: 750;
-        margin-bottom: .75rem;
-    }
-
-    .comparison-feature-card p,
-    .comparison-feature-card li {
-        color: var(--muted);
-        font-size: .8rem;
-        line-height: 1.8;
-    }
-
-    .comparison-feature-card ul {
-        padding-left: 1.1rem;
-        margin-bottom: 0;
-    }
-
-    .comparison-feature-card li {
-        margin-bottom: .5rem;
-    }
-
-    /* FOOTER ACTIONS */
-
+    .comparison-panel-header,
     .comparison-footer-panel {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 1rem;
-        padding: 1.5rem;
-        margin-top: 2rem;
-        background: var(--white);
-        border: 1px solid var(--line);
-        border-radius: 12px;
+        padding: 1rem;
     }
 
-    .comparison-footer-panel h3 {
-        color: var(--ink);
-        font-size: 1rem;
-        font-weight: 750;
-        margin-bottom: .5rem;
+    .comparison-performance-overview {
+        grid-template-columns: minmax(0,1fr);
     }
 
-    .comparison-footer-panel p {
-        color: var(--muted);
-        font-size: .8rem;
-        margin: 0;
+    .comparison-footer-actions,
+    .comparison-footer-panel .btn {
+        width: 100%;
     }
 
-    /* DARK MODE */
+}
 
-    [data-bs-theme="dark"] .comparison-label-before {
-        background: #432b2e;
-        color: #f3b2af;
-    }
+.benchmark-pipeline-width {
+    width: 72.84%;
+}
 
-    [data-bs-theme="dark"] .comparison-label-after {
-        background: #203d40;
-        color: #9cddd5;
-    }
-
-    [data-bs-theme="dark"] .comparison-pending {
-        background: #443b29;
-        color: #e5c47e;
-    }
-
-    /* RESPONSIVE LAYOUT */
-
-    @media (max-width: 575.98px) {
-
-        .comparison-hero {
-            padding: 1.5rem;
-        }
-
-        .comparison-section-heading {
-            margin-top: 2rem;
-        }
-
-        .comparison-image-area {
-            padding: .75rem;
-        }
-
-        .comparison-panel-header {
-            padding: 1rem;
-        }
-
-        .comparison-footer-panel {
-            padding: 1rem;
-        }
-
-        .comparison-footer-actions {
-            width: 100%;
-        }
-
-        .comparison-footer-panel .btn {
-            width: 100%;
-        }
-
-    }
+.benchmark-end-to-end-width {
+    width: 62.41%;
+}
 
 </style>
 
 
 <div class="container py-4 py-lg-5 comparison-page">
 
-    <!-- ========================================
-         PAGE HEADER
-    ========================================= -->
+    <!-- PAGE HEADER -->
 
     <section class="comparison-hero">
 
@@ -451,19 +1040,83 @@ AI Slop Comparison | DAYEWISKO
         <h1>AI Slop vs. Engineered Version</h1>
 
         <p>
-            An engineering comparison documenting the
-            development of DAYEWISKO, from its initial
-            interface to a redesigned scholarship management
-            system with improved usability, visual consistency,
-            and software engineering practices.
+            An engineering comparison documenting the development
+            of DAYEWISKO from its earlier implementation into
+            a redesigned, role-based scholarship management system
+            with improved interface organization, application
+            workflows, geographic data integration and software
+            engineering practices.
         </p>
+
+        <div class="comparison-hero-tags">
+
+            <span>
+                <i class="bi bi-display"></i>
+                Desktop UI/UX
+            </span>
+
+            <span>
+                <i class="bi bi-phone"></i>
+                Mobile Evidence
+            </span>
+
+            <span>
+                <i class="bi bi-code-slash"></i>
+                Software Engineering
+            </span>
+
+            <span>
+                <i class="bi bi-shield-check"></i>
+                Security
+            </span>
+
+            <span>
+                <i class="bi bi-clipboard-check"></i>
+                Testing
+            </span>
+
+        </div>
 
     </section>
 
 
-    <!-- ========================================
-         UI COMPARISON
-    ========================================= -->
+    <!-- COMPARISON OVERVIEW -->
+
+    {% set overview = [
+        ('bi-images', 'Screenshot Evidence',
+         '6', 'Before and after images'),
+
+        ('bi-columns-gap', 'Comparison Groups',
+         '3', 'Desktop and mobile views'),
+
+        ('bi-window', 'Compared Pages',
+         '2', 'Landing page and dashboard')
+    ] %}
+
+    <div class="comparison-overview">
+
+        {% for icon, label, value, description in overview %}
+
+        <article class="comparison-overview-card">
+
+            <div class="comparison-overview-icon">
+                <i class="bi {{ icon }}"></i>
+            </div>
+
+            <div>
+                <span>{{ label }}</span>
+                <strong>{{ value }}</strong>
+                <small>{{ description }}</small>
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- 01 — BEFORE AND AFTER UI/UX -->
 
     <div class="comparison-section-heading">
 
@@ -472,73 +1125,171 @@ AI Slop Comparison | DAYEWISKO
         <h2>Before and After UI/UX</h2>
 
         <p>
-            A side-by-side desktop comparison of the
-            original and redesigned DAYEWISKO interfaces.
+            Side-by-side screenshots documenting the interface
+            redesign of the DAYEWISKO Scholarship Management System.
         </p>
 
     </div>
 
 
-    <div class="comparison-device-label">
+    {% set screenshot_groups = [
 
-        <i class="bi bi-display"></i>
+        (
+            '01',
+            'Landing Page',
+            'Comparison of the public homepage, branding and navigation.',
+            'Desktop',
+            'bi-display',
+            false,
+            'before-home.png',
+            'after-home.png',
+            'Original Landing Page',
+            'Redesigned Landing Page',
+            'Public homepage before the interface redesign.',
+            'Updated homepage with DAYEWISKO branding, improved visual hierarchy and clearer application actions.'
+        ),
 
-        Desktop Comparison
+        (
+            '02',
+            'Coordinator Dashboard',
+            'Comparison of the earlier management dashboard and the redesigned coordinator workspace.',
+            'Desktop',
+            'bi-display',
+            false,
+            'before-coordinator.png',
+            'after-coordinator.png',
+            'Original Management Dashboard',
+            'Redesigned Coordinator Dashboard',
+            'Management dashboard before the interface redesign.',
+            'Role-based coordinator workspace with organized navigation, summary cards and application management tools.'
+        ),
 
-    </div>
+        (
+            '03',
+            'Mobile Coordinator Dashboard',
+            'Comparison of the dashboard appearance on a mobile-sized viewport.',
+            'Mobile',
+            'bi-phone',
+            true,
+            'before-mobile-coordinator.png',
+            'after-mobile-coordinator.png',
+            'Original Mobile Dashboard',
+            'Redesigned Mobile Dashboard',
+            'Earlier dashboard captured at a mobile-sized viewport.',
+            'Redesigned dashboard captured at a mobile-sized viewport.'
+        )
+
+    ] %}
 
 
-    <div class="row g-3">
+    {% for number, group_title, group_description,
+           device, device_icon, is_mobile,
+           before_file, after_file,
+           before_title, after_title,
+           before_description, after_description
+           in screenshot_groups %}
 
-        <!-- BEFORE SCREENSHOT -->
+    <section class="comparison-group">
 
-        <div class="col-12 col-lg-6">
+        <div class="comparison-group-heading">
 
-            <article class="comparison-panel comparison-before">
+            <div class="comparison-group-number">
+                {{ number }}
+            </div>
+
+            <div>
+                <h3>{{ group_title }}</h3>
+                <p>{{ group_description }}</p>
+            </div>
+
+            <div class="comparison-device-label">
+                <i class="bi {{ device_icon }}"></i>
+                {{ device }} Comparison
+            </div>
+
+        </div>
+
+        <div class="comparison-pair">
+
+            {% set versions = [
+
+                (
+                    'before',
+                    'BEFORE',
+                    'bi-clock-history',
+                    before_file,
+                    before_title,
+                    before_description,
+                    'Original interface'
+                ),
+
+                (
+                    'after',
+                    'AFTER',
+                    'bi-check-circle',
+                    after_file,
+                    after_title,
+                    after_description,
+                    'Redesigned interface'
+                )
+
+            ] %}
+
+            {% for version, label, icon, filename,
+                   title, description, caption in versions %}
+
+            {% set image_url = url_for(
+                'static',
+                filename='images/comparison/' ~ filename
+            ) %}
+
+            <article
+                class="comparison-panel comparison-{{ version }}"
+                data-comparison-panel>
 
                 <header class="comparison-panel-header">
 
-                    <span class="comparison-label comparison-label-before">
+                    <span class="comparison-label
+                                 comparison-label-{{ version }}">
 
-                        <i class="bi bi-clock-history"></i>
-
-                        BEFORE
+                        <i class="bi {{ icon }}"></i>
+                        {{ label }}
 
                     </span>
 
-                    <h3>Original Interface</h3>
+                    <h3>{{ title }}</h3>
 
-                    <p>
-                        DAYEWISKO before the user interface
-                        redesign and visual improvements.
-                    </p>
+                    <p>{{ description }}</p>
 
                 </header>
 
+                <div class="comparison-image-area
+                            {% if is_mobile %}
+                            comparison-mobile-area
+                            {% endif %}">
 
-                <div class="comparison-image-area">
-
-                    <div class="comparison-image-frame">
+                    <div class="comparison-image-frame
+                                {% if is_mobile %}
+                                comparison-mobile-frame
+                                {% endif %}">
 
                         <img
-                            id="beforeScreenshot"
-                            src="{{ url_for('static', filename='images/comparison/before-desktop.png') }}"
-                            alt="Original DAYEWISKO desktop interface"
-                            hidden
-                        >
+                            src="{{ image_url }}"
+                            alt="{{ title }} — {{ device }} screenshot"
+                            decoding="async"
+                            data-comparison-image
+                            hidden>
 
                         <div class="comparison-placeholder"
-                             id="beforePlaceholder">
+                             data-comparison-placeholder>
 
                             <i class="bi bi-image"></i>
 
                             <strong>
-                                Original Screenshot Needed
+                                Screenshot unavailable
                             </strong>
 
-                            <small>
-                                before-desktop.png
-                            </small>
+                            <small>{{ filename }}</small>
 
                         </div>
 
@@ -546,26 +1297,21 @@ AI Slop Comparison | DAYEWISKO
 
                 </div>
 
-
                 <div class="comparison-image-caption">
 
                     <span>
-
-                        <i class="bi bi-display me-1"></i>
-
-                        Original desktop interface
-
+                        <i class="bi {{ device_icon }} me-1"></i>
+                        {{ caption }}
                     </span>
 
-                    <a href="{{ url_for('static', filename='images/comparison/before-desktop.png') }}"
+                    <a href="{{ image_url }}"
                        class="comparison-image-link"
-                       id="beforeImageLink"
                        target="_blank"
                        rel="noopener noreferrer"
+                       data-comparison-link
                        hidden>
 
                         <i class="bi bi-arrows-fullscreen"></i>
-
                         View Full Image
 
                     </a>
@@ -574,97 +1320,13 @@ AI Slop Comparison | DAYEWISKO
 
             </article>
 
-        </div>
-
-
-        <!-- AFTER SCREENSHOT -->
-
-        <div class="col-12 col-lg-6">
-
-            <article class="comparison-panel comparison-after">
-
-                <header class="comparison-panel-header">
-
-                    <span class="comparison-label comparison-label-after">
-
-                        <i class="bi bi-check-circle"></i>
-
-                        AFTER
-
-                    </span>
-
-                    <h3>Redesigned DAYEWISKO</h3>
-
-                    <p>
-                        Updated interface with consistent
-                        styling, improved layouts, and
-                        enhanced user interactions.
-                    </p>
-
-                </header>
-
-
-                <div class="comparison-image-area">
-
-                    <div class="comparison-image-frame">
-
-                        <img
-                            id="afterScreenshot"
-                            src="{{ url_for('static', filename='images/comparison/after-desktop.png') }}"
-                            alt="Redesigned DAYEWISKO desktop interface"
-                            hidden
-                        >
-
-                        <div class="comparison-placeholder"
-                             id="afterPlaceholder">
-
-                            <i class="bi bi-image"></i>
-
-                            <strong>
-                                Redesigned Screenshot Needed
-                            </strong>
-
-                            <small>
-                                after-desktop.png
-                            </small>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <div class="comparison-image-caption">
-
-                    <span>
-
-                        <i class="bi bi-display me-1"></i>
-
-                        Redesigned desktop interface
-
-                    </span>
-
-                    <a href="{{ url_for('static', filename='images/comparison/after-desktop.png') }}"
-                       class="comparison-image-link"
-                       id="afterImageLink"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       hidden>
-
-                        <i class="bi bi-arrows-fullscreen"></i>
-
-                        View Full Image
-
-                    </a>
-
-                </div>
-
-            </article>
+            {% endfor %}
 
         </div>
 
-    </div>
+    </section>
+
+    {% endfor %}
 
 
     <div class="comparison-evidence-note">
@@ -672,19 +1334,17 @@ AI Slop Comparison | DAYEWISKO
         <i class="bi bi-info-circle"></i>
 
         <span>
-            This section documents the desktop interface
-            improvements. Screenshots should represent
-            the same screen and use matching viewport
-            dimensions for a fair comparison.
-            Mobile screenshot evidence is not yet included.
+            These screenshots document visual differences between
+            the pre-redesign and redesigned interfaces. Application
+            data may differ between screenshots. Visual evidence
+            does not independently establish complete accessibility,
+            responsiveness or performance.
         </span>
 
     </div>
 
 
-    <!-- ========================================
-         ENGINEERING COMPARISON
-    ========================================= -->
+    <!-- 02 — ENGINEERING COMPARISON -->
 
     <div class="comparison-section-heading">
 
@@ -693,9 +1353,9 @@ AI Slop Comparison | DAYEWISKO
         <h2>Engineering Comparison</h2>
 
         <p>
-            Evaluation of the original and engineered
-            implementations based on software quality
-            and development practices.
+            Comparison of the preserved pre-redesign implementation
+            and the engineered scholarship management system
+            based on software development practices.
         </p>
 
     </div>
@@ -704,67 +1364,132 @@ AI Slop Comparison | DAYEWISKO
     {% set comparisons = [
 
         (
+            'User Interface',
+            'Earlier interface documented in the pre-redesign screenshots.',
+            'Consistent DAYEWISKO branding, organized cards, improved navigation and visual hierarchy.'
+        ),
+
+        (
             'Code Structure',
-            'Original source structure requires verification.',
-            'Organized routes, models, services, pipeline modules, and interface templates.'
+            'Preserved pre-redesign implementation with existing modules and processing stages.',
+            'Organized routes, models, services, pipeline modules and Jinja templates.'
         ),
 
         (
             'Readability',
-            'Original naming and organization require review.',
-            'Descriptive component names and organized interface sections.'
+            'Earlier source organization and component naming.',
+            'Descriptive component names, organized interface sections and reusable template loops.'
+        ),
+
+        (
+            'User Roles',
+            'Applicant and administrator roles in the preserved database schema.',
+            'Separate Applicant, Committee Member and Scholarship Coordinator workflows.'
+        ),
+
+        (
+            'Review Workflow',
+            'Earlier application review and decision implementation.',
+            'Shared committee queue, claiming, releasing, recommendations and coordinator decisions.'
+        ),
+
+        (
+            'Application Tracking',
+            'Earlier application status tracking.',
+            'Application progress tracker, eligibility result, review cycles and final decision display.'
         ),
 
         (
             'Validation',
-            'Original input validation requires testing.',
-            'Server-side application validation and field-specific feedback.'
+            'Passed all four equivalent application validation scenarios.',
+            'Passed all four equivalent application validation scenarios with server-side checks and field-specific feedback.'
+        ),
+
+        (
+            'Qualified Applicant Reporting',
+            'Incorrectly reported all 20 processed applicants as qualified.',
+            'Correctly reported only 14 eligible applicants in all 30 benchmark executions.'
+        ),
+
+        (
+            'Address Selection',
+            'Earlier location selection implementation.',
+            'PSGC province, city or municipality, and barangay dropdowns with automatic address generation.'
         ),
 
         (
             'Error Handling',
-            'Original error scenarios require testing.',
-            'Validation messages, empty states, and external API error feedback.'
+            'Earlier error scenarios require further review.',
+            'Validation messages, empty states, API loading feedback, retry functionality and manual address fallback.'
         ),
 
         (
             'Security',
-            'Original authentication and data handling require inspection.',
-            'Password hashing, protected routes, and parameterized database queries.'
+            'Existing authentication and data handling mechanisms.',
+            'Password hashing, role-based access, CSRF protection and parameterized database queries.'
+        ),
+
+        (
+            'Application Record Protection',
+            'Administrators can permanently delete application records through the API, returning HTTP 204.',
+            'Application deletion is restricted to preserve records and accountability, returning HTTP 409.'
+        ),
+
+        (
+            'Security Testing',
+            'CSRF protection is disabled in the pre-redesign unittest configuration.',
+            'Automated request tests use CSRF-aware helpers and isolated temporary databases.'
+        ),
+
+        (
+            'External API Security',
+            'Earlier certificate handling requires further inspection.',
+            'Verified HTTPS requests using the certifi certificate bundle, request timeouts and caching.'
+        ),
+
+        (
+            'Data Presentation',
+            'Earlier data management interface.',
+            'Search, filtering, pagination, eligibility indicators and scholarship rankings.'
+        ),
+
+        (
+            'Audit Logging',
+            'Earlier activity logging requires further verification.',
+            'Recorded workflow activities, review history and coordinator decisions.'
         ),
 
         (
             'Accessibility',
-            'Original labels, contrast, and keyboard navigation require inspection.',
-            'Form labels, semantic headings, accessible controls, and improved visual hierarchy.'
+            'Comprehensive accessibility testing not established.',
+            'Form labels, semantic headings and improved visual hierarchy. Comprehensive accessibility testing remains pending.'
         ),
 
         (
             'Responsiveness',
-            'Original responsive behavior requires verification.',
-            'Responsive layouts and device-specific CSS. Mobile evidence is pending.'
+            'Earlier mobile dashboard documented in the available screenshot.',
+            'Desktop interface redesign with mobile coordinator dashboard screenshot evidence.'
         ),
 
         (
             'Performance',
-            'Original execution performance requires measurement.',
-            'Pipeline execution timing is available for evaluation.'
+            'Mean pipeline time: 5.371 ms. Mean end-to-end time: 15.832 ms.',
+            'Mean pipeline time: 7.374 ms. Mean end-to-end time: 25.366 ms. Correct qualified applicant reporting.'
         ),
 
         (
             'Tests',
-            'Original test results have not been recorded.',
-            'Python unittest suite available for verification.'
+            '78 out of 78 pytest tests and 15 out of 15 unittest tests passed.',
+            '122 out of 122 pytest tests and 15 out of 15 unittest tests passed, with a net increase of 44 automated tests.'
         ),
 
         (
             'Documentation',
-            'Original documentation requires inspection.',
-            'README, system architecture, and processing pipeline documentation.'
+            'Earlier project documentation.',
+            'README, updated system architecture, role-based workflows, processing pipeline and performance benchmark documentation.'
         )
 
     ] %}
-
 
     <div class="comparison-panel">
 
@@ -773,38 +1498,21 @@ AI Slop Comparison | DAYEWISKO
             <table class="table comparison-table">
 
                 <thead>
-
                     <tr>
-
-                        <th scope="col">
-                            Comparison Area
-                        </th>
-
-                        <th scope="col">
-                            Original Version
-                        </th>
-
-                        <th scope="col">
-                            Engineered Version
-                        </th>
-
+                        <th scope="col">Comparison Area</th>
+                        <th scope="col">Original / Earlier Version</th>
+                        <th scope="col">Engineered Version</th>
                     </tr>
-
                 </thead>
-
 
                 <tbody>
 
                     {% for area, before, after in comparisons %}
 
                     <tr>
-
                         <td>{{ area }}</td>
-
                         <td>{{ before }}</td>
-
                         <td>{{ after }}</td>
-
                     </tr>
 
                     {% endfor %}
@@ -818,9 +1526,22 @@ AI Slop Comparison | DAYEWISKO
     </div>
 
 
-    <!-- ========================================
-         FEATURE COMPARISON
-    ========================================= -->
+    <div class="comparison-evidence-note">
+
+        <i class="bi bi-journal-check"></i>
+
+        <span>
+            Verified source differences and measured test results
+            are based on the preserved pre-redesign snapshot
+            and the current engineered implementation.
+            Unverified original features are not presented
+            as confirmed defects.
+        </span>
+
+    </div>
+
+
+    <!-- 03 — FEATURE ENGINEERING -->
 
     <div class="comparison-section-heading">
 
@@ -829,107 +1550,240 @@ AI Slop Comparison | DAYEWISKO
         <h2>Feature Before and After</h2>
 
         <p>
-            Selected workflow for engineering evaluation:
-            scholarship application validation.
+            Application validation and qualified applicant reporting
+            are evaluated using equivalent before-and-after scenarios.
+            Additional features demonstrate the engineered system.
         </p>
 
     </div>
 
 
-    <div class="row g-3">
+    <div class="comparison-pair mb-4">
 
-        <!-- ORIGINAL FEATURE -->
+        <article class="comparison-feature-card comparison-before">
 
-        <div class="col-12 col-md-6">
+            <div class="comparison-feature-icon">
+                <i class="bi bi-file-earmark-code"></i>
+            </div>
 
-            <article class="comparison-feature-card">
+            <span class="comparison-label comparison-label-before">
+                ORIGINAL FEATURE
+            </span>
 
-                <div class="comparison-feature-icon">
+            <h3>Pre-redesign Application Validation</h3>
 
-                    <i class="bi bi-file-earmark-code"></i>
+            <ul>
+                <li>Accepts complete and valid applications.</li>
+                <li>Rejects missing required information.</li>
+                <li>Rejects invalid academic values.</li>
+                <li>Handles tested GWA validation boundaries.</li>
+            </ul>
 
-                </div>
-
-                <span class="comparison-label comparison-label-before">
-
-                    ORIGINAL FEATURE
-
+            <div class="mt-3">
+                <span class="comparison-passed">
+                    4 / 4 Validation Scenarios Passed
                 </span>
+            </div>
 
-                <h3>Original Application Validation</h3>
-
-                <p>
-                    The original validation implementation
-                    must be inspected and tested before its
-                    behavior can be compared with the
-                    engineered version.
-                </p>
-
-                <span class="comparison-pending">
-
-                    Evidence Pending
-
+            <div class="mt-2">
+                <span class="comparison-failed">
+                    Qualified Reporting Test Failed
                 </span>
+            </div>
 
-            </article>
-
-        </div>
+        </article>
 
 
-        <!-- ENGINEERED FEATURE -->
+        <article class="comparison-feature-card comparison-after">
 
-        <div class="col-12 col-md-6">
+            <div class="comparison-feature-icon">
+                <i class="bi bi-shield-check"></i>
+            </div>
 
-            <article class="comparison-feature-card">
+            <span class="comparison-label comparison-label-after">
+                ENGINEERED FEATURE
+            </span>
 
-                <div class="comparison-feature-icon">
+            <h3>Application Validation Service</h3>
 
-                    <i class="bi bi-shield-check"></i>
+            <ul>
+                <li>Required application field checks.</li>
+                <li>Academic and financial value validation.</li>
+                <li>Server-side validation before saving.</li>
+                <li>Field-specific validation feedback.</li>
+                <li>Integration with automatic eligibility screening.</li>
+            </ul>
 
-                </div>
-
-                <span class="comparison-label comparison-label-after">
-
-                    ENGINEERED FEATURE
-
+            <div class="mt-3">
+                <span class="comparison-passed">
+                    4 / 4 Validation Scenarios Passed
                 </span>
+            </div>
 
-                <h3>Application Validation Service</h3>
+            <div class="mt-2">
+                <span class="comparison-passed">
+                    Qualified Reporting Test Passed
+                </span>
+            </div>
 
-                <ul>
-
-                    <li>
-                        Required application field checks.
-                    </li>
-
-                    <li>
-                        Academic and financial value validation.
-                    </li>
-
-                    <li>
-                        Server-side validation before saving.
-                    </li>
-
-                    <li>
-                        Field-specific validation feedback.
-                    </li>
-
-                    <li>
-                        Integration with scholarship evaluation.
-                    </li>
-
-                </ul>
-
-            </article>
-
-        </div>
+        </article>
 
     </div>
 
 
-    <!-- ========================================
-         UNIT TEST COMPARISON
-    ========================================= -->
+    {% set features = [
+
+        (
+            'bi-people',
+            'Role-Based Workflow',
+            'Separate responsibilities for applicants, committee members and scholarship coordinators.'
+        ),
+
+        (
+            'bi-clipboard-check',
+            'Committee Evaluation',
+            'Shared review queue, application claiming, recommendations and review history.'
+        ),
+
+        (
+            'bi-shield-check',
+            'Coordinator Decisions',
+            'Final scholarship approval, rejection and return for another evaluation cycle.'
+        ),
+
+        (
+            'bi-geo-alt',
+            'PSGC Address Integration',
+            'Cascading province, city or municipality, and barangay selection with automatic address generation.'
+        ),
+
+        (
+            'bi-arrow-repeat',
+            'Reliable API Handling',
+            'Verified HTTPS requests, caching, loading feedback, retry actions and manual address entry.'
+        ),
+
+        (
+            'bi-diagram-3',
+            'Application Progress',
+            'Visual tracking of submission, committee evaluation, coordinator review and final decision.'
+        ),
+
+        (
+            'bi-lock',
+            'Security Hardening',
+            'Password hashing, role checks, CSRF protection and protected application operations.'
+        ),
+
+        (
+            'bi-table',
+            'Data Management',
+            'Search, filtering, pagination and readable application and scholarship ranking tables.'
+        ),
+
+        (
+            'bi-palette',
+            'UI/UX Redesign',
+            'Consistent branding, improved visual hierarchy, role-specific dashboards and theme support.'
+        )
+
+    ] %}
+
+
+    <div class="comparison-feature-grid">
+
+        {% for icon, title, description in features %}
+
+        <article class="comparison-feature-card">
+
+            <div class="comparison-feature-icon">
+                <i class="bi {{ icon }}"></i>
+            </div>
+
+            <h3>{{ title }}</h3>
+
+            <p class="mb-0">{{ description }}</p>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+
+    <div class="comparison-workflow">
+
+        <article class="comparison-workflow-card">
+
+            <span>STEP 01</span>
+
+            <h3>
+                <i class="bi bi-person me-1"></i>
+                Applicant
+            </h3>
+
+            <p>
+                Submits scholarship information and monitors
+                eligibility, evaluation progress and final
+                application status.
+            </p>
+
+        </article>
+
+
+        <article class="comparison-workflow-card">
+
+            <span>STEP 02</span>
+
+            <h3>
+                <i class="bi bi-clipboard-check me-1"></i>
+                Committee Member
+            </h3>
+
+            <p>
+                Claims an application, conducts an evaluation
+                and submits a recommendation to the scholarship
+                coordinator.
+            </p>
+
+        </article>
+
+
+        <article class="comparison-workflow-card">
+
+            <span>STEP 03</span>
+
+            <h3>
+                <i class="bi bi-shield-check me-1"></i>
+                Scholarship Coordinator
+            </h3>
+
+            <p>
+                Reviews the recommendation and issues a final
+                decision or returns the application to the
+                committee for re-evaluation.
+            </p>
+
+        </article>
+
+    </div>
+
+
+    <div class="comparison-evidence-note">
+
+        <i class="bi bi-info-circle"></i>
+
+        <span>
+            Automated eligibility and ranking support the
+            scholarship evaluation process. Committee recommendations
+            are not final scholarship decisions. The scholarship
+            coordinator retains final approval and rejection authority.
+        </span>
+
+    </div>
+
+
+    <!-- 04 — SOFTWARE TESTING -->
 
     <div class="comparison-section-heading">
 
@@ -938,9 +1792,138 @@ AI Slop Comparison | DAYEWISKO
         <h2>Unit Test Comparison</h2>
 
         <p>
-            Evaluation of application validation using
-            equivalent test scenarios for both versions.
+            Evaluation of application validation and pipeline
+            reporting using equivalent test scenarios for the
+            preserved pre-redesign and engineered implementations.
         </p>
+
+    </div>
+
+
+    <div class="comparison-evidence-note mb-4">
+
+        <i class="bi bi-info-circle"></i>
+
+        <span>
+            Comparative testing uses the preserved pre-redesign
+            Git worktree at commit 9121d95 and the current engineered
+            implementation. The preserved snapshot has not been
+            independently verified as the first unreviewed
+            AI-generated draft.
+        </span>
+
+    </div>
+
+
+    {% set test_suites = [
+
+        (
+            'before',
+            'BEFORE ENGINEERING',
+            'Pre-redesign Test Results',
+            'Baseline commit: 9121d95',
+            '78 / 78',
+            '11.17 seconds',
+            '15 / 15',
+            '2.874 seconds'
+        ),
+
+        (
+            'after',
+            'AFTER ENGINEERING',
+            'Engineered Test Results',
+            'Current DAYEWISKO implementation',
+            '122 / 122',
+            '109.45 seconds',
+            '15 / 15',
+            '3.976 seconds'
+        )
+
+    ] %}
+
+
+    <div class="comparison-pair mb-4">
+
+        {% for version, label, heading, subtitle,
+               pytest_count, pytest_time,
+               unittest_count, unittest_time in test_suites %}
+
+        <article class="comparison-feature-card
+                        comparison-{{ version }}">
+
+            <span class="comparison-label
+                         comparison-label-{{ version }}">
+
+                {{ label }}
+
+            </span>
+
+            <h3>{{ heading }}</h3>
+
+            <p>{{ subtitle }}</p>
+
+            <div class="comparison-overview-card mb-3">
+
+                <div class="comparison-overview-icon">
+                    <i class="bi bi-clipboard-check"></i>
+                </div>
+
+                <div>
+                    <span>Pytest Results</span>
+                    <strong>{{ pytest_count }}</strong>
+                    <small>100% passed · {{ pytest_time }}</small>
+                </div>
+
+            </div>
+
+            <div class="comparison-overview-card mb-3">
+
+                <div class="comparison-overview-icon">
+                    <i class="bi bi-code-slash"></i>
+                </div>
+
+                <div>
+                    <span>Python Unittest</span>
+                    <strong>{{ unittest_count }}</strong>
+                    <small>100% passed · {{ unittest_time }}</small>
+                </div>
+
+            </div>
+
+            <span class="comparison-passed">
+                All existing tests passed
+            </span>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+
+    <div class="comparison-evidence-note mb-4">
+
+        <i class="bi bi-graph-up-arrow"></i>
+
+        <div>
+
+            <strong>Automated Test Suite Expansion</strong>
+
+            <p class="mb-1 mt-2">
+                The automated test count increased from 78 to
+                122 tests, representing a net increase of
+                44 tests or approximately 56.41%.
+            </p>
+
+            <p class="mb-0">
+                Both versions passed their respective test suites.
+                Execution durations are not directly comparable
+                because the suites differ in size and scope.
+                Unittest results are included in pytest discovery
+                and are not counted as additional unique tests.
+            </p>
+
+        </div>
 
     </div>
 
@@ -949,25 +1932,78 @@ AI Slop Comparison | DAYEWISKO
 
         (
             'Positive Test',
-            'Accept valid application information.'
+            'Accept complete and valid application information. Expected: HTTP 201.',
+            'passed',
+            'passed'
         ),
 
         (
             'Negative Test',
-            'Reject missing required information.'
+            'Reject an application with a missing full name. Expected: HTTP 400.',
+            'passed',
+            'passed'
         ),
 
         (
             'Invalid Input Test',
-            'Reject invalid academic or financial values.'
+            'Reject an invalid GWA value of 9.00. Expected: HTTP 400.',
+            'passed',
+            'passed'
         ),
 
         (
-            'Boundary Test',
-            'Handle values at defined validation limits.'
+            'Pipeline Boundary Test',
+            'Accept GWA 1.00 and reject GWA 5.10.',
+            'passed',
+            'passed'
+        ),
+
+        (
+            'Qualified Applicant Counting',
+            'Report exactly 14 qualified applicants from 20 processed records. Before reported 20; After correctly reported 14.',
+            'failed',
+            'passed'
         )
 
     ] %}
+
+
+    {% set test_labels = {
+
+        'pending': 'Not Recorded',
+        'passed': 'Passed',
+        'failed': 'Failed'
+
+    } %}
+
+
+    <div class="comparison-pair mb-4">
+
+        <article class="comparison-performance-stat">
+
+            <small>Before Comparative Tests</small>
+
+            <strong class="comparison-performance-fail">
+                4 / 5
+            </strong>
+
+            <p>80% of selected scenarios passed.</p>
+
+        </article>
+
+        <article class="comparison-performance-stat">
+
+            <small>After Comparative Tests</small>
+
+            <strong class="comparison-performance-pass">
+                5 / 5
+            </strong>
+
+            <p>100% of selected scenarios passed.</p>
+
+        </article>
+
+    </div>
 
 
     <div class="comparison-panel">
@@ -977,33 +2013,18 @@ AI Slop Comparison | DAYEWISKO
             <table class="table comparison-table">
 
                 <thead>
-
                     <tr>
-
-                        <th scope="col">
-                            Test Scenario
-                        </th>
-
-                        <th scope="col">
-                            Expected Behavior
-                        </th>
-
-                        <th scope="col">
-                            Before
-                        </th>
-
-                        <th scope="col">
-                            After
-                        </th>
-
+                        <th scope="col">Test Scenario</th>
+                        <th scope="col">Expected Behavior</th>
+                        <th scope="col">Before</th>
+                        <th scope="col">After</th>
                     </tr>
-
                 </thead>
-
 
                 <tbody>
 
-                    {% for name, expected in test_cases %}
+                    {% for name, expected,
+                           before_status, after_status in test_cases %}
 
                     <tr>
 
@@ -1012,23 +2033,15 @@ AI Slop Comparison | DAYEWISKO
                         <td>{{ expected }}</td>
 
                         <td>
-
-                            <span class="comparison-pending">
-
-                                Not Recorded
-
+                            <span class="comparison-{{ before_status }}">
+                                {{ test_labels[before_status] }}
                             </span>
-
                         </td>
 
                         <td>
-
-                            <span class="comparison-pending">
-
-                                Not Recorded
-
+                            <span class="comparison-{{ after_status }}">
+                                {{ test_labels[after_status] }}
                             </span>
-
                         </td>
 
                     </tr>
@@ -1049,19 +2062,817 @@ AI Slop Comparison | DAYEWISKO
         <i class="bi bi-clipboard-check"></i>
 
         <span>
-            Test results must be based on actual execution.
-            Outcomes are not marked as passed or failed
-            until verified. The original unreviewed AI
-            implementation must remain separate from
-            the publicly deployed system.
+            These five comparative scenarios were executed using
+            equivalent inputs and expected behavior. They are
+            reported separately from the existing 122-test
+            automated regression suite.
         </span>
 
     </div>
 
 
-    <!-- ========================================
-         FOOTER ACTIONS
-    ========================================= -->
+    <!-- =====================================
+         05 — PERFORMANCE COMPARISON
+    ====================================== -->
+
+    <section id="performance-comparison">
+
+        <div class="comparison-section-heading">
+
+            <span>05 — PERFORMANCE VERIFICATION</span>
+
+            <h2>Performance Comparison</h2>
+
+            <p>
+                Measured pipeline execution performance and
+                qualified applicant reporting correctness
+                under equivalent local benchmark conditions.
+            </p>
+
+        </div>
+
+
+        <!-- BENCHMARK OVERVIEW -->
+
+        {% set benchmark_stats = [
+
+            (
+                'Input Applications',
+                '20',
+                'Identical synthetic records per version'
+            ),
+
+            (
+                'Measured Executions',
+                '60',
+                '30 executions per implementation'
+            ),
+
+            (
+                'Successful Executions',
+                '60/60',
+                'All measured pipeline runs completed'
+            ),
+
+            (
+                'Expected Qualified',
+                '14/20',
+                'Six applicants were not eligible'
+            )
+
+        ] %}
+
+
+        <div class="comparison-performance-overview">
+
+            {% for label, value, description in benchmark_stats %}
+
+            <article class="comparison-performance-stat">
+
+                <small>{{ label }}</small>
+
+                <strong>{{ value }}</strong>
+
+                <p>{{ description }}</p>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- EXECUTION TIME CHARTS -->
+
+        {% set benchmark_charts = [
+
+            (
+                'bi-speedometer2',
+                'Mean Pipeline Execution Time',
+                'Combined duration of six processing stages. Lower values indicate shorter execution time.',
+                '5.371',
+                '7.374',
+                '72.84',
+                '2.003 ms (37.29%)'
+            ),
+
+            (
+                'bi-clock-history',
+                'Mean End-to-End Execution Time',
+                'Complete pipeline execution including initialization, data retrieval and logging.',
+                '15.832',
+                '25.366',
+                '62.41',
+                '9.534 ms (60.22%)'
+            )
+
+        ] %}
+
+
+        <div class="comparison-performance-grid">
+
+            {% for icon, heading, description,
+                   before, after, before_width,
+                   difference in benchmark_charts %}
+
+            <article class="comparison-performance-panel">
+
+                <h3>
+                    <i class="bi {{ icon }} me-2"></i>
+                    {{ heading }}
+                </h3>
+
+                <div class="comparison-benchmark-group">
+
+                    <p class="small text-muted">
+                        {{ description }}
+                    </p>
+
+                    <div class="comparison-benchmark-row">
+
+                        <div class="comparison-benchmark-label">
+
+                            <span>Before Engineering</span>
+
+                            <strong>{{ before }} ms</strong>
+
+                        </div>
+
+                        <div class="comparison-benchmark-track">
+
+                          <div class="comparison-benchmark-bar
+            comparison-benchmark-before
+            {% if before == '5.371' %}
+                benchmark-pipeline-width
+            {% else %}
+                benchmark-end-to-end-width
+            {% endif %}">
+</div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="comparison-benchmark-row">
+
+                        <div class="comparison-benchmark-label">
+
+                            <span>After Engineering</span>
+
+                            <strong>{{ after }} ms</strong>
+
+                        </div>
+
+                        <div class="comparison-benchmark-track">
+
+                            <div class="comparison-benchmark-bar
+                                        comparison-benchmark-after"
+                                 style="width: 100%;">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <p class="small text-muted mb-0">
+
+                        Observed increase:
+                        <strong>{{ difference }}</strong>
+
+                    </p>
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- DETAILED BENCHMARK RESULTS -->
+
+        <article class="comparison-performance-panel mb-4">
+
+            <h3>
+                <i class="bi bi-table me-2"></i>
+                Detailed Benchmark Results
+            </h3>
+
+
+            {% set performance_results = [
+
+                ('Input applications', '20', '20'),
+
+                ('Warm-up runs', '3', '3'),
+
+                ('Successful measured runs', '30/30', '30/30'),
+
+                ('Mean pipeline time', '5.371 ms', '7.374 ms'),
+
+                ('Median pipeline time', '5.085 ms', '7.070 ms'),
+
+                ('Minimum pipeline time', '3.920 ms', '3.980 ms'),
+
+                ('Maximum pipeline time', '9.130 ms', '14.120 ms'),
+
+                ('Pipeline standard deviation',
+                 '1.097 ms', '2.068 ms'),
+
+                ('Mean end-to-end time',
+                 '15.832 ms', '25.366 ms'),
+
+                ('Median end-to-end time',
+                 '15.468 ms', '24.000 ms'),
+
+                ('Minimum end-to-end time',
+                 '13.728 ms', '17.035 ms'),
+
+                ('Maximum end-to-end time',
+                 '20.033 ms', '55.989 ms'),
+
+                ('End-to-end standard deviation',
+                 '1.614 ms', '7.288 ms'),
+
+                ('Expected qualified applicants', '14', '14'),
+
+                ('Reported qualified applicants', '20', '14'),
+
+                ('Stored qualified applicants', '14', '14'),
+
+                ('Correct reporting executions', '0/30', '30/30')
+
+            ] %}
+
+
+            <div class="table-responsive">
+
+                <table class="comparison-performance-table">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Performance Metric</th>
+                            <th scope="col">Before Engineering</th>
+                            <th scope="col">After Engineering</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for metric, before, after
+                               in performance_results %}
+
+                        <tr>
+
+                            <td>{{ metric }}</td>
+
+                            {% if metric == 'Reported qualified applicants'
+                                  or metric == 'Correct reporting executions' %}
+
+                            <td>
+                                <strong class="comparison-performance-fail">
+                                    {{ before }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                <strong class="comparison-performance-pass">
+                                    {{ after }}
+                                </strong>
+                            </td>
+
+                            {% else %}
+
+                            <td>{{ before }}</td>
+                            <td>{{ after }}</td>
+
+                            {% endif %}
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </article>
+
+
+        <!-- PIPELINE STAGE PERFORMANCE -->
+
+        <article class="comparison-performance-panel mb-4">
+
+            <h3>
+                <i class="bi bi-diagram-3 me-2"></i>
+                Mean Execution Time per Pipeline Stage
+            </h3>
+
+
+            {% set stage_results = [
+
+                ('Acquire', '0.001 ms', '0.002 ms'),
+
+                ('Validate', '0.081 ms', '0.102 ms'),
+
+                ('Clean / Preprocess',
+                 '0.042 ms', '0.053 ms'),
+
+                ('Process / Eligibility and Ranking',
+                 '0.131 ms', '0.161 ms'),
+
+                ('Store', '5.111 ms', '7.036 ms'),
+
+                ('Serve / Visualize',
+                 '0.001 ms', '0.020 ms')
+
+            ] %}
+
+
+            <div class="table-responsive">
+
+                <table class="comparison-performance-table">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Pipeline Stage</th>
+                            <th scope="col">Before</th>
+                            <th scope="col">After</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for stage, before, after in stage_results %}
+
+                        <tr>
+                            <td>{{ stage }}</td>
+                            <td>{{ before }}</td>
+                            <td>{{ after }}</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="small text-muted mt-3 mb-0">
+
+                The Store stage accounted for the largest
+                proportion of measured pipeline execution time
+                in both implementations.
+
+            </p>
+
+        </article>
+
+
+        <!-- ==================================
+             QUALIFIED APPLICANT REPORTING
+             FIXED CARD STRUCTURE
+        =================================== -->
+
+        <div class="mb-3">
+
+            <h3 class="h5 fw-bold">
+
+                Qualified Applicant Reporting Correctness
+
+            </h3>
+
+            <p class="small text-muted mb-0">
+
+                Both implementations correctly stored
+                14 eligible applicants. The difference
+                was identified in the reported qualified count.
+
+            </p>
+
+        </div>
+
+
+        <div class="comparison-performance-grid">
+
+            <!-- BEFORE REPORTING CARD -->
+
+            <article class="comparison-reporting-card
+                            comparison-before">
+
+                <h3>Before Engineering</h3>
+
+                <div class="comparison-performance-stat">
+
+                    <small>
+                        Reported Qualified Applicants
+                    </small>
+
+                    <strong class="comparison-performance-fail">
+                        20 / 20
+                    </strong>
+
+                    <p>
+                        Expected qualified count: 14
+                    </p>
+
+                </div>
+
+                <span class="comparison-failed">
+
+                    FAILED — 0/30 correct reporting runs
+
+                </span>
+
+                <p>
+
+                    The pre-redesign Serve stage counted all
+                    processed application records instead
+                    of counting eligible applicants only.
+
+                </p>
+
+                <pre><code>context["qualified_count"] = len(records)</code></pre>
+
+            </article>
+
+
+            <!-- AFTER REPORTING CARD -->
+
+            <article class="comparison-reporting-card
+                            comparison-after">
+
+                <h3>After Engineering</h3>
+
+                <div class="comparison-performance-stat">
+
+                    <small>
+                        Reported Qualified Applicants
+                    </small>
+
+                    <strong class="comparison-performance-pass">
+                        14 / 20
+                    </strong>
+
+                    <p>
+                        Expected qualified count: 14
+                    </p>
+
+                </div>
+
+                <span class="comparison-passed">
+
+                    PASSED — 30/30 correct reporting runs
+
+                </span>
+
+                <p>
+
+                    The engineered Serve stage counts only
+                    processed applicants whose eligibility
+                    result is true.
+
+                </p>
+
+                <pre><code>context["qualified_count"] = sum(
+    1 for row in records if row["eligible"]
+)</code></pre>
+
+            </article>
+
+        </div>
+
+
+        <!-- BENCHMARK METHODOLOGY -->
+
+        <article class="comparison-performance-panel mb-4">
+
+            <h3>
+                <i class="bi bi-clipboard-data me-2"></i>
+                Benchmark Methodology
+            </h3>
+
+
+            {% set methodology = [
+
+                ('Test Date',
+                 'December 6, 2026'),
+
+                ('Environment',
+                 'Windows 11 / Python 3.14.7'),
+
+                ('Before Baseline',
+                 '9121d95'),
+
+                ('Benchmark Script',
+                 'benchmark_pipeline.py'),
+
+                ('Database',
+                 'Isolated temporary SQLite database'),
+
+                ('Dataset',
+                 '20 identical synthetic applications'),
+
+                ('Eligibility Criteria',
+                 'Standard scholarship, maximum GWA 2.00, maximum annual income PHP 250,000, Pangasinan residency'),
+
+                ('Scoring Weights',
+                 '60% Academic / 40% Financial'),
+
+                ('Warm-up Runs',
+                 '3 per version'),
+
+                ('Measured Runs',
+                 '30 per version'),
+
+                ('Documentation',
+                 'docs/performance-benchmark.md')
+
+            ] %}
+
+
+            <div class="table-responsive">
+
+                <table class="comparison-performance-table
+                              comparison-methodology-table">
+
+                    <tbody>
+
+                        {% for label, value in methodology %}
+
+                        <tr>
+
+                            <th scope="row">{{ label }}</th>
+
+                            <td>
+
+                                {% if label in [
+                                    'Before Baseline',
+                                    'Benchmark Script',
+                                    'Documentation'
+                                ] %}
+
+                                    <code>{{ value }}</code>
+
+                                {% else %}
+
+                                    {{ value }}
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </article>
+
+
+        <!-- PERFORMANCE ANALYSIS -->
+
+        <div class="comparison-performance-note mb-3">
+
+            <strong>
+                <i class="bi bi-info-circle me-2"></i>
+                Performance Analysis
+            </strong>
+
+            <p class="mt-2">
+
+                The pre-redesign implementation demonstrated
+                lower measured execution times. The engineered
+                implementation recorded an additional
+                2.003 milliseconds of mean pipeline time and
+                9.534 milliseconds of mean end-to-end time.
+
+            </p>
+
+            <p>
+
+                However, the engineered implementation correctly
+                reported qualified applicant counts in all
+                thirty measured executions. The benchmark
+                demonstrates improved reporting correctness,
+                rather than improved execution speed.
+
+            </p>
+
+        </div>
+
+
+        <!-- BENCHMARK LIMITATIONS -->
+
+        <div class="comparison-performance-note">
+
+            <strong>
+                <i class="bi bi-exclamation-circle me-2"></i>
+                Benchmark Limitations
+            </strong>
+
+            <p class="mt-2">
+
+                These results measure local pipeline performance
+                using a small synthetic dataset. They do not
+                represent complete website response time,
+                production server performance, network latency
+                or concurrent user scalability.
+
+            </p>
+
+            <p>
+
+                The individual causes of the observed execution
+                time differences were not independently isolated.
+                The preserved baseline has not been independently
+                verified as the first unreviewed AI-generated
+                implementation.
+
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================
+         06 — ENGINEERING EVIDENCE
+    ====================================== -->
+
+    <div class="comparison-section-heading">
+
+        <span>06 — VERIFICATION STATUS</span>
+
+        <h2>Engineering Evidence</h2>
+
+        <p>
+
+            Summary of available evidence and remaining
+            verification requirements.
+
+        </p>
+
+    </div>
+
+
+    {% set evidence = [
+
+        (
+            'UI/UX Redesign',
+            'Landing page and dashboard comparison images.',
+            'Available',
+            'passed'
+        ),
+
+        (
+            'Role-Based Workflow',
+            'Applicant submission, committee review and coordinator decision workflow.',
+            'Manually Demonstrated',
+            'passed'
+        ),
+
+        (
+            'PSGC Integration',
+            'Province, municipality and barangay retrieval and address selection.',
+            'Manually Demonstrated',
+            'passed'
+        ),
+
+        (
+            'Processing Pipeline',
+            'Successful six-stage execution and updated application counts.',
+            'Manually Demonstrated',
+            'passed'
+        ),
+
+        (
+            'Pre-redesign Source Review',
+            'Source inspection of preserved Git commit 9121d95 confirmed differences in pipeline reporting, database roles and application record protection.',
+            'Verified',
+            'passed'
+        ),
+
+      (
+    'Original AI Draft Verification',
+    'The original unreviewed AI-generated implementation is preserved separately in the ai-slop folder, as confirmed by the project team.',
+    'Verified',
+    'passed'
+),
+
+        (
+            'Comparative Unit Testing',
+            'Five equivalent test scenarios were executed. The pre-redesign version passed 4 of 5, while the engineered version passed all 5.',
+            'Verified',
+            'passed'
+        ),
+
+        (
+            'Performance Comparison',
+            'Completed 30 measured executions per version using identical synthetic datasets, scholarship criteria and isolated SQLite databases. Mean pipeline time: Before 5.371 ms; After 7.374 ms.',
+            'Verified',
+            'passed'
+        ),
+
+        (
+            'Qualified Applicant Reporting',
+            'Both versions stored 14 eligible applicants. The pre-redesign version incorrectly reported 20 qualified applicants, while the engineered version correctly reported 14 in all 30 benchmark executions.',
+            'Verified',
+            'passed'
+        ),
+
+        (
+            'Final Regression Testing',
+            '122 pytest tests and 15 unittest tests passed, including 29 PSGC integration tests.',
+            'Verified',
+            'passed'
+        ),
+
+        (
+            'Barangay API Testing',
+            'All 11 dedicated barangay tests passed, covering normalization, caching, validation and API error handling.',
+            'Verified',
+            'passed'
+        ),
+
+        (
+            'Production Deployment',
+            'Public application URL, production configuration and deployment verification.',
+            'Pending',
+            'pending'
+        )
+
+    ] %}
+
+
+    <div class="comparison-panel">
+
+        <div class="table-responsive">
+
+            <table class="table comparison-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th scope="col">
+                            Verification Area
+                        </th>
+
+                        <th scope="col">
+                            Evidence
+                        </th>
+
+                        <th scope="col">
+                            Status
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for area, description, label, status in evidence %}
+
+                    <tr>
+
+                        <td>{{ area }}</td>
+
+                        <td>{{ description }}</td>
+
+                        <td>
+
+                            <span class="comparison-{{ status }}">
+
+                                {{ label }}
+
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- FOOTER ACTIONS -->
 
     <section class="comparison-footer-panel">
 
@@ -1070,20 +2881,23 @@ AI Slop Comparison | DAYEWISKO
             <h3>Explore the Engineered System</h3>
 
             <p>
-                View the working application and its
-                documented technical architecture.
+
+                View the working scholarship management
+                application and its documented technical
+                architecture.
+
             </p>
 
         </div>
 
 
-        <div class="d-flex flex-wrap gap-2 comparison-footer-actions">
+        <div class="d-flex flex-wrap gap-2
+                    comparison-footer-actions">
 
             <a href="{{ url_for('architecture') }}"
                class="btn btn-outline-secondary">
 
                 <i class="bi bi-diagram-3 me-2"></i>
-
                 Architecture
 
             </a>
@@ -1092,7 +2906,6 @@ AI Slop Comparison | DAYEWISKO
                class="btn btn-primary">
 
                 <i class="bi bi-arrow-up-right me-2"></i>
-
                 Open System
 
             </a>
@@ -1104,85 +2917,110 @@ AI Slop Comparison | DAYEWISKO
 </div>
 
 
-<!-- ========================================
+<!-- ==========================================
      SCREENSHOT AVAILABILITY
-========================================= -->
+========================================== -->
 
 <script>
 
 (function () {
 
-    function initializeScreenshot(
-        imageId,
-        placeholderId,
-        linkId
-    ) {
+    "use strict";
 
-        const image = document.getElementById(imageId);
+    function initializeScreenshots() {
 
-        const placeholder = document.getElementById(
-            placeholderId
+        const panels = document.querySelectorAll(
+            "[data-comparison-panel]"
         );
 
-        const link = document.getElementById(linkId);
+        panels.forEach(function (panel) {
 
-        if (!image || !placeholder || !link) {
-            return;
-        }
+            const image = panel.querySelector(
+                "[data-comparison-image]"
+            );
 
-        function showImage() {
+            const placeholder = panel.querySelector(
+                "[data-comparison-placeholder]"
+            );
 
-            image.hidden = false;
+            const link = panel.querySelector(
+                "[data-comparison-link]"
+            );
 
-            placeholder.hidden = true;
+            if (!image || !placeholder || !link) {
+                return;
+            }
 
-            link.hidden = false;
+            function showImage() {
 
-        }
-
-        function showPlaceholder() {
-
-            image.hidden = true;
-
-            placeholder.hidden = false;
-
-            link.hidden = true;
-
-        }
-
-        image.addEventListener("load", showImage);
-
-        image.addEventListener("error", showPlaceholder);
-
-        if (image.complete) {
-
-            if (image.naturalWidth > 0) {
-
-                showImage();
-
-            } else {
-
-                showPlaceholder();
+                image.hidden = false;
+                placeholder.hidden = true;
+                link.hidden = false;
 
             }
 
-        }
+            function showPlaceholder() {
+
+                image.hidden = true;
+                placeholder.hidden = false;
+                link.hidden = true;
+
+            }
+
+            image.addEventListener(
+                "load",
+                showImage
+            );
+
+            image.addEventListener(
+                "error",
+                showPlaceholder
+            );
+
+            image.addEventListener("click", function () {
+
+                if (!image.hidden && !link.hidden) {
+
+                    window.open(
+                        link.href,
+                        "_blank",
+                        "noopener,noreferrer"
+                    );
+
+                }
+
+            });
+
+            if (image.complete) {
+
+                if (image.naturalWidth > 0) {
+
+                    showImage();
+
+                } else {
+
+                    showPlaceholder();
+
+                }
+
+            }
+
+        });
 
     }
 
+    if (document.readyState === "loading") {
 
-    initializeScreenshot(
-        "beforeScreenshot",
-        "beforePlaceholder",
-        "beforeImageLink"
-    );
+        document.addEventListener(
+            "DOMContentLoaded",
+            initializeScreenshots
+        );
 
+    } else {
 
-    initializeScreenshot(
-        "afterScreenshot",
-        "afterPlaceholder",
-        "afterImageLink"
-    );
+        initializeScreenshots();
+
+    }
 
 })();
 

@@ -34,13 +34,6 @@
 
         </div>
 
-        <a href="{{ url_for('admin_dashboard') }}"
-           class="btn btn-brand-gold">
-
-            <i class="bi bi-arrow-left me-2"></i>
-            Back to Dashboard
-
-        </a>
 
     </div>
 
@@ -576,6 +569,22 @@
         </div>
 
 
+        <!-- APPLICATION PAGINATION -->
+<div class="application-pagination">
+
+    <span id="paginationInfo" aria-live="polite">
+        Showing applications
+    </span>
+
+    <nav aria-label="Application pagination">
+        <div id="paginationControls"
+             class="pagination-controls">
+        </div>
+    </nav>
+
+</div>
+
+
         <!-- =====================================
              TABLE FOOTER
              ===================================== -->
@@ -724,6 +733,99 @@
         );
 
 
+const pageSize = 10;
+
+let currentPage = 1;
+let filteredRows = [...rows];
+
+const paginationInfo = document.getElementById(
+    "paginationInfo"
+);
+
+const paginationControls = document.getElementById(
+    "paginationControls"
+);
+
+function renderPagination() {
+
+    const total = filteredRows.length;
+    const totalPages = Math.max(
+        1, Math.ceil(total / pageSize)
+    );
+
+    currentPage = Math.max(
+        1, Math.min(currentPage, totalPages)
+    );
+
+    const start = (currentPage - 1) * pageSize;
+    const end = Math.min(start + pageSize, total);
+
+    rows.forEach(row => {
+        setRowVisibility(row, false);
+    });
+
+    filteredRows.slice(start, end).forEach(row => {
+        setRowVisibility(row, true);
+    });
+
+    paginationInfo.textContent = total === 0
+        ? "No matching applications"
+        : `Showing ${start + 1}–${end} of ${total} applications`;
+
+    paginationControls.replaceChildren();
+
+    function addButton(label, page, disabled, active, ariaLabel) {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "pagination-button";
+        button.textContent = label;
+        button.disabled = disabled;
+
+        button.setAttribute("aria-label", ariaLabel);
+
+        if (active) {
+            button.classList.add("active");
+            button.setAttribute("aria-current", "page");
+        }
+
+        button.addEventListener("click", function () {
+            currentPage = page;
+            renderPagination();
+        });
+
+        paginationControls.appendChild(button);
+    }
+
+    addButton(
+        "Previous",
+        currentPage - 1,
+        currentPage === 1,
+        false,
+        "Previous page"
+    );
+
+    for (let page = 1; page <= totalPages; page++) {
+
+        addButton(
+            page,
+            page,
+            false,
+            currentPage === page,
+            `Page ${page}`
+        );
+    }
+
+    addButton(
+        "Next",
+        currentPage + 1,
+        currentPage === totalPages,
+        false,
+        "Next page"
+    );
+}
+
         // Normalize values for consistent comparison.
 
         function normalize(value) {
@@ -772,6 +874,8 @@
 
 
             let visibleCount = 0;
+            filteredRows = [];
+            currentPage = 1;
 
 
             rows.forEach(function (row) {
@@ -840,6 +944,7 @@
                 if (isVisible) {
 
                     visibleCount++;
+                    filteredRows.push(row);
 
                 }
 
@@ -866,6 +971,8 @@
                 emptyState,
                 showEmptyState
             );
+
+            renderPagination();
 
         }
 

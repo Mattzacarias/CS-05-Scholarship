@@ -12490,3 +12490,150 @@ img {
     }
 
 }
+
+
+/* ==========================================
+   APPLICATION TABLE PAGINATION
+========================================== */
+
+.application-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 20px 0;
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.pagination-button {
+    min-width: 38px;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid #dce5ea;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #103040;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.pagination-button:hover:not(:disabled) {
+    background: #e4f1ef;
+    border-color: #147d7c;
+    color: #147d7c;
+}
+
+.pagination-button.active {
+    background: #147d7c;
+    border-color: #147d7c;
+    color: #ffffff;
+}
+
+.pagination-button:focus-visible {
+    outline: 2px solid #d4a84f;
+    outline-offset: 2px;
+}
+
+.pagination-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* DARK MODE */
+
+[data-bs-theme="dark"] .application-pagination {
+    color: #a5b9ca;
+}
+
+[data-bs-theme="dark"] .pagination-button {
+    background: #192a36;
+    border-color: #344854;
+    color: #dce7ef;
+}
+
+[data-bs-theme="dark"] .pagination-button:hover:not(:disabled) {
+    background: #23444b;
+    color: #a2e4df;
+}
+
+[data-bs-theme="dark"] .pagination-button.active {
+    background: #147d7c;
+    border-color: #147d7c;
+    color: #ffffff;
+}
+
+
+/* ==========================================
+   OUTLINE PRIMARY BUTTON HOVER CONTRAST
+========================================== */
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus-visible,
+.btn-outline-primary:active {
+    color: #ffffff !important;
+}
+
+.btn-outline-primary:hover i,
+.btn-outline-primary:hover svg {
+    color: inherit !important;
+}
+
+.management-stat-icon.stat-yellow {
+    background: #fcf1d7;
+    color: #a57515;
+}
+
+[data-bs-theme="dark"] .management-stat-icon.stat-yellow {
+    background: #493c20;
+    color: #e9bd61;
+}
+
+/* ==========================================
+   AUDIT TRAIL SUMMARY CARDS
+========================================== */
+
+.audit-decision-summary > div {
+    display: flex;
+}
+
+.audit-decision-summary .management-stat {
+    width: 100%;
+    height: 100%;
+}
+
+.audit-returned-value {
+    color: #946b13 !important;
+}
+
+[data-bs-theme="dark"] .audit-returned-value {
+    color: #e9bd61 !important;
+}
+
+/* ==========================================
+   AUDIT TABLE PAGINATION
+========================================== */
+
+#activityTableBody tr[hidden],
+#auditTableBody tr[hidden] {
+    display: none !important;
+}
+
+.audit-page .application-pagination {
+    padding: 16px 20px;
+    border-top: 1px solid #dce5ea;
+}
+
+[data-bs-theme="dark"] .audit-page .application-pagination {
+    border-color: #344854;
+}

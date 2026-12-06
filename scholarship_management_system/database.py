@@ -212,7 +212,7 @@ DEFAULT_SETTINGS = {
     "scholarship_type": "standard",
     "max_gwa": 2.0,
     "max_income": 250000.0,
-    "required_residency": "",
+    "required_residency": "Pangasinan",
     "academic_weight": 60.0,
     "financial_weight": 40.0,
 }

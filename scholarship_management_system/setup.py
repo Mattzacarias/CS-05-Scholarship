@@ -12,13 +12,13 @@ import scoring
 
 DEMO_PASSWORD = "Demo12345"
 DEMO_APPLICANTS = [
-    ("Maria Santos", "demo1@example.com", "0917 111 2222", "Dau, Mabalacat, Pampanga", "BS Information Technology", "3rd Year", 1.25, 90000),
-    ("Juan Dela Cruz", "demo2@example.com", "0917 222 3333", "San Fernando City, Pampanga", "BS Electronics Engineering", "2nd Year", 1.50, 60000),
-    ("Angelica Reyes", "demo3@example.com", "0917 333 4444", "Guagua, Pampanga", "BS Accountancy", "4th Year", 1.75, 180000),
-    ("Mark Villanueva", "demo4@example.com", "0917 444 5555", "Lubao, Pampanga", "BS Computer Science", "1st Year", 2.00, 240000),
-    ("Joanna Bautista", "demo5@example.com", "0917 555 6666", "Mexico, Pampanga", "BS Nursing", "2nd Year", 2.50, 50000),
-    ("Carlo Mendoza", "demo6@example.com", "0917 666 7777", "Quezon City, Metro Manila", "BS Civil Engineering", "3rd Year", 1.40, 70000),
-    ("Patricia Lim", "demo7@example.com", "0917 777 8888", "Porac, Pampanga", "BS Business Administration", "4th Year", 1.60, 400000),
+    ("Maria Santos", "demo1@example.com", "0917 111 2222", "Lingayen, Pangasinan", "BS Information Technology", "3rd Year", 1.25, 90000),
+    ("Juan Dela Cruz", "demo2@example.com", "0917 222 3333", "Dagupan City, Pangasinan", "BS Electronics Engineering", "2nd Year", 1.50, 60000),
+    ("Angelica Reyes", "demo3@example.com", "0917 333 4444", "Binmaley, Pangasinan", "BS Accountancy", "4th Year", 1.75, 180000),
+    ("Mark Villanueva", "demo4@example.com", "0917 444 5555", "Labrador, Pangasinan", "BS Computer Science", "1st Year", 2.00, 240000),
+    ("Joanna Bautista", "demo5@example.com", "0917 555 6666", "Mangaldan, Pangasinan", "BS Nursing", "2nd Year", 2.50, 50000),
+    ("Carlo Mendoza", "demo6@example.com", "0917 666 7777", "Alaminos City, Pangasinan", "BS Civil Engineering", "3rd Year", 1.40, 70000),
+    ("Patricia Lim", "demo7@example.com", "0917 777 8888", "Calasiao, Pangasinan", "BS Business Administration", "4th Year", 1.60, 400000),
     ("Rafael Garcia", "demo8@example.com", "0917 888 9999", "Arayat, Pampanga", "BS Education", "1st Year", 1.90, 120000),
 ]
 
@@ -57,7 +57,7 @@ def create_admin():
 def add_demo_data():
     print("\n--- Adding demo applicants ---")
     db.save_settings({"scholarship_type": "standard", "max_gwa": 2.0, "max_income": 250000.0,
-                      "required_residency": "Pampanga", "academic_weight": 60.0, "financial_weight": 40.0})
+                      "required_residency": "Pangasinan", "academic_weight": 60.0, "financial_weight": 40.0})
     for name, email, phone, address, course, year, gwa, income in DEMO_APPLICANTS:
         if db.get_user_by_email(email) is not None:
             print("  skipped (already exists): " + email)
@@ -68,7 +68,7 @@ def add_demo_data():
             "course": course, "year_level": year, "gwa": gwa, "annual_income": income})
         print("  added: " + name)
     print("Demo applicants can log in with password: " + DEMO_PASSWORD)
-    print("Criteria set to: GWA 2.00 or better, income up to 250,000, residency 'Pampanga'.")
+    print("Criteria set to: GWA 2.00 or better, income up to 250,000, residency 'Pangasinan'.")
 
 
 def main():

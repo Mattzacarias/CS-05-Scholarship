@@ -45,11 +45,25 @@ def fake_fetch(path):
 
 @pytest.fixture(autouse=True)
 def reset_caches():
-    for name in ("_PROVINCES_CACHE", "_CITIES_CACHE", "_MUNICIPALITIES_CACHE"):
+    for name in (
+        "_PROVINCES_CACHE",
+        "_CITIES_CACHE",
+        "_MUNICIPALITIES_CACHE"
+    ):
         setattr(psgc, name, None)
+
+    psgc._BARANGAYS_CACHE.clear()
+
     yield
-    for name in ("_PROVINCES_CACHE", "_CITIES_CACHE", "_MUNICIPALITIES_CACHE"):
+
+    for name in (
+        "_PROVINCES_CACHE",
+        "_CITIES_CACHE",
+        "_MUNICIPALITIES_CACHE"
+    ):
         setattr(psgc, name, None)
+
+    psgc._BARANGAYS_CACHE.clear()
 
 
 @pytest.fixture
@@ -181,5 +195,249 @@ def test_routes_return_503_when_provider_is_down(client):
     with patch("services.psgc.urlopen", side_effect=URLError("offline")):
         assert client.get("/api/psgc/provinces").status_code == 503
         response = client.get("/api/psgc/provinces/0305400000/cities")
+    assert response.status_code == 503
+    assert "error" in response.get_json()
+
+
+
+# ==========================================================
+# BARANGAY LOOKUP — SERVICE AND API ROUTE TESTS
+# ==========================================================
+
+BUGALLON_CODE = "0105515000"
+
+# Synthetic provider responses used for isolated testing.
+BARANGAYS = [
+    {
+        "name": "Salasa ",
+        "code": "0105515003"
+    },
+    {
+        "name": "Poblacion",
+        "code": "0105515002"
+    },
+    {
+        "name": "  Bolaoen  ",
+        "code": "0105515001"
+    }
+]
+
+EXPECTED_BARANGAYS = [
+    {
+        "code": "0105515001",
+        "name": "Bolaoen"
+    },
+    {
+        "code": "0105515002",
+        "name": "Poblacion"
+    },
+    {
+        "code": "0105515003",
+        "name": "Salasa"
+    }
+]
+
+
+# ----------------------------------------------------------
+# SERVICE TESTS
+# ----------------------------------------------------------
+
+def test_barangays_are_normalized_and_sorted():
+
+    with patch.object(
+        psgc,
+        "_fetch_list",
+        return_value=BARANGAYS
+    ) as mocked:
+
+        result = psgc.get_barangays(BUGALLON_CODE)
+
+    assert result == EXPECTED_BARANGAYS
+
+    mocked.assert_called_once_with(
+        f"v2/cities-municipalities/{BUGALLON_CODE}/barangays"
+    )
+
+
+def test_barangays_are_cached():
+
+    with patch.object(
+        psgc,
+        "_fetch_list",
+        return_value=BARANGAYS
+    ) as mocked:
+
+        first = psgc.get_barangays(BUGALLON_CODE)
+        second = psgc.get_barangays(BUGALLON_CODE)
+
+    assert first == second
+    assert first == EXPECTED_BARANGAYS
+    assert mocked.call_count == 1
+
+
+def test_barangay_cache_is_separate_for_each_city():
+
+    another_city = "0105516000"
+
+    other_barangays = [
+        {
+            "name": "Sample Barangay",
+            "code": "0105516001"
+        }
+    ]
+
+    with patch.object(
+        psgc,
+        "_fetch_list",
+        side_effect=[BARANGAYS, other_barangays]
+    ) as mocked:
+
+        first = psgc.get_barangays(BUGALLON_CODE)
+        second = psgc.get_barangays(another_city)
+
+        psgc.get_barangays(BUGALLON_CODE)
+        psgc.get_barangays(another_city)
+
+    assert first == EXPECTED_BARANGAYS
+    assert second == other_barangays
+    assert mocked.call_count == 2
+
+
+def test_barangays_ignore_incomplete_provider_rows():
+
+    rows = [
+        {"name": "Missing code"},
+        {"code": "0105515004"},
+        "invalid row",
+        {
+            "name": "Bolaoen",
+            "code": "0105515001"
+        }
+    ]
+
+    with patch.object(
+        psgc,
+        "_fetch_list",
+        return_value=rows
+    ):
+
+        result = psgc.get_barangays(BUGALLON_CODE)
+
+    assert result == [
+        {
+            "code": "0105515001",
+            "name": "Bolaoen"
+        }
+    ]
+
+
+def test_barangays_reject_invalid_city_codes():
+
+    with patch.object(psgc, "_fetch_list") as mocked:
+
+        for code in (
+            "abc",
+            "123",
+            "123456789",
+            "12345678901",
+            "01055abc00"
+        ):
+            assert psgc.get_barangays(code) is None
+
+        mocked.assert_not_called()
+
+
+def test_empty_barangay_results_raise_service_error():
+
+    with patch.object(
+        psgc,
+        "_fetch_list",
+        return_value=[]
+    ):
+
+        with pytest.raises(psgc.PSGCServiceError):
+            psgc.get_barangays(BUGALLON_CODE)
+
+
+def test_barangay_provider_failure_raises_service_error():
+
+    from urllib.error import URLError
+
+    with patch(
+        "services.psgc.urlopen",
+        side_effect=URLError("offline")
+    ):
+
+        with pytest.raises(
+            psgc.PSGCServiceError,
+            match="temporarily unavailable"
+        ):
+            psgc.get_barangays(BUGALLON_CODE)
+
+
+# ----------------------------------------------------------
+# API ROUTE TESTS
+# ----------------------------------------------------------
+
+def test_barangays_route_returns_200_and_list(client):
+
+    with patch.object(
+        psgc,
+        "_fetch_list",
+        return_value=BARANGAYS
+    ):
+
+        response = client.get(
+            f"/api/psgc/cities/{BUGALLON_CODE}/barangays"
+        )
+
+    assert response.status_code == 200
+    assert response.get_json()["data"] == EXPECTED_BARANGAYS
+
+
+def test_barangays_route_rejects_invalid_codes(client):
+
+    assert client.get(
+        "/api/psgc/cities/abc/barangays"
+    ).status_code == 400
+
+    assert client.get(
+        "/api/psgc/cities/123/barangays"
+    ).status_code == 400
+
+    assert client.get(
+        "/api/psgc/cities/12345678901/barangays"
+    ).status_code == 400
+
+
+def test_barangays_route_returns_503_for_empty_results(client):
+
+    with patch.object(
+        psgc,
+        "_fetch_list",
+        return_value=[]
+    ):
+
+        response = client.get(
+            f"/api/psgc/cities/{BUGALLON_CODE}/barangays"
+        )
+
+    assert response.status_code == 503
+    assert "error" in response.get_json()
+
+
+def test_barangays_route_returns_503_when_provider_is_down(client):
+
+    from urllib.error import URLError
+
+    with patch(
+        "services.psgc.urlopen",
+        side_effect=URLError("offline")
+    ):
+
+        response = client.get(
+            f"/api/psgc/cities/{BUGALLON_CODE}/barangays"
+        )
+
     assert response.status_code == 503
     assert "error" in response.get_json()

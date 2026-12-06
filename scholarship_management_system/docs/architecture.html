@@ -9,56 +9,56 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>System Architecture | DAYEWISKO</title>
+    <title>System Architecture | DAYEW ISKO</title>
 
     <style>
 
-        /* DESIGN SYSTEM */
+        /* ==========================================
+           DAYEW ISKO — SYSTEM ARCHITECTURE
+        ========================================== */
 
         :root {
             color-scheme: light;
 
-            --ink: #172b3a;
-            --muted: #596c79;
-            --page: #f4f7f8;
+            --page: #f3f6f7;
             --surface: #ffffff;
-            --line: #e2e9ec;
-            --teal: #167b78;
-            --teal-text: #116461;
+            --surface-soft: #f7f9fa;
+            --ink: #173b4f;
+            --muted: #64748b;
+            --line: #dce5e9;
+
+            --navy: #173b4f;
+            --teal: #147d7c;
             --teal-soft: #e7f3f1;
             --gold: #d4a84f;
 
-            --live: #238653;
-            --inactive: #8795a1;
-            --simulated: #b88025;
-            --planned: #6685bd;
-            --unverified: #8795a1;
+            --success-bg: #e5f2e9;
+            --success-text: #166534;
 
-            --live-bg: #e8f5ed;
-            --live-text: #17643c;
+            --warning-bg: #fff2d8;
+            --warning-text: #946b1d;
 
-            --shadow: 0 3px 12px rgba(16, 44, 60, 0.05);
+            --shadow: 0 4px 18px rgba(16, 44, 60, .05);
         }
 
         [data-theme="dark"] {
             color-scheme: dark;
 
-            --ink: #e5edf2;
-            --muted: #a9bbc6;
-            --page: #101b24;
-            --surface: #1a2934;
-            --line: #334652;
-            --teal-text: #9cddd5;
+            --page: #101c25;
+            --surface: #192a36;
+            --surface-soft: #213541;
+            --ink: #e4edf2;
+            --muted: #a7bac6;
+            --line: #344b59;
+
+            --teal: #91d8d0;
             --teal-soft: #203d40;
 
-            --live: #83d9a5;
-            --inactive: #a9bbc6;
-            --simulated: #e5c47e;
-            --planned: #a8c9ed;
-            --unverified: #a9bbc6;
+            --success-bg: #203e30;
+            --success-text: #9addb4;
 
-            --live-bg: #193b30;
-            --live-text: #a7e3bd;
+            --warning-bg: #443b29;
+            --warning-text: #e5c47e;
 
             --shadow: none;
         }
@@ -69,199 +69,233 @@
 
         html {
             scroll-behavior: smooth;
-            scroll-padding-top: 24px;
         }
 
         body {
             margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
             background: var(--page);
             color: var(--ink);
-            font-family: Inter, system-ui, -apple-system,
-                         BlinkMacSystemFont, "Segoe UI", sans-serif;
-            font-size: 15px;
+            font-size: 14px;
             line-height: 1.7;
-        }
-
-        button,
-        a {
-            font: inherit;
-        }
-
-        a {
-            color: var(--teal-text);
-        }
-
-        button:focus-visible,
-        a:focus-visible {
-            outline: 3px solid var(--gold);
-            outline-offset: 4px;
         }
 
         h1, h2, h3, h4, p {
             margin-top: 0;
         }
 
+        h1, h2, h3, h4 {
+            line-height: 1.35;
+        }
+
+        p {
+            color: var(--muted);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+        }
+
+        a:focus-visible,
+        button:focus-visible {
+            outline: 3px solid var(--gold);
+            outline-offset: 4px;
+        }
+
         .container {
-            width: min(1180px, calc(100% - 40px));
-            margin-inline: auto;
+            width: min(1400px, calc(100% - 64px));
+            margin: 0 auto;
         }
 
         /* NAVIGATION */
 
         .navbar {
             background: #102c3c;
-            color: #ffffff;
             border-bottom: 3px solid var(--gold);
+            color: white;
         }
 
-        .nav-content {
+        .navbar-content {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 15px;
-            min-height: 76px;
-            padding-block: 12px;
+            gap: 24px;
+            min-height: 86px;
         }
 
         .brand {
             display: flex;
-            align-items: center;
-            gap: 12px;
+            flex-direction: column;
         }
 
-        .brand-icon {
-            display: grid;
-            place-items: center;
-            width: 44px;
-            height: 44px;
-            flex-shrink: 0;
-            background: var(--gold);
-            color: #102c3c;
-            border-radius: 10px;
-        }
-
-        .brand-icon svg {
-            width: 28px;
-            height: 28px;
-        }
-
-        .brand-name {
-            display: block;
-            font-size: 1.1rem;
-            font-weight: 800;
-            letter-spacing: 1px;
-        }
-
-        .brand-subtitle {
-            display: block;
-            color: #c3d4dd;
-            font-size: 0.68rem;
-        }
-
-        .theme-button {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 9px 14px;
-            background: transparent;
-            border: 1px solid #55707f;
-            border-radius: 8px;
+        .brand strong {
             color: #ffffff;
-            cursor: pointer;
-            font-size: 0.78rem;
+            font-size: 1.35rem;
+            letter-spacing: 1.5px;
         }
 
-        .theme-button:hover {
-            background: #294858;
+        .brand small {
+            color: #c6d7df;
+            font-size: .7rem;
         }
 
-        /* MAIN CONTENT */
+        .theme-toggle {
+            padding: 10px 16px;
+            background: transparent;
+            color: #ffffff;
+            border: 1px solid var(--gold);
+            border-radius: 7px;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, .1);
+        }
 
         main {
-            padding-block: 32px 48px;
+            padding: 32px 0 48px;
         }
 
+        /* HERO */
+
         .hero {
-            padding: 42px;
+            padding: 38px;
             background: linear-gradient(
                 125deg,
                 #102c3c,
                 #173b4f,
-                #167b78
+                #147d7c
             );
             border-radius: 16px;
-            color: #ffffff;
+            color: white;
         }
 
         .eyebrow {
             display: block;
-            margin-bottom: 12px;
             color: #e5c47e;
-            font-size: 0.72rem;
+            font-size: .72rem;
+            letter-spacing: 1.5px;
             font-weight: 750;
-            letter-spacing: 1.4px;
+            margin-bottom: 12px;
         }
 
         .hero h1 {
-            margin-bottom: 10px;
-            font-size: clamp(2rem, 4vw, 3rem);
-            line-height: 1.2;
-            letter-spacing: -1px;
-        }
-
-        .hero h2 {
-            color: #e5c47e;
-            font-size: 1.1rem;
-            font-weight: 600;
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            margin-bottom: 14px;
         }
 
         .hero p {
-            max-width: 850px;
+            max-width: 950px;
             color: #d4e2e8;
-            font-size: 0.9rem;
-            line-height: 1.85;
+            margin-bottom: 0;
         }
 
-        .tech-tags {
+        .hero-tags {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
-            margin-top: 20px;
+            margin-top: 24px;
         }
 
-        .tech-tags span {
-            padding: 5px 12px;
-            border: 1px solid rgba(255,255,255,0.2);
-            border-radius: 6px;
-            background: rgba(255,255,255,0.08);
-            font-size: 0.75rem;
-        }
-
-        /* QUICK NAVIGATION */
-
-        .quick-nav {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-block: 20px;
-        }
-
-        .quick-nav a {
+        .hero-tags span {
             padding: 7px 13px;
+            border: 1px solid rgba(255, 255, 255, .2);
+            background: rgba(255, 255, 255, .08);
+            border-radius: 6px;
+            font-size: .72rem;
+        }
+
+        .page-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 18px 0;
+        }
+
+        .page-nav a {
+            padding: 8px 14px;
             background: var(--surface);
             border: 1px solid var(--line);
             border-radius: 7px;
-            text-decoration: none;
-            font-size: 0.75rem;
+            color: var(--ink);
+            font-size: .78rem;
             font-weight: 600;
         }
 
-        .quick-nav a:hover {
-            background: var(--teal-soft);
+        /* OVERVIEW */
+
+        .overview {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
         }
 
-        /* LEGEND */
+        .overview-card {
+            padding: 22px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .overview-card span {
+            display: block;
+            color: var(--muted);
+            font-size: .75rem;
+            font-weight: 650;
+        }
+
+        .overview-card strong {
+            display: block;
+            color: var(--teal);
+            font-size: 1.9rem;
+            margin: 5px 0;
+        }
+
+        .overview-card small {
+            color: var(--muted);
+        }
+
+        /* SECTION HEADINGS */
+
+        section {
+            scroll-margin-top: 24px;
+        }
+
+        .section-heading {
+            margin-top: 38px;
+            margin-bottom: 18px;
+        }
+
+        .section-label {
+            color: var(--teal);
+            display: block;
+            font-size: .7rem;
+            font-weight: 750;
+            letter-spacing: 1.2px;
+            margin-bottom: 7px;
+        }
+
+        .section-heading h2 {
+            font-size: 1.45rem;
+            margin-bottom: 7px;
+        }
+
+        .section-heading p {
+            margin-bottom: 0;
+        }
+
+        /* ARCHITECTURE PANELS */
 
         .panel {
             background: var(--surface);
@@ -270,130 +304,28 @@
             box-shadow: var(--shadow);
         }
 
-        .legend-panel {
-            padding: 20px;
-        }
-
-        .legend-panel h2 {
-            font-size: 0.95rem;
-            margin-bottom: 16px;
-        }
-
-        .legend-grid {
-            display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-            gap: 15px;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: flex-start;
-            gap: 9px;
-        }
-
-        .dot {
-            display: inline-block;
-            width: 9px;
-            height: 9px;
-            border-radius: 50%;
-            flex-shrink: 0;
-        }
-
-        .legend-item .dot {
-            margin-top: 6px;
-        }
-
-        .dot.live {
-            background: var(--live);
-        }
-
-        .dot.inactive {
-            background: var(--inactive);
-        }
-
-        .dot.simulated {
-            background: var(--simulated);
-        }
-
-        .dot.planned {
-            background: var(--planned);
-        }
-
-        .dot.unverified {
-            background: transparent;
-            border: 1px solid var(--unverified);
-        }
-
-        .legend-item strong {
-            display: block;
-            font-size: 0.8rem;
-        }
-
-        .legend-item small {
-            display: block;
-            color: var(--muted);
-            font-size: 0.72rem;
-            line-height: 1.5;
-        }
-
-        .caption {
-            color: var(--muted);
-            font-size: 0.75rem;
-            margin-bottom: 0;
-        }
-
-        /* SECTION HEADINGS */
-
-        .section-heading {
-            margin-block: 42px 20px;
-        }
-
-        .section-label {
-            display: block;
-            color: var(--teal-text);
-            font-size: 0.7rem;
-            font-weight: 750;
-            letter-spacing: 1.2px;
-            margin-bottom: 7px;
-        }
-
-        .section-heading h2 {
-            font-size: 1.5rem;
-            line-height: 1.4;
-            margin-bottom: 7px;
-        }
-
-        .section-heading p {
-            color: var(--muted);
-            font-size: 0.85rem;
-            margin: 0;
-        }
-
-        /* ARCHITECTURE LAYERS */
-
         .layer {
-            overflow: hidden;
+            padding: 24px;
         }
 
         .layer-header {
             display: flex;
             align-items: center;
             gap: 14px;
-            padding: 20px;
-            background: var(--page);
+            padding-bottom: 17px;
+            margin-bottom: 18px;
             border-bottom: 1px solid var(--line);
         }
 
         .layer-number {
             display: grid;
             place-items: center;
-            width: 46px;
-            height: 46px;
+            width: 48px;
+            height: 48px;
             flex-shrink: 0;
             background: var(--teal-soft);
-            color: var(--teal-text);
+            color: var(--teal);
             border-radius: 10px;
-            font-size: 1rem;
             font-weight: 800;
         }
 
@@ -403,59 +335,53 @@
         }
 
         .layer-header p {
-            color: var(--muted);
-            font-size: 0.78rem;
-            margin: 0;
+            font-size: .8rem;
+            margin-bottom: 0;
         }
 
         .component-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 12px;
-            padding: 20px;
+            gap: 13px;
         }
 
         .component {
-            min-width: 0;
-            padding: 16px;
-            background: var(--surface);
+            padding: 17px;
+            background: var(--surface-soft);
             border: 1px solid var(--line);
-            border-radius: 9px;
+            border-radius: 8px;
+            min-width: 0;
         }
 
         .component h4 {
-            font-size: 0.9rem;
-            margin-block: 10px 6px;
+            font-size: .9rem;
+            margin: 10px 0 7px;
             overflow-wrap: anywhere;
         }
 
         .component p {
-            color: var(--muted);
-            font-size: 0.78rem;
-            line-height: 1.7;
-            margin: 0;
+            font-size: .78rem;
+            margin-bottom: 0;
         }
 
         .status {
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            padding: 3px 8px;
+            padding: 4px 8px;
             border-radius: 5px;
-            font-size: 0.65rem;
-            font-weight: 750;
+            font-size: .65rem;
+            font-weight: 700;
         }
 
-        .status-live {
-            background: var(--live-bg);
-            color: var(--live-text);
+        .status-verified {
+            background: var(--success-bg);
+            color: var(--success-text);
         }
 
-        .status-unverified,
-        .status-na {
-            background: var(--page);
-            border: 1px solid var(--line);
-            color: var(--muted);
+        .status-pending {
+            background: var(--warning-bg);
+            color: var(--warning-text);
         }
 
         /* CONNECTORS */
@@ -464,108 +390,117 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
-            padding: 8px;
-            text-align: center;
+            padding: 8px 0;
         }
 
         .connector-line {
+            height: 14px;
             width: 2px;
-            height: 12px;
             background: var(--teal);
         }
 
         .connector-label {
             color: var(--muted);
-            font-size: 0.72rem;
-            font-weight: 600;
+            background: var(--page);
+            padding: 4px 12px;
+            font-size: .72rem;
+            text-align: center;
         }
 
         .connector-arrow {
-            color: var(--teal-text);
-            font-size: 1.2rem;
-            line-height: 1;
+            font-size: 1.1rem;
+            color: var(--teal);
         }
 
-        .integration-note {
-            padding: 14px 20px;
-            background: var(--teal-soft);
-            color: var(--ink);
-            font-size: 0.78rem;
-            line-height: 1.7;
+        .branch-label {
+            text-align: center;
+            color: var(--muted);
+            font-size: .75rem;
+            margin: 16px 0 0;
         }
 
-        /* PIPELINES */
+        .branch-connector {
+            width: 100%;
+            height: 65px;
+            display: block;
+            color: var(--teal);
+        }
 
-        .deployment-grid,
-        .processing-grid {
+        .branch-grid {
             display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            align-items: start;
+        }
+
+        .branch-grid .component-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        /* NOTES */
+
+        .information-note {
+            padding: 16px 18px;
+            margin-top: 18px;
+            background: var(--teal-soft);
+            border: 1px solid var(--line);
+            border-left: 4px solid var(--teal);
+            border-radius: 8px;
+            color: var(--ink);
+            font-size: .8rem;
+        }
+
+        .information-note p {
+            margin: 5px 0 0;
+            color: var(--muted);
+        }
+
+        /* FLOW CARDS */
+
+        .deployment-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 14px;
         }
 
-        .deployment-grid {
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-        }
-
         .processing-grid {
+            display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
         }
 
         .flow-card {
-            position: relative;
-            min-width: 0;
             padding: 20px;
             background: var(--surface);
             border: 1px solid var(--line);
-            border-top: 3px solid var(--teal);
+            border-top: 4px solid var(--teal);
             border-radius: 10px;
         }
 
         .flow-number {
             display: block;
-            margin-bottom: 12px;
-            color: var(--teal-text);
-            font-size: 0.7rem;
+            color: var(--teal);
+            font-size: .68rem;
             font-weight: 750;
-            letter-spacing: 0.5px;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
         }
 
         .flow-card h3 {
-            font-size: 0.95rem;
-            margin-block: 10px 7px;
+            font-size: .95rem;
+            margin: 12px 0 8px;
         }
 
         .flow-card p {
-            color: var(--muted);
-            font-size: 0.78rem;
-            margin: 0;
+            font-size: .8rem;
+            margin-bottom: 0;
         }
 
-        .deployment-grid .flow-card:not(:last-child)::after,
-        .processing-grid .flow-card:not(:nth-child(3n))::after {
-            content: "→";
-            position: absolute;
-            right: -13px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--teal-text);
-            font-weight: 800;
-        }
-
-        .pipeline-note {
-            padding: 14px 18px;
-            margin-top: 15px;
-            background: var(--teal-soft);
-            border-radius: 8px;
-            color: var(--ink);
-            font-size: 0.8rem;
-        }
-
-        /* RUNTIME FLOWS */
+        /* RUNTIME WORKFLOWS */
 
         .runtime-grid {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 16px;
         }
 
@@ -575,74 +510,67 @@
 
         .runtime-header {
             padding: 20px;
-            background: var(--page);
-            border-bottom: 1px solid var(--line);
+            background: #173b4f;
+            color: white;
         }
 
         .runtime-header small {
-            color: var(--teal-text);
-            font-weight: 650;
+            color: #e5c47e;
+            font-size: .7rem;
+            font-weight: 700;
         }
 
         .runtime-header h3 {
-            font-size: 1.05rem;
-            margin: 5px 0 0;
+            margin: 8px 0 0;
+            font-size: 1rem;
         }
 
         .runtime-list {
             list-style: none;
-            counter-reset: runtime;
             margin: 0;
-            padding: 24px;
+            padding: 20px;
+            counter-reset: workflow;
         }
 
         .runtime-list li {
             position: relative;
-            counter-increment: runtime;
-            padding-left: 46px;
-            padding-bottom: 24px;
+            padding: 0 0 20px 42px;
+            counter-increment: workflow;
+            border-left: 1px solid var(--line);
+            margin-left: 14px;
         }
 
         .runtime-list li:last-child {
             padding-bottom: 0;
+            border-left-color: transparent;
         }
 
         .runtime-list li::before {
-            content: counter(runtime, decimal-leading-zero);
+            content: counter(workflow);
             position: absolute;
             top: 0;
-            left: 0;
+            left: -15px;
+            width: 29px;
+            height: 29px;
             display: grid;
             place-items: center;
-            width: 32px;
-            height: 32px;
             background: var(--teal-soft);
-            color: var(--teal-text);
-            border-radius: 7px;
-            font-size: 0.75rem;
+            color: var(--teal);
+            border: 1px solid var(--line);
+            border-radius: 50%;
             font-weight: 750;
-        }
-
-        .runtime-list li:not(:last-child)::after {
-            content: "";
-            position: absolute;
-            top: 32px;
-            bottom: 0;
-            left: 15px;
-            width: 1px;
-            background: var(--line);
+            font-size: .72rem;
         }
 
         .runtime-list strong {
             display: block;
-            font-size: 0.85rem;
-            margin-bottom: 5px;
+            font-size: .85rem;
+            margin-bottom: 4px;
         }
 
         .runtime-list p {
-            color: var(--muted);
-            font-size: 0.78rem;
-            margin: 0;
+            font-size: .78rem;
+            margin-bottom: 0;
         }
 
         /* API DOCUMENTATION */
@@ -651,41 +579,42 @@
             padding: 24px;
         }
 
-        .api-panel h3 {
-            font-size: 1.05rem;
-            margin-bottom: 8px;
-        }
-
-        .api-panel p {
-            color: var(--muted);
-            font-size: 0.82rem;
-        }
-
         .endpoint {
             display: flex;
             align-items: center;
             flex-wrap: wrap;
             gap: 12px;
             padding: 14px;
-            margin-block: 15px;
-            background: var(--page);
+            margin-top: 10px;
+            background: var(--surface-soft);
             border: 1px solid var(--line);
-            border-radius: 8px;
+            border-radius: 7px;
         }
 
         .endpoint-method {
-            padding: 4px 9px;
-            background: var(--live-bg);
-            color: var(--live-text);
+            padding: 4px 10px;
+            background: var(--success-bg);
+            color: var(--success-text);
             border-radius: 5px;
-            font-size: 0.72rem;
+            font-size: .7rem;
             font-weight: 750;
         }
 
-        .endpoint code {
-            color: var(--ink);
-            font-size: 0.82rem;
+        code {
+            color: var(--teal);
             overflow-wrap: anywhere;
+        }
+
+        .endpoint small {
+            color: var(--muted);
+            margin-left: auto;
+        }
+
+        .api-details {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 20px;
         }
 
         /* SECURITY */
@@ -701,165 +630,177 @@
         }
 
         .security-card h3 {
-            font-size: 0.9rem;
+            font-size: .95rem;
             margin-bottom: 8px;
         }
 
         .security-card p {
-            color: var(--muted);
-            font-size: 0.78rem;
-            margin: 0;
-        }
-
-        /* IMPLEMENTATION NOTES */
-
-        .notes {
-            padding: 24px;
-            margin-top: 32px;
-            background: var(--teal-soft);
-            border: 1px solid var(--line);
-            border-radius: 12px;
-        }
-
-        .notes h2 {
-            color: var(--teal-text);
-            font-size: 1.05rem;
-        }
-
-        .notes ul {
-            padding-left: 20px;
+            font-size: .8rem;
             margin-bottom: 0;
         }
 
-        .notes li {
+        /* TESTING */
+
+        .testing-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .testing-card {
+            padding: 22px;
+            border-top: 4px solid #198754;
+        }
+
+        .testing-card strong {
+            display: block;
+            font-size: 1.8rem;
+            color: var(--success-text);
+            margin: 8px 0;
+        }
+
+        .testing-card h3 {
+            font-size: .85rem;
+        }
+
+        .testing-card p {
+            font-size: .76rem;
+            margin-bottom: 0;
+        }
+
+        .test-bar {
+            height: 7px;
+            margin: 13px 0;
+            border-radius: 10px;
+            background: #198754;
+        }
+
+        /* TABLES */
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 580px;
+        }
+
+        th,
+        td {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            font-size: .8rem;
+        }
+
+        th {
             color: var(--ink);
-            font-size: 0.82rem;
-            margin-bottom: 8px;
+            background: var(--surface-soft);
+        }
+
+        td {
+            color: var(--muted);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
         }
 
         /* FOOTER */
 
         footer {
-            padding-block: 24px;
             background: #102c3c;
+            border-top: 3px solid var(--gold);
             color: #ffffff;
         }
 
         .footer-content {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
+            justify-content: space-between;
+            gap: 24px;
+            padding: 28px 0;
         }
 
-        .footer-content strong {
-            color: #e5c47e;
-            font-size: 0.95rem;
+        footer strong {
+            color: #ffffff;
         }
 
-        .footer-content p {
-            color: #c3d4dd;
-            font-size: 0.75rem;
-            margin: 3px 0 0;
+        footer p {
+            font-size: .75rem;
+            margin: 5px 0;
+            color: #c6d7df;
         }
 
         footer a {
             color: #e5c47e;
-            font-size: 0.78rem;
+            font-size: .8rem;
         }
 
         /* RESPONSIVE LAYOUT */
 
-        @media (max-width: 991px) {
+        @media (max-width: 1100px) {
 
-            .legend-grid {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-            }
-
-            .component-grid,
+            .overview,
             .deployment-grid,
-            .processing-grid,
-            .security-grid {
+            .testing-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
-
-            .deployment-grid .flow-card::after,
-            .processing-grid .flow-card::after {
-                display: none;
-            }
-
-        }
-
-        @media (max-width: 767px) {
 
             .runtime-grid {
                 grid-template-columns: 1fr;
             }
 
+            .branch-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .branch-connector {
+                display: none;
+            }
+
+            .branch-label {
+                margin-bottom: 16px;
+            }
+
         }
 
-        @media (max-width: 575px) {
+        @media (max-width: 700px) {
 
             .container {
                 width: calc(100% - 28px);
             }
 
-            .brand-subtitle {
-                display: none;
-            }
-
-            .brand-name {
-                font-size: 0.95rem;
-            }
-
-            .theme-button {
-                padding: 8px 10px;
-                font-size: 0.7rem;
-            }
-
-            main {
-                padding-top: 20px;
-            }
-
-            .hero {
-                padding: 24px;
-            }
-
-            .hero h1 {
-                font-size: 1.9rem;
-            }
-
-            .hero h2 {
-                font-size: 0.95rem;
-            }
-
-            .legend-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+            .hero,
+            .layer,
+            .api-panel {
+                padding: 20px;
             }
 
             .component-grid,
-            .deployment-grid,
+            .branch-grid .component-grid,
             .processing-grid,
-            .security-grid {
+            .security-grid,
+            .api-details {
                 grid-template-columns: 1fr;
             }
 
-            .section-heading {
-                margin-top: 32px;
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
             }
 
-            .section-heading h2 {
-                font-size: 1.25rem;
-            }
+        }
 
-            .layer-header,
-            .component-grid,
-            .runtime-header,
-            .runtime-list,
-            .api-panel,
-            .notes {
-                padding: 16px;
+        @media (max-width: 420px) {
+
+            .overview,
+            .deployment-grid,
+            .testing-grid {
+                grid-template-columns: 1fr;
             }
 
         }
@@ -876,52 +817,30 @@
 
 </head>
 
-<body>
+
+<body id="top">
 
     <!-- NAVIGATION -->
 
-    <header class="navbar">
+    <nav class="navbar">
 
-        <div class="container nav-content">
+        <div class="container navbar-content">
 
             <div class="brand">
 
-                <div class="brand-icon">
+                <strong>DAYEW ISKO</strong>
 
-                    <svg viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.8"
-                         stroke-linecap="round"
-                         stroke-linejoin="round"
-                         aria-hidden="true">
-
-                        <path d="M2 10l10-5 10 5-10 5-10-5z"/>
-                        <path d="M6 12v5c3 3 9 3 12 0v-5"/>
-                        <path d="M22 10v6"/>
-
-                    </svg>
-
-                </div>
-
-                <div>
-
-                    <span class="brand-name">
-                        DAYEWISKO
-                    </span>
-
-                    <span class="brand-subtitle">
-                        Every Potential Deserves Recognition
-                    </span>
-
-                </div>
+                <small>
+                    Every Potential Deserves Recognition
+                </small>
 
             </div>
 
-            <button class="theme-button"
-                    id="themeToggle"
-                    type="button"
-                    aria-pressed="false">
+            <button
+                type="button"
+                class="theme-toggle"
+                id="themeToggle"
+                aria-pressed="false">
 
                 Dark Mode
 
@@ -929,146 +848,131 @@
 
         </div>
 
-    </header>
+    </nav>
 
 
     <main class="container">
 
         <!-- HERO -->
 
-        <section class="hero">
+        <header class="hero">
 
             <span class="eyebrow">
-                CS-05 · TECHNICAL DOCUMENTATION
+                CS-05 &middot; TECHNICAL DOCUMENTATION
             </span>
 
             <h1>System Architecture</h1>
 
-            <h2>DAYEWISKO Scholarship Management System</h2>
-
             <p>
-                DAYEWISKO is a web-based scholarship application
-                screening and ranking system that integrates a
-                responsive user interface, Python business logic,
-                structured data processing, SQLite storage,
-                and external geographic data services.
+                Technical architecture of the DAYEW ISKO
+                Scholarship Application Screening and Ranking
+                System, including its role-based workflows,
+                Flask application services, SQLite database,
+                external geographic data integration,
+                processing pipeline and security mechanisms.
             </p>
 
-            <div class="tech-tags">
+            <div class="hero-tags">
 
-                <span>Python</span>
-                <span>Flask</span>
+                <span>Python Flask</span>
                 <span>SQLite</span>
+                <span>Role-Based Access</span>
                 <span>REST API</span>
-                <span>Bootstrap 5</span>
+                <span>PSGC Integration</span>
+                <span>Automated Testing</span>
 
             </div>
 
-        </section>
+        </header>
 
 
-        <!-- QUICK NAVIGATION -->
+        <!-- DOCUMENT NAVIGATION -->
 
-        <nav class="quick-nav" aria-label="Page sections">
+        <nav class="page-nav"
+             aria-label="Documentation sections">
 
             <a href="#architecture">Architecture</a>
             <a href="#deployment">Deployment</a>
-            <a href="#processing">Processing Pipeline</a>
+            <a href="#processing">Pipeline</a>
             <a href="#runtime">Runtime Flows</a>
             <a href="#external-api">External API</a>
             <a href="#security">Security</a>
+            <a href="#testing">Testing</a>
 
         </nav>
 
 
-        <!-- STATUS LEGEND -->
+        <!-- OVERVIEW -->
 
-        <section class="panel legend-panel">
+        <div class="overview">
 
-            <h2>Component Status Legend</h2>
+            <article class="overview-card">
 
-            <div class="legend-grid">
+                <span>System Roles</span>
 
-                <div class="legend-item">
+                <strong>3</strong>
 
-                    <span class="dot live"></span>
+                <small>
+                    Applicant, committee and coordinator
+                </small>
 
-                    <div>
-                        <strong>Live</strong>
-                        <small>Built and running</small>
-                    </div>
+            </article>
 
-                </div>
+            <article class="overview-card">
 
-                <div class="legend-item">
+                <span>Database Tables</span>
 
-                    <span class="dot inactive"></span>
+                <strong>10</strong>
 
-                    <div>
-                        <strong>Inactive</strong>
-                        <small>Configured but not enabled</small>
-                    </div>
+                <small>
+                    Verified application tables
+                </small>
 
-                </div>
+            </article>
 
-                <div class="legend-item">
+            <article class="overview-card">
 
-                    <span class="dot simulated"></span>
+                <span>Pipeline Stages</span>
 
-                    <div>
-                        <strong>Simulated</strong>
-                        <small>Demonstration or mock service</small>
-                    </div>
+                <strong>6</strong>
 
-                </div>
+                <small>
+                    Acquire through Serve
+                </small>
 
-                <div class="legend-item">
+            </article>
 
-                    <span class="dot planned"></span>
+            <article class="overview-card">
 
-                    <div>
-                        <strong>Planned</strong>
-                        <small>Not yet implemented</small>
-                    </div>
+                <span>Automated Tests</span>
 
-                </div>
+                <strong>122/122</strong>
 
-                <div class="legend-item">
+                <small>
+                    Latest complete pytest suite passed
+                </small>
 
-                    <span class="dot unverified"></span>
+            </article>
 
-                    <div>
-                        <strong>Unverified</strong>
-                        <small>Requires confirmation</small>
-                    </div>
-
-                </div>
-
-            </div>
-
-            <p class="caption" style="margin-top: 15px;">
-                Live component labels describe the implemented
-                local application, not confirmation of public deployment.
-            </p>
-
-        </section>
+        </div>
 
 
-        <!-- LAYERED ARCHITECTURE -->
+        <!-- SYSTEM ARCHITECTURE -->
 
         <section id="architecture">
 
             <div class="section-heading">
 
                 <span class="section-label">
-                    01 — SYSTEM STRUCTURE
+                    01 &mdash; SYSTEM STRUCTURE
                 </span>
 
                 <h2>Layered System Architecture</h2>
 
                 <p>
-                    System components, responsibilities,
-                    and communication paths.
+                    Organization of system users, web interfaces,
+                    application services, persistent storage and
+                    external API communication.
                 </p>
 
             </div>
@@ -1084,10 +988,11 @@
 
                     <div>
 
-                        <h3>Users</h3>
+                        <h3>System Users</h3>
 
                         <p>
-                            Individuals interacting with the system.
+                            Three primary user roles with
+                            separate responsibilities.
                         </p>
 
                     </div>
@@ -1098,30 +1003,48 @@
 
                     <div class="component">
 
-                        <span class="status status-live">
-                            <span class="dot live"></span> Live
+                        <span class="status status-verified">
+                            Implemented
                         </span>
 
                         <h4>Applicant</h4>
 
                         <p>
                             Registers, submits scholarship
-                            applications and monitors results.
+                            information and monitors application
+                            progress and final decisions.
                         </p>
 
                     </div>
 
                     <div class="component">
 
-                        <span class="status status-live">
-                            <span class="dot live"></span> Live
+                        <span class="status status-verified">
+                            Implemented
                         </span>
 
-                        <h4>Administrator</h4>
+                        <h4>Committee Member</h4>
 
                         <p>
-                            Reviews applications, manages criteria,
-                            rankings and application decisions.
+                            Claims applications from the shared
+                            queue, evaluates applicants and
+                            submits recommendations.
+                        </p>
+
+                    </div>
+
+                    <div class="component">
+
+                        <span class="status status-verified">
+                            Implemented
+                        </span>
+
+                        <h4>Scholarship Coordinator</h4>
+
+                        <p>
+                            Reviews committee recommendations,
+                            manages scholarship criteria and
+                            issues final decisions.
                         </p>
 
                     </div>
@@ -1136,12 +1059,10 @@
                 <span class="connector-line"></span>
 
                 <span class="connector-label">
-                    Browser requests and responses
+                    Browser requests and rendered responses
                 </span>
 
-                <span class="connector-arrow">↕</span>
-
-                <span class="connector-line"></span>
+                <span class="connector-arrow">&updownarrow;</span>
 
             </div>
 
@@ -1156,10 +1077,11 @@
 
                     <div>
 
-                        <h3>Hosting and Delivery</h3>
+                        <h3>Presentation Layer</h3>
 
                         <p>
-                            Application hosting and web resource delivery.
+                            Web interfaces and role-specific
+                            application pages.
                         </p>
 
                     </div>
@@ -1170,45 +1092,67 @@
 
                     <div class="component">
 
-                        <span class="status status-live">
-                            <span class="dot live"></span> Live
-                        </span>
-
-                        <h4>Local Flask Server</h4>
+                        <h4>Public Interface</h4>
 
                         <p>
-                            Runs the application during development
-                            and local testing.
+                            Landing page, system guide,
+                            architecture and comparison pages.
                         </p>
 
                     </div>
 
                     <div class="component">
 
-                        <span class="status status-unverified">
-                            Unverified
-                        </span>
-
-                        <h4>Production Hosting</h4>
+                        <h4>Authentication Pages</h4>
 
                         <p>
-                            Deployment platform and public URL
-                            require confirmation.
+                            Login, registration and account
+                            authentication interfaces.
                         </p>
 
                     </div>
 
                     <div class="component">
 
-                        <span class="status status-live">
-                            <span class="dot live"></span> Live
-                        </span>
-
-                        <h4>Static Assets</h4>
+                        <h4>Applicant Workspace</h4>
 
                         <p>
-                            CSS, JavaScript, Bootstrap
-                            and interface resources.
+                            Application form, PSGC address picker
+                            and application progress dashboard.
+                        </p>
+
+                    </div>
+
+                    <div class="component">
+
+                        <h4>Committee Workspace</h4>
+
+                        <p>
+                            Shared application queue,
+                            evaluation forms and review history.
+                        </p>
+
+                    </div>
+
+                    <div class="component">
+
+                        <h4>Coordinator Workspace</h4>
+
+                        <p>
+                            Screening overview, application
+                            management, rankings, settings
+                            and audit trail.
+                        </p>
+
+                    </div>
+
+                    <div class="component">
+
+                        <h4>Frontend Technologies</h4>
+
+                        <p>
+                            HTML, CSS, Bootstrap, JavaScript
+                            and Jinja2 template rendering.
                         </p>
 
                     </div>
@@ -1223,12 +1167,10 @@
                 <span class="connector-line"></span>
 
                 <span class="connector-label">
-                    HTTP / HTTPS · HTML · Static assets
+                    Authentication, sessions and role checks
                 </span>
 
-                <span class="connector-arrow">↕</span>
-
-                <span class="connector-line"></span>
+                <span class="connector-arrow">&updownarrow;</span>
 
             </div>
 
@@ -1243,10 +1185,11 @@
 
                     <div>
 
-                        <h3>Frontend Layer</h3>
+                        <h3>Authentication and Authorization</h3>
 
                         <p>
-                            Responsive pages and browser interactions.
+                            Identity verification and
+                            protected system operations.
                         </p>
 
                     </div>
@@ -1257,63 +1200,50 @@
 
                     <div class="component">
 
-                        <span class="status status-live">
-                            <span class="dot live"></span> Live
-                        </span>
-
-                        <h4>Public Pages</h4>
+                        <h4>User Authentication</h4>
 
                         <p>
-                            Landing page, login, registration
-                            and user guide.
+                            Account registration, password
+                            verification, login and logout.
                         </p>
 
                     </div>
 
                     <div class="component">
 
-                        <span class="status status-live">
-                            <span class="dot live"></span> Live
-                        </span>
-
-                        <h4>Applicant Portal</h4>
+                        <h4>Role-Based Access Control</h4>
 
                         <p>
-                            Application form, applicant dashboard
-                            and status tracking.
+                            Restricts application operations
+                            according to the authenticated role.
                         </p>
 
                     </div>
 
                     <div class="component">
 
-                        <span class="status status-live">
-                            <span class="dot live"></span> Live
-                        </span>
-
-                        <h4>Management Portal</h4>
+                        <h4>Session and CSRF Protection</h4>
 
                         <p>
-                            Dashboard, applications, rankings,
-                            criteria settings and audit trail.
+                            Session configuration and token
+                            verification for protected
+                            state-changing requests.
                         </p>
 
                     </div>
 
-                    <div class="component">
+                </div>
 
-                        <span class="status status-live">
-                            <span class="dot live"></span> Live
-                        </span>
+                <div class="information-note">
 
-                        <h4>UI Technologies</h4>
+                    <strong>Internal role mapping:</strong>
 
-                        <p>
-                            HTML5, Jinja2, Bootstrap 5,
-                            CSS and JavaScript.
-                        </p>
+                    <code>applicant</code> represents applicants,
 
-                    </div>
+                    <code>committee</code> represents committee members,
+
+                    and <code>admin</code> represents scholarship
+                    coordinators.
 
                 </div>
 
@@ -1325,12 +1255,10 @@
                 <span class="connector-line"></span>
 
                 <span class="connector-label">
-                    Form submissions · REST requests · JSON
+                    Authorized application requests
                 </span>
 
-                <span class="connector-arrow">↕</span>
-
-                <span class="connector-line"></span>
+                <span class="connector-arrow">&updownarrow;</span>
 
             </div>
 
@@ -1345,10 +1273,11 @@
 
                     <div>
 
-                        <h3>Python Backend</h3>
+                        <h3>Application Layer &mdash; Python Flask</h3>
 
                         <p>
-                            Application services and business logic.
+                            Business logic, application services
+                            and internal API endpoints.
                         </p>
 
                     </div>
@@ -1359,90 +1288,101 @@
 
                     <div class="component">
 
-                        <span class="status status-live">
-                            <span class="dot live"></span> Live
-                        </span>
-
-                        <h4>Flask Application</h4>
+                        <h4>Application Management</h4>
 
                         <p>
-                            Handles routes, requests,
-                            templates and responses.
+                            Handles scholarship applications,
+                            records and application status.
                         </p>
 
                     </div>
 
                     <div class="component">
-
-                        <span class="status status-live">
-                            <span class="dot live"></span> Live
-                        </span>
-
-                        <h4>Authentication</h4>
-
-                        <p>
-                            Password verification, session
-                            management and role checks.
-                        </p>
-
-                    </div>
-
-                    <div class="component">
-
-                        <span class="status status-live">
-                            <span class="dot live"></span> Live
-                        </span>
 
                         <h4>Validation Service</h4>
 
                         <p>
-                            Checks required fields and
-                            acceptable application values.
+                            Validates required fields,
+                            academic values and financial data.
                         </p>
 
                     </div>
 
                     <div class="component">
 
-                        <span class="status status-live">
-                            <span class="dot live"></span> Live
-                        </span>
-
-                        <h4>Scoring and Ranking</h4>
+                        <h4>Eligibility and Ranking</h4>
 
                         <p>
-                            Evaluates eligibility and
-                            calculates weighted scores.
+                            Applies configurable scholarship
+                            criteria and calculates weighted scores.
                         </p>
 
                     </div>
 
                     <div class="component">
 
-                        <span class="status status-live">
-                            <span class="dot live"></span> Live
-                        </span>
+                        <h4>Committee Evaluation</h4>
+
+                        <p>
+                            Handles application claiming,
+                            releasing, review and recommendations.
+                        </p>
+
+                    </div>
+
+                    <div class="component">
+
+                        <h4>Coordinator Decisions</h4>
+
+                        <p>
+                            Records approval, rejection
+                            and return for another review cycle.
+                        </p>
+
+                    </div>
+
+                    <div class="component">
+
+                        <h4>Audit and Activity Logging</h4>
+
+                        <p>
+                            Maintains decision history,
+                            workflow activities and accountability.
+                        </p>
+
+                    </div>
+
+                    <div class="component">
 
                         <h4>REST API</h4>
 
                         <p>
-                            Provides JSON responses and
-                            access to application services.
+                            Provides JSON responses for
+                            application operations, geographic
+                            data and pipeline execution.
                         </p>
 
                     </div>
 
                     <div class="component">
-
-                        <span class="status status-live">
-                            <span class="dot live"></span> Live
-                        </span>
 
                         <h4>Processing Pipeline</h4>
 
                         <p>
-                            Executes the six-stage scholarship
-                            data processing workflow.
+                            Executes six sequential stages
+                            for screening, scoring and ranking.
+                        </p>
+
+                    </div>
+
+                    <div class="component">
+
+                        <h4>PSGC Service</h4>
+
+                        <p>
+                            Retrieves and normalizes
+                            administrative-area information
+                            from the external provider.
                         </p>
 
                     </div>
@@ -1452,246 +1392,340 @@
             </article>
 
 
-            <div class="connector">
+            <!-- SEPARATE DATABASE AND API CONNECTIONS -->
 
-                <span class="connector-line"></span>
+            <p class="branch-label">
+                Separate backend connections to persistent
+                storage and the external geographic service
+            </p>
 
-                <span class="connector-label">
-                    Parameterized SQL · Read and write operations
-                </span>
+            <svg class="branch-connector"
+                 viewBox="0 0 1000 65"
+                 preserveAspectRatio="none"
+                 aria-label="Backend branches to database and external API"
+                 role="img">
 
-                <span class="connector-arrow">↕</span>
+                <path
+                    d="M500 0 V20 H250 V55
+                       M500 20 H750 V55"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    vector-effect="non-scaling-stroke"/>
 
-                <span class="connector-line"></span>
+                <path
+                    d="M244 48 L250 57 L256 48
+                       M744 48 L750 57 L756 48"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    vector-effect="non-scaling-stroke"/>
+
+            </svg>
+
+
+            <div class="branch-grid">
+
+                <!-- LAYER 5 -->
+
+                <article class="panel layer">
+
+                    <header class="layer-header">
+
+                        <span class="layer-number">05</span>
+
+                        <div>
+
+                            <h3>Data Layer &mdash; SQLite</h3>
+
+                            <p>
+                                Ten verified application tables.
+                            </p>
+
+                        </div>
+
+                    </header>
+
+                    <div class="component-grid">
+
+                        <div class="component">
+
+                            <h4>users</h4>
+
+                            <p>
+                                Accounts, assigned roles
+                                and hashed passwords.
+                            </p>
+
+                        </div>
+
+                        <div class="component">
+
+                            <h4>applications</h4>
+
+                            <p>
+                                Scholarship application
+                                information and status.
+                            </p>
+
+                        </div>
+
+                        <div class="component">
+
+                            <h4>committee_reviews</h4>
+
+                            <p>
+                                Committee evaluations,
+                                recommendations and review cycles.
+                            </p>
+
+                        </div>
+
+                        <div class="component">
+
+                            <h4>committee_conflicts</h4>
+
+                            <p>
+                                Committee conflict-of-interest
+                                declaration records.
+                            </p>
+
+                        </div>
+
+                        <div class="component">
+
+                            <h4>final_decisions</h4>
+
+                            <p>
+                                Recorded coordinator decisions.
+                            </p>
+
+                        </div>
+
+                        <div class="component">
+
+                            <h4>scholarship_settings</h4>
+
+                            <p>
+                                Eligibility criteria and
+                                academic and financial weights.
+                            </p>
+
+                        </div>
+
+                        <div class="component">
+
+                            <h4>audit_logs</h4>
+
+                            <p>
+                                Application decisions
+                                and audit history.
+                            </p>
+
+                        </div>
+
+                        <div class="component">
+
+                            <h4>activity_logs</h4>
+
+                            <p>
+                                System activity records.
+                            </p>
+
+                        </div>
+
+                        <div class="component">
+
+                            <h4>pipeline_runs</h4>
+
+                            <p>
+                                Processing execution logs,
+                                timing and run status.
+                            </p>
+
+                        </div>
+
+                        <div class="component">
+
+                            <h4>pipeline_results</h4>
+
+                            <p>
+                                Stored eligibility,
+                                scoring and ranking results.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="information-note">
+
+                        <strong>Schema verification:</strong>
+
+                        The SQLite internal
+                        <code>sqlite_sequence</code> table is
+                        excluded from the application table count.
+
+                    </div>
+
+                </article>
+
+
+                <!-- LAYER 6 -->
+
+                <article class="panel layer">
+
+                    <header class="layer-header">
+
+                        <span class="layer-number">06</span>
+
+                        <div>
+
+                            <h3>External APIs and Services</h3>
+
+                            <p>
+                                Philippine administrative-area
+                                information.
+                            </p>
+
+                        </div>
+
+                    </header>
+
+                    <div class="component-grid">
+
+                        <div class="component">
+
+                            <h4>PSGC Regions</h4>
+
+                            <p>
+                                Philippine administrative
+                                region information.
+                            </p>
+
+                        </div>
+
+                        <div class="component">
+
+                            <h4>PSGC Provinces</h4>
+
+                            <p>
+                                Province selection including
+                                Metro Manila.
+                            </p>
+
+                        </div>
+
+                        <div class="component">
+
+                            <h4>Cities and Municipalities</h4>
+
+                            <p>
+                                Geographic locations
+                                within a selected province.
+                            </p>
+
+                        </div>
+
+                        <div class="component">
+
+                            <h4>Barangay Directory</h4>
+
+                            <p>
+                                Barangays within the selected
+                                city or municipality.
+                            </p>
+
+                        </div>
+
+                        <div class="component">
+
+                            <h4>HTTPS Verification</h4>
+
+                            <p>
+                                Certificate verification
+                                using the certifi bundle.
+                            </p>
+
+                        </div>
+
+                        <div class="component">
+
+                            <h4>API Reliability</h4>
+
+                            <p>
+                                Request timeouts, caching,
+                                normalization and error handling.
+                            </p>
+
+                        </div>
+
+                        <div class="component">
+
+                            <h4>Address Generation</h4>
+
+                            <p>
+                                Combines selected administrative
+                                areas into a residential address.
+                            </p>
+
+                        </div>
+
+                        <div class="component">
+
+                            <h4>Manual Address Fallback</h4>
+
+                            <p>
+                                Applicants may enter an address
+                                manually when API retrieval fails.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="information-note">
+
+                        <strong>Integration boundary:</strong>
+
+                        Flask communicates with the external
+                        PSGC provider. SQLite does not directly
+                        contact the external API.
+
+                    </div>
+
+                    <div class="information-note">
+
+                        <strong>Payment processing:</strong>
+
+                        Not applicable. The scholarship
+                        application system does not collect
+                        application fees or payments.
+
+                    </div>
+
+                </article>
 
             </div>
-
-
-            <!-- LAYER 5 -->
-
-            <article class="panel layer">
-
-                <header class="layer-header">
-
-                    <span class="layer-number">05</span>
-
-                    <div>
-
-                        <h3>Data Layer — SQLite</h3>
-
-                        <p>
-                            Persistent storage of system records.
-                        </p>
-
-                    </div>
-
-                </header>
-
-                <div class="component-grid">
-
-                    <div class="component">
-
-                        <span class="status status-live">
-                            <span class="dot live"></span> Live
-                        </span>
-
-                        <h4>users</h4>
-
-                        <p>
-                            User accounts and hashed passwords.
-                        </p>
-
-                    </div>
-
-                    <div class="component">
-
-                        <span class="status status-live">
-                            <span class="dot live"></span> Live
-                        </span>
-
-                        <h4>applications</h4>
-
-                        <p>
-                            Applicant information and
-                            scholarship application status.
-                        </p>
-
-                    </div>
-
-                    <div class="component">
-
-                        <span class="status status-live">
-                            <span class="dot live"></span> Live
-                        </span>
-
-                        <h4>scholarship_settings</h4>
-
-                        <p>
-                            Eligibility criteria and scoring weights.
-                        </p>
-
-                    </div>
-
-                    <div class="component">
-
-                        <span class="status status-live">
-                            <span class="dot live"></span> Live
-                        </span>
-
-                        <h4>audit_logs</h4>
-
-                        <p>
-                            Recorded decisions and administrative activity.
-                        </p>
-
-                    </div>
-
-                    <div class="component">
-
-                        <span class="status status-live">
-                            <span class="dot live"></span> Live
-                        </span>
-
-                        <h4>pipeline_runs</h4>
-
-                        <p>
-                            Pipeline execution logs and run status.
-                        </p>
-
-                    </div>
-
-                    <div class="component">
-
-                        <span class="status status-live">
-                            <span class="dot live"></span> Live
-                        </span>
-
-                        <h4>pipeline_results</h4>
-
-                        <p>
-                            Stored processing and ranking results.
-                        </p>
-
-                    </div>
-
-                </div>
-
-            </article>
-
-
-            <div class="connector">
-
-                <span class="connector-line"></span>
-
-                <span class="connector-label">
-                    Separate external integration through Layer 04
-                </span>
-
-                <span class="connector-arrow">↕</span>
-
-                <span class="connector-line"></span>
-
-            </div>
-
-
-            <!-- LAYER 6 -->
-
-            <article class="panel layer">
-
-                <header class="layer-header">
-
-                    <span class="layer-number">06</span>
-
-                    <div>
-
-                        <h3>External APIs and Services</h3>
-
-                        <p>
-                            External geographic data integration.
-                        </p>
-
-                    </div>
-
-                </header>
-
-                <div class="component-grid">
-
-                    <div class="component">
-
-                        <span class="status status-live">
-                            <span class="dot live"></span> Implemented
-                        </span>
-
-                        <h4>PSGC API</h4>
-
-                        <p>
-                            Retrieves Philippine administrative
-                            region information.
-                        </p>
-
-                    </div>
-
-                    <div class="component">
-
-                        <span class="status status-live">
-                            <span class="dot live"></span> Live
-                        </span>
-
-                        <h4>Backend API Integration</h4>
-
-                        <p>
-                            Server-side requests, timeout,
-                            caching and error handling.
-                        </p>
-
-                    </div>
-
-                    <div class="component">
-
-                        <span class="status status-na">
-                            Not Applicable
-                        </span>
-
-                        <h4>Payment Provider</h4>
-
-                        <p>
-                            The system does not collect
-                            scholarship application payments.
-                        </p>
-
-                    </div>
-
-                </div>
-
-                <div class="integration-note">
-
-                    <strong>Connection:</strong>
-
-                    The Python backend communicates with the PSGC
-                    service using HTTP requests and JSON responses.
-                    SQLite does not directly access the external API.
-
-                </div>
-
-            </article>
 
         </section>
 
 
-        <!-- BUILD AND DEPLOYMENT -->
+        <!-- DEPLOYMENT -->
 
         <section id="deployment">
 
             <div class="section-heading">
 
                 <span class="section-label">
-                    02 — DELIVERY WORKFLOW
+                    02 &mdash; DELIVERY WORKFLOW
                 </span>
 
                 <h2>Build and Deployment Pipeline</h2>
 
                 <p>
-                    Development, version control and production delivery.
+                    Development, version control,
+                    automated verification and production delivery.
                 </p>
 
             </div>
@@ -1702,15 +1736,16 @@
 
                     <span class="flow-number">STEP 01</span>
 
-                    <span class="status status-live">
-                        <span class="dot live"></span> Live
+                    <span class="status status-verified">
+                        Verified Locally
                     </span>
 
                     <h3>Local Development</h3>
 
                     <p>
-                        Python virtual environment, source code
-                        development and Flask local testing.
+                        Python virtual environment, dependency
+                        installation, source development
+                        and Flask local testing.
                     </p>
 
                 </article>
@@ -1719,8 +1754,8 @@
 
                     <span class="flow-number">STEP 02</span>
 
-                    <span class="status status-live">
-                        <span class="dot live"></span> Live
+                    <span class="status status-verified">
+                        Available
                     </span>
 
                     <h3>GitHub Repository</h3>
@@ -1730,9 +1765,10 @@
                         and team collaboration.
                     </p>
 
-                    <a href="https://github.com/Mattzacarias/CS-05-Scholarship"
-                       target="_blank"
-                       rel="noopener noreferrer">
+                    <a
+                        href="https://github.com/Mattzacarias/CS-05-Scholarship"
+                        target="_blank"
+                        rel="noopener noreferrer">
 
                         View repository
 
@@ -1744,15 +1780,16 @@
 
                     <span class="flow-number">STEP 03</span>
 
-                    <span class="status status-unverified">
-                        Unverified
+                    <span class="status status-verified">
+                        Verified Locally
                     </span>
 
-                    <h3>Build and Deploy</h3>
+                    <h3>Automated Testing</h3>
 
                     <p>
-                        Install project dependencies and deploy
-                        the Flask application to production hosting.
+                        Complete regression testing,
+                        Python unittest and dedicated
+                        PSGC integration tests.
                     </p>
 
                 </article>
@@ -1761,15 +1798,17 @@
 
                     <span class="flow-number">STEP 04</span>
 
-                    <span class="status status-unverified">
-                        Unverified
+                    <span class="status status-pending">
+                        Pending Verification
                     </span>
 
-                    <h3>Production Website</h3>
+                    <h3>Production Deployment</h3>
 
                     <p>
-                        Public application URL and production
-                        HTTPS configuration require confirmation.
+                        Target deployment using Render
+                        and Gunicorn. Public URL and
+                        production configuration require
+                        final verification.
                     </p>
 
                 </article>
@@ -1786,14 +1825,14 @@
             <div class="section-heading">
 
                 <span class="section-label">
-                    03 — DATA PROCESSING
+                    03 &mdash; DATA PROCESSING
                 </span>
 
                 <h2>Scholarship Processing Pipeline</h2>
 
                 <p>
-                    Six sequential stages that transform application
-                    records into processed scholarship results.
+                    Six sequential stages transform scholarship
+                    application records into processed results.
                 </p>
 
             </div>
@@ -1820,8 +1859,8 @@
                     <h3>Validate</h3>
 
                     <p>
-                        Check required fields and
-                        valid data ranges.
+                        Check required application fields,
+                        GWA and annual income values.
                     </p>
 
                 </article>
@@ -1833,8 +1872,9 @@
                     <h3>Clean / Preprocess</h3>
 
                     <p>
-                        Standardize applicant information
-                        and remove duplicate records.
+                        Normalize applicant information
+                        and remove duplicate email records
+                        from the processing batch.
                     </p>
 
                 </article>
@@ -1843,11 +1883,12 @@
 
                     <span class="flow-number">STAGE 04</span>
 
-                    <h3>Process — Business Logic</h3>
+                    <h3>Process</h3>
 
                     <p>
-                        Evaluate eligibility, calculate weighted
-                        scores and rank qualified applicants.
+                        Evaluate eligibility, calculate
+                        weighted scores and rank
+                        qualified applicants.
                     </p>
 
                 </article>
@@ -1859,8 +1900,8 @@
                     <h3>Store</h3>
 
                     <p>
-                        Save processing results and
-                        execution logs in SQLite.
+                        Save processing results,
+                        execution status and timing in SQLite.
                     </p>
 
                 </article>
@@ -1872,56 +1913,63 @@
                     <h3>Serve and Visualize</h3>
 
                     <p>
-                        Provide processed results through
-                        dashboards, rankings and REST responses.
+                        Provide processed information
+                        through dashboards, rankings
+                        and API responses.
                     </p>
 
                 </article>
 
             </div>
 
-            <div class="pipeline-note">
+            <div class="information-note">
 
-                <strong>Validation path:</strong>
+                <strong>Processing order:</strong>
 
-                Invalid records are identified during validation
-                and reported through validation errors.
+                Acquire &rarr; Validate &rarr; Clean
+                &rarr; Process &rarr; Store &rarr; Serve.
 
-                Eligibility and ranking support human review
-                rather than automatic scholarship approval.
+                <p>
+                    Eligibility screening and ranking support
+                    human evaluation. They do not automatically
+                    issue final scholarship approval.
+                </p>
 
             </div>
 
         </section>
 
 
-        <!-- RUNTIME FLOWS -->
+        <!-- RUNTIME WORKFLOWS -->
 
         <section id="runtime">
 
             <div class="section-heading">
 
                 <span class="section-label">
-                    04 — RUNTIME BEHAVIOR
+                    04 &mdash; RUNTIME BEHAVIOR
                 </span>
 
-                <h2>Key Runtime Flows</h2>
+                <h2>Role-Based Runtime Workflows</h2>
 
                 <p>
-                    Step-by-step execution of the main user workflows.
+                    Separate execution flows for applicants,
+                    committee members and scholarship coordinators.
                 </p>
 
             </div>
 
             <div class="runtime-grid">
 
+                <!-- APPLICANT -->
+
                 <article class="panel runtime-panel">
 
                     <header class="runtime-header">
 
-                        <small>Applicant workflow</small>
+                        <small>APPLICANT WORKFLOW</small>
 
-                        <h3>Scholarship Application Submission</h3>
+                        <h3>Application Submission</h3>
 
                     </header>
 
@@ -1932,7 +1980,8 @@
                             <strong>Authentication</strong>
 
                             <p>
-                                The applicant registers or signs in.
+                                Register or sign in to
+                                the applicant account.
                             </p>
 
                         </li>
@@ -1942,8 +1991,20 @@
                             <strong>Application Form</strong>
 
                             <p>
-                                The applicant enters personal,
-                                academic and financial information.
+                                Enter personal, academic
+                                and financial information.
+                            </p>
+
+                        </li>
+
+                        <li>
+
+                            <strong>Address Selection</strong>
+
+                            <p>
+                                Select province, municipality
+                                and barangay or enter the
+                                address manually.
                             </p>
 
                         </li>
@@ -1953,41 +2014,30 @@
                             <strong>Server Validation</strong>
 
                             <p>
-                                Flask checks the submitted
-                                application fields.
+                                Validate the submitted
+                                scholarship information.
                             </p>
 
                         </li>
 
                         <li>
 
-                            <strong>Data Storage</strong>
+                            <strong>Submission and Screening</strong>
 
                             <p>
-                                Valid application information
-                                is saved in SQLite.
+                                Save valid records and evaluate
+                                scholarship eligibility.
                             </p>
 
                         </li>
 
                         <li>
 
-                            <strong>Eligibility Evaluation</strong>
+                            <strong>Progress Tracking</strong>
 
                             <p>
-                                The system evaluates the application
-                                using configured scholarship criteria.
-                            </p>
-
-                        </li>
-
-                        <li>
-
-                            <strong>Applicant Dashboard</strong>
-
-                            <p>
-                                The applicant views application
-                                status and eligibility results.
+                                Monitor review progress,
+                                eligibility and final status.
                             </p>
 
                         </li>
@@ -1997,13 +2047,15 @@
                 </article>
 
 
+                <!-- COMMITTEE -->
+
                 <article class="panel runtime-panel">
 
                     <header class="runtime-header">
 
-                        <small>Administrator workflow</small>
+                        <small>COMMITTEE WORKFLOW</small>
 
-                        <h3>Application Review and Decision</h3>
+                        <h3>Application Evaluation</h3>
 
                     </header>
 
@@ -2011,54 +2063,142 @@
 
                         <li>
 
-                            <strong>Administrator Authentication</strong>
+                            <strong>Authentication</strong>
 
                             <p>
-                                An authorized administrator signs in.
+                                Sign in as an authorized
+                                committee member.
                             </p>
 
                         </li>
 
                         <li>
 
-                            <strong>Application Management</strong>
+                            <strong>Shared Review Queue</strong>
 
                             <p>
-                                The administrator opens submitted
-                                scholarship application records.
+                                View applications available
+                                for committee evaluation.
                             </p>
 
                         </li>
 
                         <li>
 
-                            <strong>Eligibility and Ranking</strong>
+                            <strong>Claim Application</strong>
 
                             <p>
-                                The system presents eligibility
-                                results and calculated scores.
+                                Claim an available application
+                                for individual review.
                             </p>
 
                         </li>
 
                         <li>
 
-                            <strong>Application Review</strong>
+                            <strong>Evaluate Applicant</strong>
 
                             <p>
-                                The administrator examines the
-                                applicant's submitted information.
+                                Examine eligibility results,
+                                applicant details and relevant
+                                review information.
                             </p>
 
                         </li>
 
                         <li>
 
-                            <strong>Decision Recording</strong>
+                            <strong>Recommendation</strong>
 
                             <p>
-                                The administrator records a decision
-                                and written comments.
+                                Record the committee evaluation
+                                and recommendation.
+                            </p>
+
+                        </li>
+
+                        <li>
+
+                            <strong>Forward for Decision</strong>
+
+                            <p>
+                                Submit the completed review
+                                to the scholarship coordinator.
+                            </p>
+
+                        </li>
+
+                    </ol>
+
+                </article>
+
+
+                <!-- COORDINATOR -->
+
+                <article class="panel runtime-panel">
+
+                    <header class="runtime-header">
+
+                        <small>COORDINATOR WORKFLOW</small>
+
+                        <h3>Final Scholarship Decision</h3>
+
+                    </header>
+
+                    <ol class="runtime-list">
+
+                        <li>
+
+                            <strong>Authentication</strong>
+
+                            <p>
+                                Sign in as an authorized
+                                scholarship coordinator.
+                            </p>
+
+                        </li>
+
+                        <li>
+
+                            <strong>Coordinator Queue</strong>
+
+                            <p>
+                                View completed committee
+                                recommendations.
+                            </p>
+
+                        </li>
+
+                        <li>
+
+                            <strong>Review Evaluation</strong>
+
+                            <p>
+                                Examine applicant eligibility,
+                                ranking and review history.
+                            </p>
+
+                        </li>
+
+                        <li>
+
+                            <strong>Decision</strong>
+
+                            <p>
+                                Approve, reject or return
+                                the application for re-evaluation.
+                            </p>
+
+                        </li>
+
+                        <li>
+
+                            <strong>Review Cycle</strong>
+
+                            <p>
+                                Returned applications become
+                                available for another committee
+                                evaluation cycle.
                             </p>
 
                         </li>
@@ -2068,8 +2208,9 @@
                             <strong>Status and Audit Update</strong>
 
                             <p>
-                                The decision is stored and becomes
-                                available in the relevant records.
+                                Record the decision and update
+                                the application history
+                                and applicant-facing status.
                             </p>
 
                         </li>
@@ -2077,6 +2218,27 @@
                     </ol>
 
                 </article>
+
+            </div>
+
+            <div class="information-note">
+
+                <strong>Final decision authority:</strong>
+
+                Committee recommendations support
+                scholarship evaluation. Final approval
+                and rejection authority remains with
+                the scholarship coordinator.
+
+            </div>
+
+            <div class="information-note">
+
+                <strong>Return workflow:</strong>
+
+                Coordinator &rarr; Shared Committee Queue
+                &rarr; New Review Cycle &rarr;
+                Committee Recommendation &rarr; Coordinator.
 
             </div>
 
@@ -2090,26 +2252,41 @@
             <div class="section-heading">
 
                 <span class="section-label">
-                    05 — EXTERNAL INTEGRATION
+                    05 &mdash; EXTERNAL INTEGRATION
                 </span>
 
                 <h2>PSGC API Integration</h2>
 
                 <p>
-                    Philippine Standard Geographic Code region data.
+                    Geographic data retrieval through
+                    internal Flask REST API endpoints.
                 </p>
 
             </div>
 
             <article class="panel api-panel">
 
-                <h3>Philippine Region Data Service</h3>
+                <h3>Philippine Administrative-Area Service</h3>
 
                 <p>
-                    The Flask backend retrieves Philippine
-                    administrative regions from the PSGC API.
-                    The integration uses timeout, caching
-                    and friendly error handling.
+                    The application integrates the external
+                    Philippine Standard Geographic Code provider
+                    to retrieve regions, provinces, cities,
+                    municipalities and barangays.
+                </p>
+
+                <p>
+
+                    Provider:
+
+                    <a href="https://psgc.cloud/api-docs"
+                       target="_blank"
+                       rel="noopener noreferrer">
+
+                        PSGC API Documentation
+
+                    </a>
+
                 </p>
 
                 <div class="endpoint">
@@ -2118,16 +2295,98 @@
 
                     <code>/api/psgc/regions</code>
 
+                    <small>Region data</small>
+
                 </div>
 
-                <div class="integration-note">
+                <div class="endpoint">
 
-                    <strong>Documentation mode:</strong>
+                    <span class="endpoint-method">GET</span>
 
-                    This standalone page describes the API integration.
-                    To execute an actual API request, open the
-                    System Architecture page inside the running
-                    DAYEWISKO application.
+                    <code>/api/psgc/provinces</code>
+
+                    <small>Province data</small>
+
+                </div>
+
+                <div class="endpoint">
+
+                    <span class="endpoint-method">GET</span>
+
+                    <code>/api/psgc/provinces/{code}/cities</code>
+
+                    <small>City and municipality data</small>
+
+                </div>
+
+                <div class="endpoint">
+
+                    <span class="endpoint-method">GET</span>
+
+                    <code>/api/psgc/cities/{city_code}/barangays</code>
+
+                    <small>Barangay data</small>
+
+                </div>
+
+                <div class="api-details">
+
+                    <div class="component">
+
+                        <h4>Secure HTTP Requests</h4>
+
+                        <p>
+                            Python urllib communicates
+                            with the provider through
+                            verified HTTPS connections.
+                        </p>
+
+                    </div>
+
+                    <div class="component">
+
+                        <h4>Timeout and Caching</h4>
+
+                        <p>
+                            External requests use a
+                            15-second timeout and
+                            in-memory response caching.
+                        </p>
+
+                    </div>
+
+                    <div class="component">
+
+                        <h4>Error Handling</h4>
+
+                        <p>
+                            Invalid codes are rejected.
+                            Provider failures show friendly
+                            feedback and allow manual entry.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="information-note">
+
+                    <strong>Address selection:</strong>
+
+                    Province &rarr; City or Municipality
+                    &rarr; Barangay &rarr; Complete Address.
+
+                </div>
+
+                <div class="information-note">
+
+                    <strong>Standalone documentation mode:</strong>
+
+                    This HTML document does not execute Flask
+                    or contact the application database.
+
+                    Open the running DAYEW ISKO application
+                    to demonstrate actual API requests.
 
                 </div>
 
@@ -2143,14 +2402,14 @@
             <div class="section-heading">
 
                 <span class="section-label">
-                    06 — SYSTEM PROTECTION
+                    06 &mdash; SYSTEM PROTECTION
                 </span>
 
                 <h2>Security Architecture</h2>
 
                 <p>
-                    Application security mechanisms and
-                    production deployment requirements.
+                    Implemented protection mechanisms
+                    and production security requirements.
                 </p>
 
             </div>
@@ -2173,8 +2432,30 @@
                     <h3>Role-Based Access</h3>
 
                     <p>
-                        Protected routes restrict access
-                        to administrative operations.
+                        Protected operations restrict access
+                        according to the authenticated role.
+                    </p>
+
+                </article>
+
+                <article class="panel security-card">
+
+                    <h3>CSRF Protection</h3>
+
+                    <p>
+                        State-changing requests use
+                        CSRF token validation.
+                    </p>
+
+                </article>
+
+                <article class="panel security-card">
+
+                    <h3>Session Security</h3>
+
+                    <p>
+                        Session cookie configuration
+                        supports protected user sessions.
                     </p>
 
                 </article>
@@ -2185,18 +2466,65 @@
 
                     <p>
                         SQL parameters are used for
-                        user-supplied values.
+                        user-supplied database values.
                     </p>
 
                 </article>
 
                 <article class="panel security-card">
 
-                    <h3>Input Validation</h3>
+                    <h3>Server-Side Validation</h3>
 
                     <p>
-                        Application values are checked
-                        on the server before saving.
+                        Application information is checked
+                        before persistent storage.
+                    </p>
+
+                </article>
+
+                <article class="panel security-card">
+
+                    <h3>Application Record Protection</h3>
+
+                    <p>
+                        Permanent application deletion
+                        is restricted through the REST API.
+                        Authorized deletion requests
+                        return HTTP 409.
+                    </p>
+
+                </article>
+
+                <article class="panel security-card">
+
+                    <h3>Committee Review Ownership</h3>
+
+                    <p>
+                        Application claiming supports
+                        individual review responsibility
+                        within the shared queue.
+                    </p>
+
+                </article>
+
+                <article class="panel security-card">
+
+                    <h3>Audit and Activity History</h3>
+
+                    <p>
+                        Workflow and decision records
+                        support accountability.
+                    </p>
+
+                </article>
+
+                <article class="panel security-card">
+
+                    <h3>External API Verification</h3>
+
+                    <p>
+                        HTTPS certificate verification
+                        uses the trusted certifi bundle.
                     </p>
 
                 </article>
@@ -2206,7 +2534,8 @@
                     <h3>Environment Variables</h3>
 
                     <p>
-                        Production secrets should be
+                        Private credentials and
+                        production secrets must be
                         configured outside source code.
                     </p>
 
@@ -2214,11 +2543,17 @@
 
                 <article class="panel security-card">
 
+                    <span class="status status-pending">
+                        Production Verification Required
+                    </span>
+
                     <h3>Secure Deployment</h3>
 
                     <p>
-                        Production hosting must use HTTPS
-                        and a strong application secret key.
+                        Production hosting requires HTTPS,
+                        strong secrets, appropriate account
+                        management and persistent storage
+                        for real applicant records.
                     </p>
 
                 </article>
@@ -2228,47 +2563,297 @@
         </section>
 
 
+        <!-- AUTOMATED TESTING -->
+
+        <section id="testing">
+
+            <div class="section-heading">
+
+                <span class="section-label">
+                    07 &mdash; SOFTWARE VERIFICATION
+                </span>
+
+                <h2>Automated Testing Results</h2>
+
+                <p>
+                    Verified local regression, unit
+                    and external API integration testing.
+                </p>
+
+            </div>
+
+            <div class="testing-grid">
+
+                <article class="panel testing-card">
+
+                    <h3>Complete Pytest Suite</h3>
+
+                    <strong>122/122</strong>
+
+                    <div class="test-bar"></div>
+
+                    <p>
+                        All tests passed.
+                    </p>
+
+                </article>
+
+                <article class="panel testing-card">
+
+                    <h3>Python Unittest</h3>
+
+                    <strong>15/15</strong>
+
+                    <div class="test-bar"></div>
+
+                    <p>
+                        All tests passed.
+                    </p>
+
+                </article>
+
+                <article class="panel testing-card">
+
+                    <h3>PSGC Integration</h3>
+
+                    <strong>29/29</strong>
+
+                    <div class="test-bar"></div>
+
+                    <p>
+                        All location service tests passed.
+                    </p>
+
+                </article>
+
+                <article class="panel testing-card">
+
+                    <h3>Barangay API Tests</h3>
+
+                    <strong>11/11</strong>
+
+                    <div class="test-bar"></div>
+
+                    <p>
+                        All dedicated barangay tests passed.
+                    </p>
+
+                </article>
+
+            </div>
+
+
+            <div class="table-wrapper panel">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th scope="col">Measurement</th>
+
+                            <th scope="col">Pre-redesign</th>
+
+                            <th scope="col">Engineered</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+
+                            <td>Pytest results</td>
+
+                            <td>78/78 passed</td>
+
+                            <td>122/122 passed</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <td>Python unittest</td>
+
+                            <td>15/15 passed</td>
+
+                            <td>15/15 passed</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <td>Positive validation test</td>
+
+                            <td>Passed</td>
+
+                            <td>Passed</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <td>Negative validation test</td>
+
+                            <td>Passed</td>
+
+                            <td>Passed</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <td>Invalid input test</td>
+
+                            <td>Passed</td>
+
+                            <td>Passed</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <td>Pipeline boundary test</td>
+
+                            <td>Passed</td>
+
+                            <td>Passed</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <td>Application deletion</td>
+
+                            <td>HTTP 204</td>
+
+                            <td>HTTP 409</td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <div class="information-note">
+
+                <strong>Test suite expansion:</strong>
+
+                The automated pytest test count increased
+                from 78 to 122 tests, a net increase
+                of 44 tests or 56.41%.
+
+                <p>
+                    Unittest and PSGC tests are included
+                    in the complete pytest suite and are
+                    not counted again as unique tests.
+                </p>
+
+            </div>
+
+            <div class="information-note">
+
+                <strong>Comparison baseline:</strong>
+
+                Comparative testing uses the preserved
+                pre-redesign Git commit
+                <code>9121d95</code>.
+
+                The snapshot has not been independently
+                verified as the first unreviewed
+                AI-generated draft.
+
+            </div>
+
+            <div class="information-note">
+
+                <strong>Verification limitations:</strong>
+
+                Automated testing does not independently
+                establish complete production security,
+                accessibility, performance improvement
+                or live external API availability.
+
+            </div>
+
+        </section>
+
+
         <!-- IMPLEMENTATION NOTES -->
 
-        <section class="notes">
+        <section>
 
-            <h2>Implementation and Deployment Notes</h2>
+            <div class="section-heading">
 
-            <ul>
+                <span class="section-label">
+                    08 &mdash; IMPLEMENTATION STATUS
+                </span>
 
-                <li>
-                    The inspected application implements
-                    applicant and administrator workflows.
-                </li>
+                <h2>Implementation and Deployment Notes</h2>
 
-                <li>
-                    Separate committee member and scholarship
-                    coordinator workflows require confirmation
-                    after role integration.
-                </li>
+            </div>
 
-                <li>
-                    Production hosting details and the public
-                    URL require deployment verification.
-                </li>
+            <article class="panel layer">
 
-                <li>
-                    Payment processing is not applicable to
-                    the current scholarship screening system.
-                </li>
+                <ul>
 
-                <li>
-                    Eligibility and ranking support authorized
-                    human review and decision-making.
-                </li>
+                    <li>
+                        Three primary system roles are implemented:
+                        applicant, committee member and
+                        scholarship coordinator.
+                    </li>
 
-                <li>
-                    This standalone documentation does not
-                    execute the Flask backend or access
-                    the application database.
-                </li>
+                    <li>
+                        Ten application database tables
+                        have been verified.
+                    </li>
 
-            </ul>
+                    <li>
+                        The shared committee review queue
+                        supports recommendations and
+                        coordinator return cycles.
+                    </li>
+
+                    <li>
+                        PSGC integration supports province,
+                        city or municipality, and barangay selection.
+                    </li>
+
+                    <li>
+                        Eligibility screening and ranking
+                        support human scholarship decisions.
+                    </li>
+
+                    <li>
+                        The latest complete local pytest suite
+                        passed all 122 tests.
+                    </li>
+
+                    <li>
+                        Production deployment and the public
+                        application URL remain subject
+                        to verification.
+                    </li>
+
+                    <li>
+                        Payment processing is not applicable
+                        to this system.
+                    </li>
+
+                    <li>
+                        This standalone document does not
+                        execute the Flask backend or
+                        access application database records.
+                    </li>
+
+                </ul>
+
+            </article>
 
         </section>
 
@@ -2283,7 +2868,7 @@
 
             <div>
 
-                <strong>DAYEWISKO</strong>
+                <strong>DAYEW ISKO</strong>
 
                 <p>
                     Every Potential Deserves Recognition
@@ -2294,20 +2879,18 @@
             <div>
 
                 <p>
-                    CS-05 · Scholarship Application Screening and Ranking
+                    CS-05 &middot; Scholarship Application
+                    Screening and Ranking
                 </p>
 
                 <p>
-                    ELEC4 · Academic Year 2026–2027
+                    ELEC4 &middot; Academic Year 2026&ndash;2027
                 </p>
 
             </div>
 
-            <a href="#top"
-               id="backToTop">
-
-                Back to top ↑
-
+            <a href="#top" id="backToTop">
+                Back to top &uarr;
             </a>
 
         </div>
@@ -2315,19 +2898,21 @@
     </footer>
 
 
-    <!-- THEME JAVASCRIPT -->
+    <!-- THEME MANAGEMENT -->
 
     <script>
 
         (function () {
 
+            "use strict";
+
             const root = document.documentElement;
 
-            const button = document.getElementById(
-                "themeToggle"
-            );
+            const button =
+                document.getElementById("themeToggle");
 
             const storageKey = "dayewisko-theme";
+
 
             function getSavedTheme() {
 
@@ -2343,6 +2928,7 @@
 
             }
 
+
             function saveTheme(theme) {
 
                 try {
@@ -2351,11 +2937,12 @@
 
                 } catch (error) {
 
-                    // Theme still works without local storage.
+                    // Theme remains functional without storage.
 
                 }
 
             }
+
 
             function applyTheme(theme) {
 
@@ -2376,6 +2963,7 @@
 
             }
 
+
             const savedTheme = getSavedTheme();
 
             const prefersDark = window.matchMedia(
@@ -2383,13 +2971,15 @@
             ).matches;
 
             const initialTheme =
-                savedTheme === "dark" || savedTheme === "light"
+                savedTheme === "dark" ||
+                savedTheme === "light"
                     ? savedTheme
                     : prefersDark
                         ? "dark"
                         : "light";
 
             applyTheme(initialTheme);
+
 
             button.addEventListener("click", function () {
 
@@ -2406,20 +2996,6 @@
                 saveTheme(nextTheme);
 
             });
-
-            document.getElementById("backToTop")
-                .addEventListener("click", function (event) {
-
-                    event.preventDefault();
-
-                    window.scrollTo({
-                        top: 0,
-                        behavior: window.matchMedia(
-                            "(prefers-reduced-motion: reduce)"
-                        ).matches ? "auto" : "smooth"
-                    });
-
-                });
 
         })();
 

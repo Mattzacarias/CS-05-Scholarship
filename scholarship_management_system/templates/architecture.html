@@ -1,18 +1,223 @@
+
 {% extends "base.html" %}
 
 {% block title %}System Architecture | DAYEWISKO{% endblock %}
 
 {% block content %}
 
+<style>
+/* ==========================================
+   DAYEW ISKO — ARCHITECTURE IMPROVEMENTS
+========================================== */
+
+.architecture-page .arch-runtime-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 16px;
+}
+
+.architecture-page .arch-runtime-panel {
+    height: 100%;
+    min-width: 0;
+}
+
+.architecture-page .arch-runtime-header {
+    min-height: 105px;
+    align-items: center;
+}
+
+.architecture-page .arch-runtime-list {
+    margin-bottom: 0;
+}
+
+.architecture-page .arch-data-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.architecture-page .arch-component {
+    min-width: 0;
+}
+
+.architecture-page .arch-component h4,
+.architecture-page .arch-component p {
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+
+.architecture-page .arch-backend-branches {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr)
+                           minmax(0, 1fr);
+    gap: 20px;
+    margin-top: 8px;
+}
+
+.architecture-page .arch-branch {
+    min-width: 0;
+}
+
+.architecture-page .arch-branch .arch-layer {
+    height: auto;
+}
+
+.architecture-page .arch-branch .arch-component-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.architecture-page .arch-branch .arch-connector {
+    min-height: 78px;
+}
+
+.architecture-page .arch-branch .arch-connector span {
+    text-align: center;
+}
+
+.architecture-page .arch-endpoint-list {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.architecture-page .arch-endpoint-row {
+    padding: 14px;
+    background: #f3f6f7;
+    border: 1px solid #dce5ea;
+    border-radius: 9px;
+}
+
+.architecture-page .arch-endpoint-row .arch-api-endpoint {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+
+.architecture-page .arch-endpoint-row p {
+    margin: 8px 0 0;
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+.architecture-page .arch-endpoint-row code {
+    overflow-wrap: anywhere;
+}
+
+.architecture-page .arch-workflow-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 18px;
+    margin-top: 20px;
+    background: #e5f2ef;
+    border: 1px solid #d6e9e5;
+    border-radius: 10px;
+    color: #185e5c;
+}
+
+.architecture-page .arch-workflow-note > i {
+    flex-shrink: 0;
+    font-size: 1.2rem;
+}
+
+.architecture-page .arch-workflow-note strong {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.architecture-page .arch-workflow-note p {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.7;
+}
+
+.architecture-page .arch-return-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 14px;
+    border: 1px dashed #d4a84f;
+    border-radius: 9px;
+    background: rgba(212, 168, 79, 0.09);
+    color: #946c21;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.architecture-page .arch-api-demo-title {
+    margin-top: 26px;
+    margin-bottom: 14px;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+/* ==========================================
+   DARK MODE
+========================================== */
+
+[data-bs-theme="dark"] .architecture-page .arch-endpoint-row {
+    background: #192a36;
+    border-color: #344854;
+}
+
+[data-bs-theme="dark"] .architecture-page .arch-endpoint-row p {
+    color: #a5b9ca;
+}
+
+[data-bs-theme="dark"] .architecture-page .arch-workflow-note {
+    background: #173c3d;
+    border-color: #2b5555;
+    color: #a7ded9;
+}
+
+[data-bs-theme="dark"] .architecture-page .arch-return-flow {
+    background: rgba(212, 168, 79, 0.10);
+    color: #edc873;
+    border-color: #987b41;
+}
+
+/* Smaller desktop window fallback */
+
+@media (max-width: 1199px) {
+
+    .architecture-page .arch-data-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .architecture-page .arch-runtime-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 991px) {
+
+    .architecture-page .arch-backend-branches,
+    .architecture-page .arch-runtime-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+}
+</style>
+
+
 <div class="container py-4 py-lg-5 architecture-page">
 
-    <!-- PAGE HEADER -->
+
+    <!-- =====================================
+         PAGE HEADER
+         ===================================== -->
 
     <section class="arch-hero">
 
         <span class="arch-eyebrow">
+
             <i class="bi bi-diagram-3 me-2"></i>
+
             CS-05 · TECHNICAL DOCUMENTATION
+
         </span>
 
         <h1>System Architecture</h1>
@@ -20,69 +225,103 @@
         <h2>DAYEWISKO Scholarship Management System</h2>
 
         <p>
-            DAYEWISKO is a web-based scholarship application
-            screening and ranking system that integrates a
-            responsive user interface, Python business logic,
-            structured data processing, SQLite storage,
+            DAYEWISKO is a web-based scholarship management
+            system that integrates role-based application
+            workflows, automated eligibility screening,
+            weighted ranking, committee evaluation,
+            coordinator decision-making, SQLite storage,
             and external geographic data services.
         </p>
 
         <div class="arch-hero-tags">
+
             <span>Python</span>
+
             <span>Flask</span>
+
             <span>SQLite</span>
+
             <span>REST API</span>
+
             <span>Bootstrap 5</span>
+
+            <span>PSGC API</span>
+
         </div>
 
     </section>
 
 
-    <!-- STATUS LEGEND -->
+    <!-- =====================================
+         COMPONENT STATUS LEGEND
+         ===================================== -->
 
     <section class="arch-legend-panel">
 
         <div class="arch-legend-heading">
+
             <i class="bi bi-info-circle"></i>
+
             <strong>Component Status Legend</strong>
+
         </div>
 
         <div class="arch-legend-grid">
 
             {% set legend = [
-                ('live', 'Live', 'Built and running'),
-                ('inactive', 'Inactive', 'Configured but not enabled'),
-                ('simulated', 'Simulated', 'Demonstration or mock service'),
-                ('planned', 'Planned', 'Not yet implemented'),
-                ('unverified', 'Unverified', 'Requires confirmation')
+
+                ('live', 'Live',
+                 'Implemented in the application'),
+
+                ('inactive', 'Inactive',
+                 'Configured but not enabled'),
+
+                ('simulated', 'Simulated',
+                 'Demonstration or mock service'),
+
+                ('planned', 'Planned',
+                 'Not yet implemented'),
+
+                ('unverified', 'Unverified',
+                 'Requires confirmation')
+
             ] %}
 
             {% for key, name, description in legend %}
 
-            <div class="arch-legend-item">
+                <div class="arch-legend-item">
 
-                <span class="arch-dot arch-dot-{{ key }}"></span>
+                    <span class="arch-dot arch-dot-{{ key }}"></span>
 
-                <div>
-                    <strong>{{ name }}</strong>
-                    <small>{{ description }}</small>
+                    <div>
+
+                        <strong>{{ name }}</strong>
+
+                        <small>{{ description }}</small>
+
+                    </div>
+
                 </div>
-
-            </div>
 
             {% endfor %}
 
         </div>
 
         <p class="arch-caption mt-3 mb-0">
-            Live component labels refer to the implemented
-            application, not confirmation of public deployment.
+
+            Live component labels describe implemented
+            application functionality. They do not indicate
+            continuous health monitoring or confirmation
+            of public deployment.
+
         </p>
 
     </section>
 
 
-    <!-- LAYERED ARCHITECTURE -->
+    <!-- =====================================
+         01 — LAYERED SYSTEM ARCHITECTURE
+         ===================================== -->
 
     <div class="arch-section-heading">
 
@@ -99,109 +338,205 @@
 
 
     {% set layers = [
+
         (
             '01',
             'Users',
             'bi-people',
             'Individuals who interact with the scholarship system.',
             [
-                ('Applicant', 'bi-person',
-                 'Submit applications and monitor results.', 'live'),
 
-                ('Administrator', 'bi-person-badge',
-                 'Review applications, manage criteria and record decisions.', 'live')
+                (
+                    'Applicant',
+                    'bi-person',
+                    'Submit applications, update permitted information and monitor scholarship status.',
+                    'live'
+                ),
+
+                (
+                    'Committee Member',
+                    'bi-clipboard-check',
+                    'Claim applications from the shared queue, perform evaluations and submit recommendations.',
+                    'live'
+                ),
+
+                (
+                    'Scholarship Coordinator',
+                    'bi-person-badge',
+                    'Manage criteria, review committee recommendations and finalize scholarship decisions.',
+                    'live'
+                )
+
             ],
+
             'Browser requests and responses'
         ),
+
+
         (
             '02',
             'Hosting and Delivery',
             'bi-cloud',
             'Application hosting and delivery of web resources.',
             [
-                ('Local Flask Server', 'bi-pc-display',
-                 'Runs the application during development.', 'live'),
 
-                ('Production Hosting', 'bi-cloud-upload',
-                 'Public hosting platform and production URL.', 'unverified'),
+                (
+                    'Local Flask Server',
+                    'bi-pc-display',
+                    'Runs the application during local development and testing.',
+                    'live'
+                ),
 
-                ('Static Assets', 'bi-folder2-open',
-                 'CSS, JavaScript and Bootstrap resources.', 'live')
+                (
+                    'Production Hosting',
+                    'bi-cloud-upload',
+                    'Public hosting platform and production application URL.',
+                    'unverified'
+                ),
+
+                (
+                    'Static Assets',
+                    'bi-folder2-open',
+                    'CSS, JavaScript, Bootstrap resources and branding assets.',
+                    'live'
+                )
+
             ],
+
             'HTTP / HTTPS · HTML · Static assets'
         ),
+
+
         (
             '03',
             'Frontend Layer',
             'bi-window',
-            'Responsive pages and browser-side interactions.',
+            'Role-based interfaces and browser-side interactions.',
             [
-                ('Public Pages', 'bi-house',
-                 'Landing page, login, registration and user guide.', 'live'),
 
-                ('Applicant Portal', 'bi-person-workspace',
-                 'Application form, dashboard and status tracking.', 'live'),
+                (
+                    'Public Pages',
+                    'bi-house',
+                    'Landing page, login, registration and application guide.',
+                    'live'
+                ),
 
-                ('Management Portal', 'bi-grid',
-                 'Dashboard, applications, rankings, settings and audit trail.', 'live'),
+                (
+                    'Applicant Portal',
+                    'bi-person-workspace',
+                    'Application form, eligibility result, dashboard and application progress tracking.',
+                    'live'
+                ),
 
-                ('UI Technologies', 'bi-code-slash',
-                 'HTML5, Jinja2, Bootstrap 5, CSS and JavaScript.', 'live')
+                (
+                    'Committee Portal',
+                    'bi-clipboard-check',
+                    'Shared review queue, claimed applications and recommendation submission.',
+                    'live'
+                ),
+
+                (
+                    'Coordinator Portal',
+                    'bi-shield-check',
+                    'Application management, final decisions, rankings and scholarship criteria.',
+                    'live'
+                ),
+
+                (
+                    'System Monitoring',
+                    'bi-activity',
+                    'Processing pipeline, screening overview and audit trail, subject to access permissions.',
+                    'live'
+                ),
+
+                (
+                    'UI Technologies',
+                    'bi-code-slash',
+                    'HTML5, Jinja2, Bootstrap 5, CSS and JavaScript.',
+                    'live'
+                )
+
             ],
+
             'Form submissions · REST requests · JSON'
         ),
+
+
         (
             '04',
             'Python Backend',
             'bi-cpu',
-            'Application services, security and business logic.',
+            'Application services, security and scholarship business logic.',
             [
-                ('Flask Application', 'bi-filetype-py',
-                 'Handles routes and server-side responses.', 'live'),
 
-                ('Authentication', 'bi-shield-lock',
-                 'Session management, password hashing and role checks.', 'live'),
+                (
+                    'Flask Application',
+                    'bi-filetype-py',
+                    'Handles application routes, requests and server-side responses.',
+                    'live'
+                ),
 
-                ('Validation Service', 'bi-clipboard-check',
-                 'Checks required application fields and valid values.', 'live'),
+                (
+                    'Authentication',
+                    'bi-shield-lock',
+                    'Manages sessions, password hashing and role-based access checks.',
+                    'live'
+                ),
 
-                ('Scoring and Ranking', 'bi-bar-chart',
-                 'Evaluates eligibility and calculates weighted scores.', 'live'),
+                (
+                    'Validation Service',
+                    'bi-clipboard-check',
+                    'Checks required application fields and valid data ranges.',
+                    'live'
+                ),
 
-                ('REST API', 'bi-braces',
-                 'Provides JSON responses and pipeline execution.', 'live'),
+                (
+                    'Scoring and Ranking',
+                    'bi-bar-chart',
+                    'Evaluates scholarship eligibility and calculates weighted scores.',
+                    'live'
+                ),
 
-                ('Processing Pipeline', 'bi-diagram-3',
-                 'Executes the six-stage data processing workflow.', 'live')
+                (
+                    'Committee Review',
+                    'bi-people',
+                    'Supports shared queue claiming, releasing, evaluation and recommendations.',
+                    'live'
+                ),
+
+                (
+                    'Coordinator Decisions',
+                    'bi-check2-square',
+                    'Supports final approval, rejection and return to the committee queue.',
+                    'live'
+                ),
+
+                (
+                    'REST API',
+                    'bi-braces',
+                    'Provides JSON responses for geographic data and processing operations.',
+                    'live'
+                ),
+
+                (
+                    'Processing Pipeline',
+                    'bi-diagram-3',
+                    'Executes the six-stage scholarship data processing workflow.',
+                    'live'
+                ),
+
+                (
+                    'PSGC Service',
+                    'bi-geo-alt',
+                    'Retrieves geographic location data through secure server-side API requests.',
+                    'live'
+                )
+
             ],
-            'Parameterized SQL queries · Read and write operations'
-        ),
-        (
-            '05',
-            'Data Layer',
-            'bi-database',
-            'Persistent storage using the SQLite database.',
-            [
-                ('users', 'bi-people',
-                 'User accounts and authentication records.', 'live'),
 
-                ('applications', 'bi-file-earmark-text',
-                 'Applicant information and application status.', 'live'),
-
-                ('scholarship_settings', 'bi-sliders',
-                 'Eligibility criteria and scoring weights.', 'live'),
-
-                ('audit_logs', 'bi-clock-history',
-                 'Recorded decisions and administrative activity.', 'live'),
-
-                ('pipeline_runs', 'bi-activity',
-                 'Pipeline execution status and run information.', 'live'),
-
-                ('pipeline_results', 'bi-table',
-                 'Stored processing and ranking results.', 'live')
-            ],
             ''
         )
+
     ] %}
 
 
@@ -209,189 +544,394 @@
 
         {% for number, title, icon, description, components, connector in layers %}
 
-        <article class="arch-layer">
+            <article class="arch-layer">
 
-            <header class="arch-layer-header">
+                <header class="arch-layer-header">
 
-                <div class="arch-layer-icon">
-                    <i class="bi {{ icon }}"></i>
-                </div>
+                    <div class="arch-layer-icon">
 
-                <div>
-                    <span class="arch-layer-number">
-                        LAYER {{ number }}
-                    </span>
-
-                    <h3>{{ title }}</h3>
-
-                    <p>{{ description }}</p>
-                </div>
-
-            </header>
-
-            <div class="arch-component-grid">
-
-                {% for name, component_icon, detail, status in components %}
-
-                <div class="arch-component">
-
-                    <div class="arch-component-top">
-
-                        <i class="bi {{ component_icon }}"></i>
-
-                        <span class="arch-status arch-status-{{ status }}">
-                            <span class="arch-dot arch-dot-{{ status }}"></span>
-                            {{ status|title }}
-                        </span>
+                        <i class="bi {{ icon }}"></i>
 
                     </div>
 
-                    <h4>{{ name }}</h4>
+                    <div>
 
-                    <p>{{ detail }}</p>
+                        <span class="arch-layer-number">
+
+                            LAYER {{ number }}
+
+                        </span>
+
+                        <h3>{{ title }}</h3>
+
+                        <p>{{ description }}</p>
+
+                    </div>
+
+                </header>
+
+
+                <div class="arch-component-grid">
+
+                    {% for name, component_icon, detail, status in components %}
+
+                        <div class="arch-component">
+
+                            <div class="arch-component-top">
+
+                                <i class="bi {{ component_icon }}"></i>
+
+                                <span class="arch-status arch-status-{{ status }}">
+
+                                    <span class="arch-dot arch-dot-{{ status }}"></span>
+
+                                    {{ status|title }}
+
+                                </span>
+
+                            </div>
+
+                            <h4>{{ name }}</h4>
+
+                            <p>{{ detail }}</p>
+
+                        </div>
+
+                    {% endfor %}
 
                 </div>
 
-                {% endfor %}
+            </article>
 
-            </div>
 
-        </article>
+            {% if connector %}
 
-        {% if connector %}
+                <div class="arch-connector">
 
-        <div class="arch-connector">
+                    <div class="arch-connector-line"></div>
 
-            <div class="arch-connector-line"></div>
+                    <span>{{ connector }}</span>
 
-            <span>{{ connector }}</span>
+                    <i class="bi bi-arrow-down-up"></i>
 
-            <i class="bi bi-arrow-down-up"></i>
+                    <div class="arch-connector-line"></div>
 
-            <div class="arch-connector-line"></div>
+                </div>
 
-        </div>
-
-        {% endif %}
+            {% endif %}
 
         {% endfor %}
 
 
-        <!-- EXTERNAL API CONNECTION -->
+        <!-- =====================================
+             BACKEND CONNECTION BRANCHES
 
-        <div class="arch-connector">
+             SQLite and PSGC communicate separately
+             with the Python backend.
+             ===================================== -->
 
-            <div class="arch-connector-line"></div>
-
-            <span>Separate integration through Python backend</span>
-
-            <i class="bi bi-arrow-down-up"></i>
-
-            <div class="arch-connector-line"></div>
-
-        </div>
+        <div class="arch-backend-branches">
 
 
-        <!-- EXTERNAL API LAYER -->
+            <!-- DATA CONNECTION -->
 
-        <article class="arch-layer">
+            <div class="arch-branch">
 
-            <header class="arch-layer-header">
+                <div class="arch-connector">
 
-                <div class="arch-layer-icon">
-                    <i class="bi bi-globe"></i>
-                </div>
+                    <div class="arch-connector-line"></div>
 
-                <div>
-                    <span class="arch-layer-number">
-                        LAYER 06
+                    <span>
+
+                        Parameterized SQL queries · Read and write
+
                     </span>
 
-                    <h3>External APIs and Services</h3>
+                    <i class="bi bi-arrow-down-up"></i>
 
-                    <p>
-                        External geographic information
-                        accessed through the backend.
-                    </p>
+                    <div class="arch-connector-line"></div>
+
                 </div>
 
-            </header>
 
-            <div class="arch-component-grid">
+                <!-- LAYER 05 — DATA LAYER -->
 
-                <div class="arch-component">
+                <article class="arch-layer">
 
-                    <div class="arch-component-top">
+                    <header class="arch-layer-header">
 
-                        <i class="bi bi-geo-alt"></i>
+                        <div class="arch-layer-icon">
 
-                        <span class="arch-status arch-status-live">
-                            <span class="arch-dot arch-dot-live"></span>
-                            Implemented
+                            <i class="bi bi-database"></i>
+
+                        </div>
+
+                        <div>
+
+                            <span class="arch-layer-number">
+
+                                LAYER 05
+
+                            </span>
+
+                            <h3>Data Layer</h3>
+
+                            <p>
+    Persistent storage of system records
+    across ten application database tables.
+</p>
+
+                        </div>
+
+                    </header>
+
+
+                    {% set database_tables = [
+
+                        (
+                            'users',
+                            'bi-people',
+                            'User accounts, authentication information and assigned roles.'
+                        ),
+
+                        (
+                            'applications',
+                            'bi-file-earmark-text',
+                            'Applicant information, eligibility and application status.'
+                        ),
+
+                        (
+                            'committee_reviews',
+                            'bi-clipboard-check',
+                            'Committee evaluations, recommendations and review cycles.'
+                        ),
+
+                        (
+                            'final_decisions',
+                            'bi-check2-square',
+                            'Coordinator decisions and decision history.'
+                        ),
+
+                        (
+                            'scholarship_settings',
+                            'bi-sliders',
+                            'Configured eligibility criteria and scoring weights.'
+                        ),
+
+                        (
+                            'audit_logs',
+                            'bi-clock-history',
+                            'Recorded system activities and workflow events.'
+                        ),
+
+                        (
+                            'pipeline_runs',
+                            'bi-activity',
+                            'Pipeline execution status and run information.'
+                        ),
+
+                       (
+    'pipeline_results',
+    'bi-table',
+    'Stored processing and ranking results.'
+),
+
+(
+    'committee_conflicts',
+    'bi-shield-exclamation',
+    'Committee conflict-of-interest declarations.'
+),
+
+(
+    'activity_logs',
+    'bi-clock-history',
+    'Recorded user activities and workflow history.'
+)
+
+] %}
+
+                    ] %}
+
+
+                    <div class="arch-component-grid">
+
+                        {% for name, icon, description in database_tables %}
+
+                            <div class="arch-component">
+
+                                <div class="arch-component-top">
+
+                                    <i class="bi {{ icon }}"></i>
+
+                                    <span class="arch-status arch-status-live">
+
+                                        <span class="arch-dot arch-dot-live"></span>
+
+                                        Live
+
+                                    </span>
+
+                                </div>
+
+                                <h4>{{ name }}</h4>
+
+                                <p>{{ description }}</p>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </article>
+
+            </div>
+
+
+            <!-- EXTERNAL API CONNECTION -->
+
+            <div class="arch-branch">
+
+                <div class="arch-connector">
+
+                    <div class="arch-connector-line"></div>
+
+                    <span>
+
+                        Verified HTTPS requests · JSON responses
+
+                    </span>
+
+                    <i class="bi bi-arrow-down-up"></i>
+
+                    <div class="arch-connector-line"></div>
+
+                </div>
+
+
+                <!-- LAYER 06 — EXTERNAL SERVICES -->
+
+                <article class="arch-layer">
+
+                    <header class="arch-layer-header">
+
+                        <div class="arch-layer-icon">
+
+                            <i class="bi bi-globe"></i>
+
+                        </div>
+
+                        <div>
+
+                            <span class="arch-layer-number">
+
+                                LAYER 06
+
+                            </span>
+
+                            <h3>External APIs and Services</h3>
+
+                            <p>
+
+                                Geographic information accessed
+                                through the Python backend.
+
+                            </p>
+
+                        </div>
+
+                    </header>
+
+
+                    {% set external_services = [
+
+                        (
+                            'PSGC API',
+                            'bi-globe',
+                            'Retrieves Philippine regions, provinces, cities, municipalities and barangays.'
+                        ),
+
+                        (
+                            'Secure API Integration',
+                            'bi-shield-lock',
+                            'Uses HTTPS with SSL certificate verification and the certifi certificate bundle.'
+                        ),
+
+                        (
+                            'Location Directory',
+                            'bi-geo-alt',
+                            'Supports dependent province, city or municipality, and barangay dropdowns.'
+                        ),
+
+                        (
+                            'Service Reliability',
+                            'bi-arrow-repeat',
+                            'Uses request timeouts, in-memory caching, retry feedback and manual address fallback.'
+                        )
+
+                    ] %}
+
+
+                    <div class="arch-component-grid">
+
+                        {% for name, icon, description in external_services %}
+
+                            <div class="arch-component">
+
+                                <div class="arch-component-top">
+
+                                    <i class="bi {{ icon }}"></i>
+
+                                    <span class="arch-status arch-status-live">
+
+                                        <span class="arch-dot arch-dot-live"></span>
+
+                                        Live
+
+                                    </span>
+
+                                </div>
+
+                                <h4>{{ name }}</h4>
+
+                                <p>{{ description }}</p>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+
+                    <div class="arch-integration-note">
+
+                        <i class="bi bi-info-circle"></i>
+
+                        <span>
+
+                            The Python backend communicates
+                            directly with the external PSGC API.
+
+                            SQLite stores application records
+                            and does not directly request
+                            external geographic information.
+
                         </span>
 
                     </div>
 
-                    <h4>PSGC API</h4>
-
-                    <p>
-                        Retrieves Philippine administrative
-                        region information.
-                    </p>
-
-                </div>
-
-                <div class="arch-component">
-
-                    <div class="arch-component-top">
-                        <i class="bi bi-arrow-left-right"></i>
-                    </div>
-
-                    <h4>Backend API Integration</h4>
-
-                    <p>
-                        Server-side requests with timeout,
-                        caching and error handling.
-                    </p>
-
-                </div>
-
-                <div class="arch-component">
-
-                    <div class="arch-component-top">
-                        <i class="bi bi-credit-card"></i>
-                    </div>
-
-                    <h4>Payment Provider</h4>
-
-                    <p>
-                        Not applicable. The system does not
-                        collect scholarship application payments.
-                    </p>
-
-                </div>
+                </article>
 
             </div>
 
-            <div class="arch-integration-note">
-
-                <i class="bi bi-info-circle"></i>
-
-                <span>
-                    The Python backend communicates with the
-                    PSGC API through HTTP requests and JSON
-                    responses. SQLite does not directly call
-                    the external API.
-                </span>
-
-            </div>
-
-        </article>
+        </div>
 
     </div>
 
 
-    <!-- BUILD AND DEPLOYMENT -->
+    <!-- =====================================
+         02 — BUILD AND DEPLOYMENT PIPELINE
+         ===================================== -->
 
     <div class="arch-section-heading">
 
@@ -400,28 +940,48 @@
         <h2>Build and Deployment Pipeline</h2>
 
         <p>
+
             From local development to the production website.
+
         </p>
 
     </div>
 
 
     {% set deployment = [
-        ('Local Development', 'bi-laptop',
-         'Python virtual environment and Flask development server.',
-         'live', 'Live'),
 
-        ('GitHub Repository', 'bi-github',
-         'Version control, feature branches and collaboration.',
-         'live', 'Live'),
+        (
+            'Local Development',
+            'bi-laptop',
+            'Python virtual environment, Flask development server and local testing.',
+            'live',
+            'Live'
+        ),
 
-        ('Build and Deploy', 'bi-box-seam',
-         'Install dependencies and deploy the Flask application.',
-         'unverified', 'Unverified'),
+        (
+            'GitHub Repository',
+            'bi-github',
+            'Version control, feature branches, pull requests and team collaboration.',
+            'live',
+            'Live'
+        ),
 
-        ('Production Website', 'bi-globe',
-         'Public application URL served through production hosting.',
-         'unverified', 'Unverified')
+        (
+            'Build and Deploy',
+            'bi-box-seam',
+            'Install project dependencies and deploy the Flask application.',
+            'unverified',
+            'Unverified'
+        ),
+
+        (
+            'Production Website',
+            'bi-globe',
+            'Public application URL served through production hosting.',
+            'unverified',
+            'Unverified'
+        )
+
     ] %}
 
 
@@ -429,35 +989,46 @@
 
         {% for name, icon, description, status, label in deployment %}
 
-        <article class="arch-flow-card">
+            <article class="arch-flow-card">
 
-            <div class="arch-flow-top">
+                <div class="arch-flow-top">
 
-                <span>STEP {{ '%02d'|format(loop.index) }}</span>
+                    <span>
 
-                <span class="arch-status arch-status-{{ status }}">
-                    <span class="arch-dot arch-dot-{{ status }}"></span>
-                    {{ label }}
-                </span>
+                        STEP {{ '%02d'|format(loop.index) }}
 
-            </div>
+                    </span>
 
-            <div class="arch-flow-icon">
-                <i class="bi {{ icon }}"></i>
-            </div>
+                    <span class="arch-status arch-status-{{ status }}">
 
-            <h3>{{ name }}</h3>
+                        <span class="arch-dot arch-dot-{{ status }}"></span>
 
-            <p>{{ description }}</p>
+                        {{ label }}
 
-        </article>
+                    </span>
+
+                </div>
+
+                <div class="arch-flow-icon">
+
+                    <i class="bi {{ icon }}"></i>
+
+                </div>
+
+                <h3>{{ name }}</h3>
+
+                <p>{{ description }}</p>
+
+            </article>
 
         {% endfor %}
 
     </div>
 
 
-    <!-- PROCESSING PIPELINE -->
+    <!-- =====================================
+         03 — SCHOLARSHIP PROCESSING PIPELINE
+         ===================================== -->
 
     <div class="arch-section-heading">
 
@@ -466,31 +1037,54 @@
         <h2>Scholarship Processing Pipeline</h2>
 
         <p>
+
             The six sequential stages used to transform
-            application records into processed results.
+            application records into processed screening
+            and ranking results.
+
         </p>
 
     </div>
 
 
     {% set processing = [
-        ('Acquire', 'bi-cloud-download',
-         'Retrieve scholarship application records.'),
 
-        ('Validate', 'bi-shield-check',
-         'Check required fields and valid data ranges.'),
+        (
+            'Acquire',
+            'bi-cloud-download',
+            'Retrieve scholarship application records.'
+        ),
 
-        ('Clean / Preprocess', 'bi-funnel',
-         'Standardize information and remove duplicates.'),
+        (
+            'Validate',
+            'bi-shield-check',
+            'Check required fields and valid data ranges.'
+        ),
 
-        ('Process (Business Logic)', 'bi-cpu',
-         'Evaluate eligibility, scores and rankings.'),
+        (
+            'Clean / Preprocess',
+            'bi-funnel',
+            'Standardize information and remove duplicates.'
+        ),
 
-        ('Store', 'bi-database',
-         'Save processing results and execution logs.'),
+        (
+            'Process (Business Logic)',
+            'bi-cpu',
+            'Evaluate eligibility, weighted scores and rankings.'
+        ),
 
-        ('Serve and Visualize', 'bi-display',
-         'Provide rankings and dashboard results.')
+        (
+            'Store',
+            'bi-database',
+            'Save processing results and execution logs.'
+        ),
+
+        (
+            'Serve and Visualize',
+            'bi-display',
+            'Provide rankings, screening results and dashboard information.'
+        )
+
     ] %}
 
 
@@ -498,47 +1092,83 @@
 
         {% for name, icon, description in processing %}
 
-        <article class="arch-flow-card arch-processing-card">
+            <article class="arch-flow-card arch-processing-card">
 
-            <div class="arch-flow-top">
+                <div class="arch-flow-top">
 
-                <span>STAGE {{ '%02d'|format(loop.index) }}</span>
+                    <span>
 
-            </div>
+                        STAGE {{ '%02d'|format(loop.index) }}
 
-            <div class="arch-flow-icon">
-                <i class="bi {{ icon }}"></i>
-            </div>
+                    </span>
 
-            <h3>{{ name }}</h3>
+                </div>
 
-            <p>{{ description }}</p>
+                <div class="arch-flow-icon">
 
-        </article>
+                    <i class="bi {{ icon }}"></i>
+
+                </div>
+
+                <h3>{{ name }}</h3>
+
+                <p>{{ description }}</p>
+
+            </article>
 
         {% endfor %}
 
     </div>
 
 
-    {% if g.user and g.user['role'] == 'admin' %}
+    <div class="arch-workflow-note">
 
-    <div class="arch-action-row">
+        <i class="bi bi-info-circle"></i>
 
-        <a href="{{ url_for('pipeline_page') }}"
-           class="btn btn-primary">
+        <div>
 
-            <i class="bi bi-activity me-2"></i>
-            View Pipeline Execution Results
+            <strong>
 
-        </a>
+                Automated Screening and Human Evaluation
+
+            </strong>
+
+            <p>
+
+                The processing pipeline evaluates eligibility
+                and calculates scholarship rankings. These
+                results support committee evaluation and
+                coordinator decision-making but do not
+                automatically approve scholarship applications.
+
+            </p>
+
+        </div>
 
     </div>
+
+
+    {% if g.user and g.user['role'] in ['admin', 'coordinator'] %}
+
+        <div class="arch-action-row">
+
+            <a href="{{ url_for('pipeline_page') }}"
+               class="btn btn-primary">
+
+                <i class="bi bi-activity me-2"></i>
+
+                View Pipeline Execution Results
+
+            </a>
+
+        </div>
 
     {% endif %}
 
 
-    <!-- KEY RUNTIME FLOWS -->
+    <!-- =====================================
+         04 — KEY RUNTIME FLOWS
+         ===================================== -->
 
     <div class="arch-section-heading">
 
@@ -547,101 +1177,200 @@
         <h2>Key Runtime Flows</h2>
 
         <p>
-            How the system handles its main user workflows.
+
+            The role-based workflows used to submit,
+            evaluate and finalize scholarship applications.
+
         </p>
 
     </div>
 
 
     {% set runtime_flows = [
+
         (
+
             'Scholarship Application Submission',
+
             'bi-file-earmark-text',
+
             'Applicant workflow',
+
             [
-                ('Authentication',
-                 'The applicant registers or signs in.'),
 
-                ('Application Form',
-                 'The applicant enters personal, academic and financial information.'),
+                (
+                    'Authentication',
+                    'The applicant registers an account or signs in.'
+                ),
 
-                ('Server Validation',
-                 'Flask validates the submitted application fields.'),
+                (
+                    'Application Form',
+                    'The applicant enters personal, academic and financial information.'
+                ),
 
-                ('Data Storage',
-                 'Valid application information is saved in SQLite.'),
+                (
+                    'Address Selection',
+                    'The applicant selects a province, municipality and barangay or manually enters a complete address.'
+                ),
 
-                ('Eligibility Evaluation',
-                 'The system evaluates the application using configured criteria.'),
+                (
+                    'Validation and Storage',
+                    'Flask validates the submitted information and saves valid records in SQLite.'
+                ),
 
-                ('Applicant Dashboard',
-                 'The applicant views the application status and eligibility result.')
+                (
+                    'Eligibility Screening',
+                    'The system evaluates the application using configured scholarship criteria.'
+                ),
+
+                (
+                    'Application Tracking',
+                    'The applicant monitors eligibility, review progress and the final scholarship decision.'
+                )
+
             ]
+
         ),
+
+
         (
-            'Application Review and Decision',
+
+            'Committee Application Evaluation',
+
             'bi-clipboard-check',
-            'Administrator workflow',
+
+            'Committee member workflow',
+
             [
-                ('Administrator Authentication',
-                 'An authorized administrator signs in.'),
 
-                ('Application Management',
-                 'The administrator opens the submitted application records.'),
+                (
+                    'Committee Authentication',
+                    'An authorized committee member signs in.'
+                ),
 
-                ('Eligibility and Ranking',
-                 'The system presents evaluation results and calculated scores.'),
+                (
+                    'Shared Review Queue',
+                    'The committee member opens available scholarship applications.'
+                ),
 
-                ('Application Review',
-                 'The administrator examines the application details.'),
+                (
+                    'Claim Application',
+                    'The committee member claims an application for evaluation.'
+                ),
 
-                ('Decision Recording',
-                 'The administrator records a decision and written comments.'),
+                (
+                    'Application Evaluation',
+                    'The committee member reviews applicant information, eligibility and relevant requirements.'
+                ),
 
-                ('Status and Audit Update',
-                 'The decision is stored and becomes available in the relevant records.')
+                (
+                    'Submit Recommendation',
+                    'The committee member records evaluation remarks and a recommendation.'
+                ),
+
+                (
+                    'Coordinator Review',
+                    'The submitted evaluation becomes available for the scholarship coordinator.'
+                )
+
             ]
+
+        ),
+
+
+        (
+
+            'Final Scholarship Decision',
+
+            'bi-shield-check',
+
+            'Scholarship coordinator workflow',
+
+            [
+
+                (
+                    'Coordinator Authentication',
+                    'An authorized scholarship coordinator signs in.'
+                ),
+
+                (
+                    'Coordinator Review Queue',
+                    'The coordinator opens applications with submitted committee evaluations.'
+                ),
+
+                (
+                    'Review Evaluation',
+                    'The coordinator examines the application, eligibility, recommendation and review history.'
+                ),
+
+                (
+                    'Decision Assessment',
+                    'The coordinator determines whether to approve, reject or request another evaluation.'
+                ),
+
+                (
+                    'Record Decision',
+                    'Final decisions or return instructions are recorded with the appropriate remarks.'
+                ),
+
+                (
+                    'Status and Audit Update',
+                    'Application status and audit records are updated to reflect the coordinator action.'
+                )
+
+            ]
+
         )
+
     ] %}
 
 
-    <div class="row g-3">
+    <div class="arch-runtime-grid">
 
         {% for title, icon, subtitle, steps in runtime_flows %}
-
-        <div class="col-12 col-lg-6">
 
             <article class="arch-runtime-panel">
 
                 <header class="arch-runtime-header">
 
                     <div class="arch-layer-icon">
+
                         <i class="bi {{ icon }}"></i>
+
                     </div>
 
                     <div>
+
                         <span>{{ subtitle }}</span>
+
                         <h3>{{ title }}</h3>
+
                     </div>
 
                 </header>
+
 
                 <ol class="arch-runtime-list">
 
                     {% for name, description in steps %}
 
-                    <li>
+                        <li>
 
-                        <span class="arch-runtime-number">
-                            {{ '%02d'|format(loop.index) }}
-                        </span>
+                            <span class="arch-runtime-number">
 
-                        <div>
-                            <h4>{{ name }}</h4>
-                            <p>{{ description }}</p>
-                        </div>
+                                {{ '%02d'|format(loop.index) }}
 
-                    </li>
+                            </span>
+
+                            <div>
+
+                                <h4>{{ name }}</h4>
+
+                                <p>{{ description }}</p>
+
+                            </div>
+
+                        </li>
 
                     {% endfor %}
 
@@ -649,14 +1378,75 @@
 
             </article>
 
-        </div>
-
         {% endfor %}
 
     </div>
 
 
-    <!-- EXTERNAL API DEMONSTRATION -->
+    <!-- RETURN FOR RE-EVALUATION -->
+
+    <div class="arch-return-flow">
+
+        <i class="bi bi-arrow-repeat"></i>
+
+        <span>
+
+            Returned Application
+
+        </span>
+
+        <i class="bi bi-arrow-right"></i>
+
+        <span>
+
+            Shared Committee Queue
+
+        </span>
+
+        <i class="bi bi-arrow-right"></i>
+
+        <span>
+
+            New Review Cycle
+
+        </span>
+
+    </div>
+
+
+    <div class="arch-workflow-note">
+
+        <i class="bi bi-shield-check"></i>
+
+        <div>
+
+            <strong>
+
+                Separation of Review and Decision Responsibilities
+
+            </strong>
+
+            <p>
+
+                Committee members perform application
+                evaluations and submit recommendations.
+                The scholarship coordinator retains the
+                authority to issue the final approval or
+                rejection. Applications returned for
+                re-evaluation re-enter the shared committee
+                queue under a new review cycle while
+                preserving previous review records.
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         05 — EXTERNAL API INTEGRATION
+         ===================================== -->
 
     <div class="arch-section-heading">
 
@@ -665,8 +1455,11 @@
         <h2>PSGC API Integration</h2>
 
         <p>
-            Test the connection to the Philippine Standard
-            Geographic Code region data service.
+
+            Philippine Standard Geographic Code data supports
+            structured residential address selection through
+            the application's server-side API integration.
+
         </p>
 
     </div>
@@ -677,29 +1470,122 @@
         <div class="arch-api-header">
 
             <div class="arch-layer-icon">
+
                 <i class="bi bi-globe"></i>
+
             </div>
 
             <div>
 
-                <h3>Philippine Region Data</h3>
+                <h3>Geographic Data Endpoints</h3>
 
                 <p>
-                    Retrieve geographic region information
-                    through the system's REST endpoint.
+
+                    Internal REST endpoints used to retrieve
+                    Philippine geographic information.
+
                 </p>
 
             </div>
 
         </div>
 
-        <div class="arch-api-endpoint">
 
-            <span>GET</span>
+        {% set endpoints = [
 
-            <code>/api/psgc/regions</code>
+            (
+                '/api/psgc/regions',
+                'Retrieves Philippine administrative regions.'
+            ),
+
+            (
+                '/api/psgc/provinces',
+                'Retrieves provinces and the Metro Manila location entry.'
+            ),
+
+            (
+                '/api/psgc/provinces/<province_code>/cities',
+                'Retrieves cities and municipalities belonging to the selected province.'
+            ),
+
+            (
+                '/api/psgc/cities/<city_code>/barangays',
+                'Retrieves barangays belonging to the selected city or municipality.'
+            )
+
+        ] %}
+
+
+        <div class="arch-endpoint-list">
+
+            {% for endpoint, description in endpoints %}
+
+                <div class="arch-endpoint-row">
+
+                    <div class="arch-api-endpoint">
+
+                        <span>GET</span>
+
+                        <code>{{ endpoint }}</code>
+
+                    </div>
+
+                    <p>{{ description }}</p>
+
+                </div>
+
+            {% endfor %}
 
         </div>
+
+
+        <!-- ADDRESS PICKER WORKFLOW -->
+
+        <div class="arch-workflow-note">
+
+            <i class="bi bi-geo-alt"></i>
+
+            <div>
+
+                <strong>
+
+                    Cascading Address Selection
+
+                </strong>
+
+                <p>
+
+                    Province → City or Municipality → Barangay
+                    → Complete Residential Address.
+
+                    The location directory automatically
+                    generates a residential address while
+                    allowing manual address entry whenever
+                    the external service is unavailable.
+
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- LIVE API DEMONSTRATION -->
+
+        <h3 class="arch-api-demo-title">
+
+            Live Region API Demonstration
+
+        </h3>
+
+        <p class="arch-caption">
+
+            Test the region endpoint to verify that the
+            application can retrieve geographic data
+            through its backend integration.
+
+        </p>
+
 
         <button type="button"
                 class="btn btn-primary"
@@ -708,10 +1594,13 @@
             <i class="bi bi-cloud-download me-2"></i>
 
             <span id="regionButtonText">
+
                 Load Philippine Regions
+
             </span>
 
         </button>
+
 
         <div id="regionStatus"
              class="arch-api-feedback"
@@ -722,15 +1611,19 @@
 
         </div>
 
+
         <ul id="regionList"
             class="arch-region-grid"
             aria-label="Philippine regions">
+
         </ul>
 
     </article>
 
 
-    <!-- SECURITY -->
+    <!-- =====================================
+         06 — SECURITY ARCHITECTURE
+         ===================================== -->
 
     <div class="arch-section-heading">
 
@@ -739,31 +1632,90 @@
         <h2>Security Architecture</h2>
 
         <p>
-            Security mechanisms used to protect system data
-            and application workflows.
+
+            Security mechanisms and deployment requirements
+            used to protect system data, application
+            workflows and external integrations.
+
         </p>
 
     </div>
 
 
     {% set security = [
-        ('bi-key', 'Password Hashing',
-         'Passwords are stored as hashes rather than plain text.'),
 
-        ('bi-person-lock', 'Role-Based Access',
-         'Protected routes restrict administrative operations.'),
+        (
+            'bi-key',
+            'Password Hashing',
+            'Passwords are stored as hashes rather than plain text.'
+        ),
 
-        ('bi-database-lock', 'Parameterized Queries',
-         'Database queries use parameters for user-supplied values.'),
+        (
+            'bi-person-lock',
+            'Role-Based Access',
+            'Protected routes restrict operations according to authorized user roles.'
+        ),
 
-        ('bi-shield-check', 'Input Validation',
-         'Submitted application values are checked on the server.'),
+        (
+            'bi-database-lock',
+            'Parameterized Queries',
+            'Database queries use parameters for user-supplied values.'
+        ),
 
-        ('bi-file-lock', 'Environment Variables',
-         'Application secrets should be configured outside source code.'),
+        (
+            'bi-shield-check',
+            'Input Validation',
+            'Submitted application values are validated on the server.'
+        ),
 
-        ('bi-lock', 'Secure Deployment',
-         'Production hosting must use HTTPS and a strong secret key.')
+        (
+            'bi-shield-lock',
+            'CSRF Protection',
+            'Protected form submissions use tokens to prevent unauthorized cross-site requests.'
+        ),
+
+        (
+            'bi-cookie',
+            'Session Security',
+            'Session cookies use security configurations such as HttpOnly and SameSite.'
+        ),
+
+        (
+            'bi-person-check',
+            'Review Ownership',
+            'Committee review operations are restricted according to authorization and assigned ownership.'
+        ),
+
+        (
+            'bi-pencil-square',
+            'Application Editing Restrictions',
+            'Application modifications are restricted during protected review stages.'
+        ),
+
+        (
+            'bi-clock-history',
+            'Audit Logging',
+            'Evaluation, decision and system activity records support accountability.'
+        ),
+
+        (
+            'bi-lock-fill',
+            'SSL Certificate Verification',
+            'External PSGC requests use verified HTTPS connections and an updated certificate bundle.'
+        ),
+
+        (
+            'bi-file-lock',
+            'Environment Variables',
+            'Application secrets and deployment configurations should remain outside source code.'
+        ),
+
+        (
+            'bi-cloud-check',
+            'Secure Deployment',
+            'Production hosting requires HTTPS, a strong secret key and appropriate security configuration.'
+        )
+
     ] %}
 
 
@@ -771,61 +1723,127 @@
 
         {% for icon, name, description in security %}
 
-        <article class="arch-security-card">
+            <article class="arch-security-card">
 
-            <div class="arch-flow-icon">
-                <i class="bi {{ icon }}"></i>
-            </div>
+                <div class="arch-flow-icon">
 
-            <h3>{{ name }}</h3>
+                    <i class="bi {{ icon }}"></i>
 
-            <p>{{ description }}</p>
+                </div>
 
-        </article>
+                <h3>{{ name }}</h3>
+
+                <p>{{ description }}</p>
+
+            </article>
 
         {% endfor %}
 
     </div>
 
 
-    <!-- IMPLEMENTATION NOTES -->
+    <!-- =====================================
+         IMPLEMENTATION AND DEPLOYMENT NOTES
+         ===================================== -->
 
     <section class="arch-notes">
 
         <div class="arch-layer-icon">
+
             <i class="bi bi-info-circle"></i>
+
         </div>
 
         <div>
 
-            <h3>Implementation and Deployment Notes</h3>
+            <h3>
+
+                Implementation and Deployment Notes
+
+            </h3>
 
             <ul>
 
                 <li>
-                    The inspected application implements
-                    applicant and administrator workflows.
+
+                    The application implements separate
+                    Applicant, Committee Member and
+                    Scholarship Coordinator workflows.
+
                 </li>
 
                 <li>
-                    Separate committee member and scholarship
-                    coordinator workflows require confirmation
-                    after role integration.
+
+                    Committee members claim applications,
+                    perform evaluations and submit
+                    recommendations to the scholarship
+                    coordinator.
+
                 </li>
 
                 <li>
-                    Production hosting details and the public
-                    URL require deployment verification.
+
+                    The scholarship coordinator holds
+                    final approval and rejection authority
+                    and may return applications for
+                    another evaluation cycle.
+
                 </li>
 
                 <li>
+
+                    Automatic eligibility screening and
+                    weighted ranking support human review
+                    rather than automatic scholarship approval.
+
+                </li>
+
+                <li>
+
+                    Geographic address selection supports
+                    provinces, cities, municipalities and
+                    barangays through the PSGC API.
+
+                </li>
+
+                <li>
+
+                    External geographic requests use
+                    HTTPS certificate verification,
+                    caching, timeouts and error handling.
+
+                </li>
+
+                <li>
+
+                    Manual address entry remains available
+                    whenever the location directory
+                    cannot retrieve geographic information.
+
+                </li>
+
+                <li>
+
+                    Production hosting, persistent database
+                    storage and the public application URL
+                    require deployment verification.
+
+                </li>
+
+                <li>
+
+                    Final automated regression testing
+                    and security verification are required
+                    after implementation changes.
+
+                </li>
+
+                <li>
+
                     Payment processing is not applicable
-                    to the current scholarship screening system.
-                </li>
+                    because the scholarship system does
+                    not collect application payments.
 
-                <li>
-                    Eligibility and ranking support human
-                    review rather than automatic scholarship approval.
                 </li>
 
             </ul>
@@ -837,133 +1855,235 @@
 </div>
 
 
-<!-- EXTERNAL API JAVASCRIPT -->
+<!-- =====================================
+     EXTERNAL API JAVASCRIPT
+     ===================================== -->
 
 <script>
 (function () {
 
+    "use strict";
+
     const button = document.getElementById("loadRegions");
-    const buttonText = document.getElementById("regionButtonText");
+
+    const buttonText = document.getElementById(
+        "regionButtonText"
+    );
+
     const status = document.getElementById("regionStatus");
+
     const list = document.getElementById("regionList");
 
+
     if (!button || !buttonText || !status || !list) {
+
         return;
+
     }
+
+
+    /* API STATUS FEEDBACK */
 
     function showStatus(message, type) {
 
         status.className =
+
             "arch-api-feedback arch-feedback-" + type;
 
         status.textContent = message;
+
     }
+
+
+    /* LOAD PHILIPPINE REGIONS */
 
     button.addEventListener("click", async function () {
 
-        if (button.disabled) return;
+        if (button.disabled) {
+
+            return;
+
+        }
+
 
         button.disabled = true;
+
         button.setAttribute("aria-busy", "true");
 
         buttonText.textContent = "Loading regions...";
 
         list.replaceChildren();
 
+
         showStatus(
-            "Connecting to the region data service...",
+
+            "Connecting to the Philippine geographic data service...",
+
             "loading"
+
         );
+
+
+        const controller = new AbortController();
+
+        const timeout = setTimeout(function () {
+
+            controller.abort();
+
+        }, 30000);
+
 
         try {
 
-            const response = await fetch("/api/psgc/regions", {
-                method: "GET",
-                credentials: "same-origin",
-                headers: {
-                    "Accept": "application/json"
+            const response = await fetch(
+
+                "/api/psgc/regions",
+
+                {
+
+                    method: "GET",
+
+                    credentials: "same-origin",
+
+                    headers: {
+
+                        "Accept": "application/json"
+
+                    },
+
+                    signal: controller.signal
+
                 }
-            });
+
+            );
+
 
             const contentType =
+
                 response.headers.get("content-type") || "";
 
+
             if (!contentType.includes("application/json")) {
+
                 throw new Error(
+
                     "Unexpected response from the server."
+
                 );
+
             }
 
+
             const payload = await response.json();
+
 
             if (!response.ok) {
 
                 throw new Error(
+
                     payload.error ||
+
                     "The region service is unavailable."
+
                 );
 
             }
+
 
             if (!Array.isArray(payload.data)) {
 
                 throw new Error(
+
                     "Invalid region data received."
+
                 );
 
             }
+
 
             if (payload.data.length === 0) {
 
                 showStatus(
+
                     "No region records were returned.",
+
                     "loading"
+
                 );
 
                 return;
+
             }
 
+
             const fragment = document.createDocumentFragment();
+
 
             payload.data.forEach(function (region) {
 
                 const item = document.createElement("li");
 
+
                 const icon = document.createElement("i");
+
                 icon.className = "bi bi-geo-alt";
+
                 icon.setAttribute("aria-hidden", "true");
 
+
                 const name = document.createElement("span");
-                name.textContent = region.name || "Unnamed region";
+
+                name.textContent =
+
+                    region.name || "Unnamed region";
+
 
                 item.append(icon, name);
+
                 fragment.appendChild(item);
 
             });
 
+
             list.appendChild(fragment);
 
+
             showStatus(
+
                 "Successfully loaded " +
+
                 payload.data.length +
-                " regions through the PSGC integration.",
+
+                " Philippine regions through the PSGC integration.",
+
                 "success"
+
             );
+
 
         } catch (error) {
 
-            showStatus(
-                error.message ||
-                "Could not load regions. Please try again.",
-                "error"
-            );
+            const message = error.name === "AbortError"
+
+                ? "The request timed out. Please try again."
+
+                : error.message ||
+
+                  "Could not load regions. Please try again.";
+
+
+            showStatus(message, "error");
 
         } finally {
 
+            clearTimeout(timeout);
+
             button.disabled = false;
+
             button.removeAttribute("aria-busy");
 
             buttonText.textContent =
+
                 "Load Philippine Regions";
 
         }
