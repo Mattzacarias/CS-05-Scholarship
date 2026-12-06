@@ -9,6 +9,336 @@
 {% set total = logs|length %}
 {% set approved = logs|selectattr('decision', 'equalto', 'Approved')|list|length %}
 {% set rejected = logs|selectattr('decision', 'equalto', 'Rejected')|list|length %}
+{% set returned = logs|selectattr('decision', 'equalto', 'Returned')|list|length %}
+
+{% set role_labels = {
+    'applicant': 'Applicant',
+    'committee': 'Committee Member',
+    'admin': 'Scholarship Coordinator'
+} %}
+
+<style>
+/* ==========================================
+   DAYEW ISKO — AUDIT TRAIL IMPROVEMENTS
+========================================== */
+
+.audit-page .audit-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.audit-page .audit-stat-grid .management-stat {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 116px;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.audit-page .management-stat-content {
+    min-width: 0;
+}
+
+.audit-page .management-stat-icon.stat-yellow {
+    background: #fcf1d7;
+    color: #946b13;
+}
+
+.audit-page .audit-returned-value {
+    color: #946b13 !important;
+}
+
+.audit-page .audit-approved-value {
+    color: #147d7c !important;
+}
+
+.audit-page .audit-rejected-value {
+    color: #b91c1c !important;
+}
+
+/* ==========================================
+   FILTER TOOLBAR
+========================================== */
+
+.audit-page .audit-filter-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr)
+                           minmax(0, 1fr)
+                           auto;
+    gap: 14px;
+    align-items: end;
+}
+
+.audit-page .audit-filter-layout > div {
+    min-width: 0;
+}
+
+.audit-page .audit-filter-buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.audit-page .audit-filter-buttons .btn {
+    white-space: nowrap;
+    min-height: 42px;
+}
+
+.audit-page .audit-search {
+    position: relative;
+}
+
+.audit-page .audit-search > i {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    transform: translateY(-50%);
+    color: #718096;
+    pointer-events: none;
+}
+
+.audit-page .audit-search input {
+    padding-left: 38px;
+    min-height: 42px;
+}
+
+.audit-page .audit-filter-layout .form-select {
+    min-height: 42px;
+}
+
+.audit-page .audit-filter-layout .form-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+/* ==========================================
+   TABLE IMPROVEMENTS
+========================================== */
+
+.audit-page .audit-table {
+    width: 100%;
+}
+
+.audit-page .audit-table th {
+    white-space: nowrap;
+}
+
+.audit-page .audit-table td {
+    vertical-align: middle;
+}
+
+.audit-page .audit-table tr[hidden] {
+    display: none !important;
+}
+
+.audit-page .audit-comment {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.audit-page .audit-no-details {
+    color: #718096;
+    font-size: 0.82rem;
+    font-style: italic;
+}
+
+.audit-page .audit-results-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.audit-page .audit-result-note {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: #64748b;
+}
+
+.audit-page .audit-empty-state {
+    padding: 38px 20px;
+    text-align: center;
+}
+
+/* ==========================================
+   PAGINATION
+========================================== */
+
+.audit-page .audit-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 18px 20px;
+    border-top: 1px solid #dce5ea;
+}
+
+.audit-page .audit-pagination-info {
+    color: #64748b;
+    font-size: 0.83rem;
+    font-weight: 500;
+}
+
+.audit-page .audit-pagination-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.audit-page .audit-page-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid #dce5ea;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #103040;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background 0.2s,
+        color 0.2s,
+        border-color 0.2s;
+}
+
+.audit-page .audit-page-button:hover:not(:disabled) {
+    background: #e4f1ef;
+    border-color: #147d7c;
+    color: #147d7c;
+}
+
+.audit-page .audit-page-button.active,
+.audit-page .audit-page-button.active:hover {
+    background: #147d7c;
+    border-color: #147d7c;
+    color: #ffffff;
+}
+
+.audit-page .audit-page-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.audit-page .audit-page-button:focus-visible {
+    outline: 2px solid #d4a84f;
+    outline-offset: 2px;
+}
+
+.audit-page .audit-page-ellipsis {
+    padding: 0 5px;
+    color: #64748b;
+    font-size: 0.85rem;
+}
+
+/* ==========================================
+   BUTTON CONTRAST
+========================================== */
+
+.audit-page .btn-outline-primary:hover,
+.audit-page .btn-outline-primary:active {
+    color: #ffffff !important;
+}
+
+/* ==========================================
+   DARK MODE
+========================================== */
+
+[data-bs-theme="dark"] .audit-page .management-stat-icon.stat-yellow {
+    background: #493c20;
+    color: #e9bd61;
+}
+
+[data-bs-theme="dark"] .audit-page .audit-returned-value {
+    color: #e9bd61 !important;
+}
+
+[data-bs-theme="dark"] .audit-page .audit-approved-value {
+    color: #75d5bd !important;
+}
+
+[data-bs-theme="dark"] .audit-page .audit-rejected-value {
+    color: #ff9292 !important;
+}
+
+[data-bs-theme="dark"] .audit-page .audit-pagination {
+    border-color: #344854;
+}
+
+[data-bs-theme="dark"] .audit-page .audit-pagination-info,
+[data-bs-theme="dark"] .audit-page .audit-result-note,
+[data-bs-theme="dark"] .audit-page .audit-no-details,
+[data-bs-theme="dark"] .audit-page .audit-page-ellipsis {
+    color: #a5b9ca;
+}
+
+[data-bs-theme="dark"] .audit-page .audit-page-button {
+    background: #192a36;
+    border-color: #344854;
+    color: #dce7ef;
+}
+
+[data-bs-theme="dark"] .audit-page .audit-page-button:hover:not(:disabled) {
+    background: #23444b;
+    border-color: #147d7c;
+    color: #a2e4df;
+}
+
+[data-bs-theme="dark"] .audit-page .audit-page-button.active,
+[data-bs-theme="dark"] .audit-page .audit-page-button.active:hover {
+    background: #147d7c;
+    border-color: #147d7c;
+    color: #ffffff;
+}
+
+/* ==========================================
+   RESPONSIVE LAYOUT
+========================================== */
+
+@media (max-width: 1199px) {
+
+    .audit-page .audit-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .audit-page .audit-filter-layout {
+        grid-template-columns: minmax(0, 1fr)
+                               minmax(0, 1fr);
+    }
+
+    .audit-page .audit-filter-buttons {
+        grid-column: 1 / -1;
+    }
+
+}
+
+@media (max-width: 575px) {
+
+    .audit-page .audit-stat-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .audit-page .audit-filter-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .audit-page .audit-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+}
+</style>
 
 <section class="audit-page">
 
@@ -25,11 +355,11 @@
 
             <h1>Audit Trail</h1>
 
-          <p>
-    Monitor applicant, committee, and coordinator
-    activities, including scholarship decisions
-    and evaluation history.
-</p>
+            <p>
+                Monitor applicant, committee, and coordinator
+                activities, including scholarship decisions
+                and evaluation history.
+            </p>
 
         </div>
 
@@ -40,119 +370,125 @@
 
     </div>
 
+
     <!-- SYSTEM ACTIVITY STATISTICS -->
 
-{% set role_labels = {
-    'applicant': 'Applicant',
-    'committee': 'Committee Member',
-    'admin': 'Scholarship Coordinator'
-} %}
+    <div class="audit-stat-grid">
 
-<div class="row g-3 mb-4">
+        {% for key, title, icon, color in [
+            ('total', 'Total Activities', 'bi-activity', 'stat-blue'),
+            ('applicant', 'Applicant Activities', 'bi-mortarboard', 'stat-green'),
+            ('committee', 'Committee Activities', 'bi-clipboard-check', 'stat-blue'),
+            ('admin', 'Coordinator Activities', 'bi-shield-check', 'stat-green')
+        ] %}
 
-    {% for key, title, icon, color in [
-        ('total', 'Total Activities', 'bi-activity', 'stat-blue'),
-        ('applicant', 'Applicant Activities', 'bi-mortarboard', 'stat-green'),
-        ('committee', 'Committee Activities', 'bi-clipboard-check', 'stat-blue'),
-        ('admin', 'Coordinator Activities', 'bi-shield-check', 'stat-green')
-    ] %}
+        <article class="management-stat">
 
-        <div class="col-6 col-xl-3">
+            <div class="management-stat-icon {{ color }}">
+                <i class="bi {{ icon }}"></i>
+            </div>
 
-            <article class="management-stat">
+            <div class="management-stat-content">
 
-                <div class="management-stat-icon {{ color }}">
-                    <i class="bi {{ icon }}"></i>
-                </div>
+                <span>{{ title }}</span>
 
-                <div class="management-stat-content">
+                <strong>{{ stats[key] }}</strong>
 
-                    <span>{{ title }}</span>
+                <small>Recorded activities</small>
 
-                    <strong>{{ stats[key] }}</strong>
+            </div>
 
-                    <small>Recorded activities</small>
+        </article>
 
-                </div>
+        {% endfor %}
 
-            </article>
-
-        </div>
-
-    {% endfor %}
-
-</div>
+    </div>
 
 
-    <!-- SUMMARY CARDS -->
+    <!-- DECISION STATISTICS -->
 
-    <div class="row g-3 mb-4">
+    <div class="audit-stat-grid mb-4">
 
-        <div class="col-12 col-md-4">
+        <article class="management-stat">
 
-            <article class="management-stat">
+            <div class="management-stat-icon stat-blue">
+                <i class="bi bi-journal-text"></i>
+            </div>
 
-                <div class="management-stat-icon stat-blue">
-                    <i class="bi bi-journal-text"></i>
-                </div>
+            <div class="management-stat-content">
 
-                <div class="management-stat-content">
-                    <span>Total Decisions</span>
-                    <strong>{{ total }}</strong>
-                    <small>Recorded decisions</small>
-                </div>
+                <span>Total Decisions</span>
 
-            </article>
+                <strong>{{ total }}</strong>
 
-        </div>
+                <small>Recorded decisions</small>
 
-        <div class="col-6 col-md-4">
+            </div>
 
-            <article class="management-stat">
+        </article>
 
-                <div class="management-stat-icon stat-green">
-                    <i class="bi bi-check-circle"></i>
-                </div>
 
-                <div class="management-stat-content">
+        <article class="management-stat">
 
-                    <span>Approval Records</span>
+            <div class="management-stat-icon stat-green">
+                <i class="bi bi-check-circle"></i>
+            </div>
 
-                    <strong class="management-positive">
-                        {{ approved }}
-                    </strong>
+            <div class="management-stat-content">
 
-                    <small>Recorded approvals</small>
+                <span>Approval Records</span>
 
-                </div>
+                <strong class="audit-approved-value">
+                    {{ approved }}
+                </strong>
 
-            </article>
+                <small>Recorded approvals</small>
 
-        </div>
+            </div>
 
-        <div class="col-6 col-md-4">
+        </article>
 
-            <article class="management-stat">
 
-                <div class="management-stat-icon stat-red">
-                    <i class="bi bi-x-circle"></i>
-                </div>
+        <article class="management-stat">
 
-                <div class="management-stat-content">
+            <div class="management-stat-icon stat-red">
+                <i class="bi bi-x-circle"></i>
+            </div>
 
-                    <span>Rejection Records</span>
+            <div class="management-stat-content">
 
-                    <strong class="management-negative">
-                        {{ rejected }}
-                    </strong>
+                <span>Rejection Records</span>
 
-                    <small>Recorded rejections</small>
+                <strong class="audit-rejected-value">
+                    {{ rejected }}
+                </strong>
 
-                </div>
+                <small>Recorded rejections</small>
 
-            </article>
+            </div>
 
-        </div>
+        </article>
+
+
+        <article class="management-stat">
+
+            <div class="management-stat-icon stat-yellow">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </div>
+
+            <div class="management-stat-content">
+
+                <span>Returned Records</span>
+
+                <strong class="audit-returned-value">
+                    {{ returned }}
+                </strong>
+
+                <small>Returned to committee</small>
+
+            </div>
+
+        </article>
 
     </div>
 
@@ -180,136 +516,180 @@
 
     </div>
 
+
     <!-- SYSTEM ACTIVITY HISTORY -->
 
-<article class="audit-panel mb-4">
+    <article class="audit-panel mb-4">
 
-    <div class="audit-panel-header">
+        <div class="audit-panel-header">
 
-        <div class="audit-panel-icon">
-            <i class="bi bi-activity"></i>
-        </div>
+            <div class="audit-panel-icon">
+                <i class="bi bi-activity"></i>
+            </div>
 
-        <div>
+            <div>
 
-            <h2>System Activity History</h2>
+                <h2>System Activity History</h2>
 
-            <p>
-                Track applicant, committee, and
-                coordinator activities.
-            </p>
-
-        </div>
-
-    </div>
-
-    <!-- ROLE FILTER -->
-
-    <div class="audit-toolbar">
-
-        <form method="get"
-              action="{{ url_for('audit_trail') }}">
-
-            <div class="row g-3 align-items-end">
-
-                <div class="col-md-6">
-
-                    <label for="role" class="form-label">
-                        Filter by Role
-                    </label>
-
-                    <select name="role"
-                            id="role"
-                            class="form-select">
-
-                        <option value=""
-                            {% if not selected_role %}selected{% endif %}>
-                            All Roles
-                        </option>
-
-                        {% for key, label in role_labels.items() %}
-
-                            <option value="{{ key }}"
-                                {% if selected_role == key %}selected{% endif %}>
-
-                                {{ label }}
-
-                            </option>
-
-                        {% endfor %}
-
-                    </select>
-
-                </div>
-
-                <div class="col-md-auto">
-
-                    <button type="submit"
-                            class="btn btn-primary">
-
-                        <i class="bi bi-funnel me-1"></i>
-                        Filter
-
-                    </button>
-
-                    <a href="{{ url_for('audit_trail') }}"
-                       class="btn btn-outline-secondary">
-
-                        <i class="bi bi-arrow-counterclockwise me-1"></i>
-                        Reset
-
-                    </a>
-
-                </div>
+                <p>
+                    Track applicant, committee, and
+                    coordinator activities.
+                </p>
 
             </div>
 
-        </form>
+        </div>
+
+<!-- ACTIVITY SEARCH AND ROLE FILTER -->
+
+<div class="audit-toolbar">
+
+    <div class="audit-filter-layout">
+
+        <!-- SEARCH ACTIVITIES -->
+
+        <div>
+
+            <label for="activitySearch" class="form-label">
+                Search Activities
+            </label>
+
+            <div class="audit-search">
+
+                <i class="bi bi-search"></i>
+
+                <input type="search"
+                       id="activitySearch"
+                       class="form-control"
+                       placeholder="Search actor, action, or application..."
+                       autocomplete="off">
+
+            </div>
+
+        </div>
+
+        <!-- ROLE FILTER -->
+
+        <div>
+
+                <label for="role" class="form-label">
+                    Filter by Role
+                </label>
+
+               <select name="role"
+        id="role"
+        class="form-select">
+
+                    <option value=""
+                        {% if not selected_role %}selected{% endif %}>
+                        All Roles
+                    </option>
+
+                    <option value="applicant"
+                        {% if selected_role == 'applicant' %}selected{% endif %}>
+                        Applicant
+                    </option>
+
+                    <option value="committee"
+                        {% if selected_role == 'committee' %}selected{% endif %}>
+                        Committee Member
+                    </option>
+
+                    <option value="admin"
+                        {% if selected_role == 'admin' %}selected{% endif %}>
+                        Scholarship Coordinator
+                    </option>
+
+                </select>
+
+            </form>
+
+        </div>
+
+        <!-- RESET FILTERS -->
+
+        <div class="audit-filter-buttons">
+
+            <button type="button"
+        id="resetActivityFilters"
+        class="btn btn-outline-secondary">
+
+    <i class="bi bi-arrow-counterclockwise me-1"></i>
+    Reset Filters
+
+</button>
+
+        </div>
 
     </div>
 
-    <div class="audit-results-bar">
+</div>
 
-        <span>
-            Showing up to 200 most recent
-            matching activities.
-        </span>
 
-    </div>
 
-    <!-- SYSTEM ACTIVITY TABLE -->
+        <!-- ACTIVITY RESULT COUNTER -->
 
-    <div class="table-responsive">
+        <div class="audit-results-bar">
 
-        <table class="table table-hover align-middle mb-0 audit-table">
+            <span id="activityResultCount"
+                  role="status"
+                  aria-live="polite">
 
-            <thead>
+                Showing {{ activities|length }} activities
 
-                <tr>
-                    <th>Date &amp; Time</th>
-                    <th>Actor</th>
-                    <th>Role</th>
-                    <th>Action</th>
-                    <th>Application</th>
-                    <th>Review ID</th>
-                    <th>Description</th>
-                </tr>
+            </span>
 
-            </thead>
+            <span class="audit-result-note">
+                Up to 200 most recent matching activities
+            </span>
 
-            <tbody>
+        </div>
 
-                {% for item in activities %}
+
+        <!-- SYSTEM ACTIVITY TABLE -->
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0 audit-table">
+
+                <thead>
 
                     <tr>
 
+                        <th scope="col">Date &amp; Time</th>
+                        <th scope="col">Actor</th>
+                        <th scope="col">Role</th>
+                        <th scope="col">Action</th>
+                        <th scope="col">Application</th>
+                        <th scope="col">Review ID</th>
+                        <th scope="col">Description</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="activityTableBody">
+
+                  {% for item in activities %}
+
+<tr class="activity-record"
+    data-role="{{ item.actor_role }}">
+
                         <td class="small">
+
                             {{ item.created_at }}
+
                         </td>
 
+
                         <td>
-                            <strong>{{ item.actor_name }}</strong>
+
+                            <strong>
+                                {{ item.actor_name }}
+                            </strong>
+
                         </td>
+
 
                         <td>
 
@@ -328,9 +708,13 @@
 
                         </td>
 
+
                         <td class="fw-semibold">
+
                             {{ item.action }}
+
                         </td>
+
 
                         <td>
 
@@ -346,21 +730,35 @@
 
                         </td>
 
+
                         <td>
+
                             {{ item.review_id if item.review_id is not none else '—' }}
+
                         </td>
+
 
                         <td class="audit-comment-cell">
 
-                            <div class="audit-comment">
-                                {{ item.description }}
-                            </div>
+                            {% if (item.description or '')|trim %}
+
+                                <div class="audit-comment">
+                                    {{ item.description|trim }}
+                                </div>
+
+                            {% else %}
+
+                                <span class="audit-no-details">
+                                    No additional details.
+                                </span>
+
+                            {% endif %}
 
                         </td>
 
                     </tr>
 
-                {% else %}
+                    {% else %}
 
                     <tr>
 
@@ -372,7 +770,7 @@
                                     <i class="bi bi-journal-text"></i>
                                 </div>
 
-                                <h3>No matching activities</h3>
+                                <h3>No activities recorded</h3>
 
                                 <p>
                                     No system activities have
@@ -385,27 +783,83 @@
 
                     </tr>
 
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-
-    </div>
-
-    <div class="audit-panel-footer">
-
-        <i class="bi bi-lock"></i>
-
-        Activity records are displayed for reference only.
-        New records are collected from the date logging is enabled.
-
-    </div>
-
-</article>
+                    {% endfor %}
 
 
-    <!-- ACTIVITY RECORDS -->
+                    <!-- NO MATCHING ACTIVITY SEARCH -->
+
+                    <tr id="noMatchingActivities" hidden>
+
+                        <td colspan="7">
+
+                            <div class="audit-empty-state">
+
+                                <div class="audit-empty-icon">
+                                    <i class="bi bi-search"></i>
+                                </div>
+
+                                <h3>No matching activities</h3>
+
+                                <p>
+                                    Try another actor, action,
+                                    or application ID.
+                                </p>
+
+                                <button type="button"
+                                        id="clearActivitySearch"
+                                        class="btn btn-outline-primary">
+
+                                    Clear Search
+
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- ACTIVITY PAGINATION -->
+
+        <div class="audit-pagination">
+
+            <span id="activityPaginationInfo"
+                  class="audit-pagination-info"
+                  aria-live="polite">
+            </span>
+
+            <nav aria-label="Activity history pagination">
+
+                <div id="activityPaginationControls"
+                     class="audit-pagination-controls">
+                </div>
+
+            </nav>
+
+        </div>
+
+
+        <div class="audit-panel-footer">
+
+            <i class="bi bi-lock"></i>
+
+            Activity records are displayed for reference only.
+            New records are collected from the date logging
+            is enabled.
+
+        </div>
+
+    </article>
+
+
+    <!-- COORDINATOR DECISION HISTORY -->
 
     <article class="audit-panel">
 
@@ -417,11 +871,11 @@
 
             <div>
 
-             <h2>Coordinator Decision History</h2>
+                <h2>Coordinator Decision History</h2>
 
                 <p>
-                    Browse recorded final scholarship decisions
-and previous decision records.
+                    Browse recorded scholarship decisions
+                    and previous decision records.
                 </p>
 
             </div>
@@ -429,17 +883,19 @@ and previous decision records.
         </div>
 
 
-        <!-- SEARCH AND FILTERS -->
+        <!-- DECISION SEARCH AND FILTER -->
 
         <div class="audit-toolbar">
 
-            <div class="audit-filter-grid">
+            <div class="audit-filter-layout">
 
                 <div>
 
                     <label for="auditSearch"
                            class="form-label">
+
                         Search Records
+
                     </label>
 
                     <div class="audit-search">
@@ -449,18 +905,21 @@ and previous decision records.
                         <input type="search"
                                id="auditSearch"
                                class="form-control"
-                               placeholder="Applicant, administrator, remarks..."
+                               placeholder="Applicant, coordinator, remarks..."
                                autocomplete="off">
 
                     </div>
 
                 </div>
 
+
                 <div>
 
                     <label for="auditDecisionFilter"
                            class="form-label">
+
                         Decision
+
                     </label>
 
                     <select id="auditDecisionFilter"
@@ -472,9 +931,9 @@ and previous decision records.
 
                         {% for decision in logs|map(attribute='decision')|unique|sort %}
 
-                            <option value="{{ decision }}">
-                                {{ decision }}
-                            </option>
+                        <option value="{{ decision }}">
+                            {{ decision }}
+                        </option>
 
                         {% endfor %}
 
@@ -482,7 +941,8 @@ and previous decision records.
 
                 </div>
 
-                <div class="audit-reset-container">
+
+                <div class="audit-filter-buttons">
 
                     <button type="button"
                             id="resetAuditFilters"
@@ -500,7 +960,7 @@ and previous decision records.
         </div>
 
 
-        <!-- RESULT COUNTER -->
+        <!-- DECISION RESULT COUNTER -->
 
         <div class="audit-results-bar">
 
@@ -515,6 +975,7 @@ and previous decision records.
             <span class="audit-history-label">
 
                 <i class="bi bi-journal-check"></i>
+
                 Decision History
 
             </span>
@@ -522,7 +983,7 @@ and previous decision records.
         </div>
 
 
-        <!-- AUDIT TABLE -->
+        <!-- DECISION HISTORY TABLE -->
 
         <div class="table-responsive">
 
@@ -531,145 +992,182 @@ and previous decision records.
                 <thead>
 
                     <tr>
+
                         <th scope="col">Date &amp; Time</th>
                         <th scope="col">Applicant</th>
                         <th scope="col">Decision</th>
-<th scope="col">Scholarship Coordinator</th>
+                        <th scope="col">Scholarship Coordinator</th>
                         <th scope="col">Reason / Comments</th>
+
                     </tr>
 
                 </thead>
+
 
                 <tbody id="auditTableBody">
 
                     {% for log in logs %}
 
-                        <tr class="audit-record"
-                            data-search="{{ log.applicant_name }} {{ log.admin_name }} {{ log.comments or '' }} {{ log.created_at }} {{ log.decision }}"
-                            data-decision="{{ log.decision }}">
+                    <tr class="audit-record"
+                        data-search="{{ log.applicant_name }} {{ log.admin_name }} {{ log.comments or '' }} {{ log.created_at }} {{ log.decision }}"
+                        data-decision="{{ log.decision }}">
 
-                            <!-- DATE AND TIME -->
+                        <!-- DATE AND TIME -->
 
-                            <td>
+                        <td>
 
-                                <div class="audit-date">
+                            <div class="audit-date">
 
-                                    <i class="bi bi-calendar3"></i>
+                                <i class="bi bi-calendar3"></i>
 
-                                    <span>{{ log.created_at }}</span>
+                                <span>
+                                    {{ log.created_at }}
+                                </span>
 
-                                </div>
+                            </div>
 
-                            </td>
+                        </td>
 
 
-                            <!-- APPLICANT -->
+                        <!-- APPLICANT -->
 
-                            <td>
+                        <td>
 
-                                <div class="audit-person">
+                            <div class="audit-person">
 
-                                    <div class="audit-avatar">
-                                        {{ log.applicant_name[:1]|upper }}
-                                    </div>
+                                <div class="audit-avatar">
 
-                                    <div class="audit-person-info">
-
-                                        <a href="{{ url_for('admin_application_detail', application_id=log.application_id) }}"
-                                           class="audit-applicant-link">
-
-                                            {{ log.applicant_name }}
-
-                                        </a>
-
-                                        <small>
-                                            Application #{{ log.application_id }}
-                                        </small>
-
-                                    </div>
+                                    {{ log.applicant_name[:1]|upper }}
 
                                 </div>
 
-                            </td>
+                                <div class="audit-person-info">
 
+                                    <a href="{{ url_for('admin_application_detail', application_id=log.application_id) }}"
+                                       class="audit-applicant-link">
 
-                            <!-- DECISION -->
-
-                            <td>
-                                {{ status_badge(log.decision) }}
-                            </td>
-
-
-                            <!-- ADMINISTRATOR -->
-
-                            <td>
-
-                                <div class="audit-person">
-
-                                    <div class="audit-admin-avatar">
-                                        <i class="bi bi-person-badge"></i>
-                                    </div>
-
-                                    <div class="audit-person-info">
-
-                                        <strong>{{ log.admin_name }}</strong>
-
-                                        <small>Scholarship Coordinator</small>
-
-                                    </div>
-
-                                </div>
-
-                            </td>
-
-
-                            <!-- COMMENTS - FIXED WHITESPACE -->
-
-                            <td class="audit-comment-cell">
-
-                                <div class="audit-comment">{{ (log.comments or '')|trim or 'No remarks provided.' }}</div>
-
-                            </td>
-
-                        </tr>
-
-                    {% else %}
-
-                        <tr>
-
-                            <td colspan="5">
-
-                                <div class="audit-empty-state">
-
-                                    <div class="audit-empty-icon">
-                                        <i class="bi bi-journal-text"></i>
-                                    </div>
-
-                                    <h3>No decisions recorded yet</h3>
-
-                                    <p>
-                                        Scholarship decisions will appear
-                                        here after they have been recorded.
-                                    </p>
-
-                                    <a href="{{ url_for('admin_applications') }}"
-                                       class="btn btn-primary">
-
-                                        <i class="bi bi-folder2-open me-1"></i>
-                                        View Applications
+                                        {{ log.applicant_name }}
 
                                     </a>
 
+                                    <small>
+
+                                        Application #{{ log.application_id }}
+
+                                    </small>
+
                                 </div>
 
-                            </td>
+                            </div>
 
-                        </tr>
+                        </td>
+
+
+                        <!-- DECISION -->
+
+                        <td>
+
+                            {{ status_badge(log.decision) }}
+
+                        </td>
+
+
+                        <!-- COORDINATOR -->
+
+                        <td>
+
+                            <div class="audit-person">
+
+                                <div class="audit-admin-avatar">
+
+                                    <i class="bi bi-person-badge"></i>
+
+                                </div>
+
+                                <div class="audit-person-info">
+
+                                    <strong>
+                                        {{ log.admin_name }}
+                                    </strong>
+
+                                    <small>
+                                        Scholarship Coordinator
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- COMMENTS -->
+
+                        <td class="audit-comment-cell">
+
+                            {% if (log.comments or '')|trim %}
+
+                                <div class="audit-comment">
+
+                                    {{ log.comments|trim }}
+
+                                </div>
+
+                            {% else %}
+
+                                <span class="audit-no-details">
+
+                                    No remarks provided.
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="5">
+
+                            <div class="audit-empty-state">
+
+                                <div class="audit-empty-icon">
+
+                                    <i class="bi bi-journal-text"></i>
+
+                                </div>
+
+                                <h3>No decisions recorded yet</h3>
+
+                                <p>
+                                    Scholarship decisions will
+                                    appear here after they have
+                                    been recorded.
+                                </p>
+
+                                <a href="{{ url_for('admin_applications') }}"
+                                   class="btn btn-primary">
+
+                                    <i class="bi bi-folder2-open me-1"></i>
+                                    View Applications
+
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
 
                     {% endfor %}
 
 
-                    <!-- NO FILTER MATCHES -->
+                    <!-- NO MATCHING DECISION RECORDS -->
 
                     <tr id="noMatchingAuditRecords" hidden>
 
@@ -678,14 +1176,18 @@ and previous decision records.
                             <div class="audit-empty-state">
 
                                 <div class="audit-empty-icon">
+
                                     <i class="bi bi-search"></i>
+
                                 </div>
 
                                 <h3>No matching records</h3>
 
                                 <p>
-                                    Try another search term
-                                    or change the selected decision.
+
+                                    Try another search term or
+                                    change the selected decision.
+
                                 </p>
 
                                 <button type="button"
@@ -709,7 +1211,27 @@ and previous decision records.
         </div>
 
 
-        <!-- TABLE FOOTER -->
+        <!-- DECISION PAGINATION -->
+
+        <div class="audit-pagination">
+
+            <span id="decisionPaginationInfo"
+                  class="audit-pagination-info"
+                  aria-live="polite">
+            </span>
+
+            <nav aria-label="Decision history pagination">
+
+                <div id="decisionPaginationControls"
+                     class="audit-pagination-controls">
+                </div>
+
+            </nav>
+
+        </div>
+
+
+        <!-- DECISION TABLE FOOTER -->
 
         <div class="audit-panel-footer">
 
@@ -724,51 +1246,71 @@ and previous decision records.
 </section>
 
 
-<!-- AUDIT TRAIL JAVASCRIPT -->
+<!-- ==========================================
+     AUDIT TRAIL SEARCH AND PAGINATION
+=========================================== -->
 
 <script>
-
 (function () {
 
     "use strict";
 
-    function initializeAuditTrail() {
+    const PAGE_SIZE = 10;
+
+
+    // Normalize search terms.
+
+    function normalize(value) {
+
+        return String(value || "")
+            .toLowerCase()
+            .trim()
+            .replace(/\s+/g, " ");
+
+    }
+
+
+    // Reusable pagination for both tables.
+
+    function createPagination(options) {
+
+        const rows = Array.from(
+            document.querySelectorAll(options.rowSelector)
+        );
 
         const search = document.getElementById(
-            "auditSearch"
+            options.searchId
         );
 
-        const decisionFilter = document.getElementById(
-            "auditDecisionFilter"
+        const filter = options.filterId
+            ? document.getElementById(options.filterId)
+            : null;
+
+        const info = document.getElementById(
+            options.infoId
         );
 
-        const reset = document.getElementById(
-            "resetAuditFilters"
-        );
-
-        const clear = document.getElementById(
-            "clearAuditFilters"
+        const controls = document.getElementById(
+            options.controlsId
         );
 
         const resultCount = document.getElementById(
-            "auditResultCount"
+            options.resultId
         );
 
         const emptyState = document.getElementById(
-            "noMatchingAuditRecords"
+            options.emptyId
         );
 
-        const rows = Array.from(
-            document.querySelectorAll(
-                "#auditTableBody .audit-record"
-            )
-        );
 
-        if (!search || !decisionFilter || !reset ||
+        // Stop safely if required elements are missing.
+
+        if (!search || !info || !controls ||
             !resultCount || !emptyState) {
 
             console.warn(
-                "Audit Trail: required elements missing."
+                "Audit pagination: required elements missing.",
+                options
             );
 
             return;
@@ -776,41 +1318,279 @@ and previous decision records.
         }
 
 
-        function normalize(value) {
+        let currentPage = 1;
 
-            return String(value || "")
-                .toLowerCase()
-                .trim()
-                .replace(/\s+/g, " ");
+        let filteredRows = [...rows];
+
+
+        // Create one pagination button.
+
+        function addButton(label, page, disabled, active) {
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+
+            button.className = "audit-page-button";
+
+            button.textContent = label;
+
+            button.disabled = disabled;
+
+            button.setAttribute(
+                "aria-label",
+                typeof label === "number"
+                    ? `Page ${page}`
+                    : `${label} page`
+            );
+
+            if (active) {
+
+                button.classList.add("active");
+
+                button.setAttribute(
+                    "aria-current",
+                    "page"
+                );
+
+            }
+
+            button.addEventListener("click", function () {
+
+                currentPage = page;
+
+                render();
+
+                const activeButton = controls.querySelector(
+                    '[aria-current="page"]'
+                );
+
+                if (activeButton) {
+
+                    activeButton.focus({
+                        preventScroll: true
+                    });
+
+                }
+
+            });
+
+            controls.appendChild(button);
 
         }
 
 
-        function filterRecords() {
+        // Add ellipsis between distant page numbers.
+
+        function addEllipsis() {
+
+            const ellipsis = document.createElement("span");
+
+            ellipsis.className = "audit-page-ellipsis";
+
+            ellipsis.textContent = "…";
+
+            ellipsis.setAttribute("aria-hidden", "true");
+
+            controls.appendChild(ellipsis);
+
+        }
+
+
+        // Generate a compact set of page numbers.
+
+        function renderPageNumbers(totalPages) {
+
+            const pages = new Set();
+
+            pages.add(1);
+
+            pages.add(totalPages);
+
+            for (
+                let page = Math.max(1, currentPage - 2);
+                page <= Math.min(totalPages, currentPage + 2);
+                page++
+            ) {
+
+                pages.add(page);
+
+            }
+
+            if (totalPages <= 7) {
+
+                for (let page = 1; page <= totalPages; page++) {
+
+                    pages.add(page);
+
+                }
+
+            }
+
+            const sortedPages = Array.from(pages)
+                .sort((a, b) => a - b);
+
+            let previousPage = 0;
+
+            sortedPages.forEach(function (page) {
+
+                if (
+                    previousPage !== 0 &&
+                    page - previousPage > 1
+                ) {
+
+                    addEllipsis();
+
+                }
+
+                addButton(
+                    page,
+                    page,
+                    false,
+                    page === currentPage
+                );
+
+                previousPage = page;
+
+            });
+
+        }
+
+
+        // Display records for the selected page.
+
+        function render() {
+
+            const total = filteredRows.length;
+
+            const totalPages = Math.max(
+                1,
+                Math.ceil(total / PAGE_SIZE)
+            );
+
+            currentPage = Math.max(
+                1,
+                Math.min(currentPage, totalPages)
+            );
+
+            const start = (currentPage - 1) * PAGE_SIZE;
+
+            const end = Math.min(
+                start + PAGE_SIZE,
+                total
+            );
+
+
+            // Hide all records first.
+
+            rows.forEach(function (row) {
+
+                row.hidden = true;
+
+            });
+
+
+            // Display only records on the current page.
+
+            filteredRows.slice(start, end).forEach(
+                function (row) {
+
+                    row.hidden = false;
+
+                }
+            );
+
+
+            // Update record counters.
+
+            resultCount.textContent =
+                `Showing ${total} of ${rows.length} ${options.recordLabel}`;
+
+
+            info.textContent = total === 0
+                ? `No matching ${options.recordLabel}`
+                : `Showing ${start + 1}–${end} of ${total} ${options.recordLabel}`;
+
+
+            // Display empty search state.
+
+            emptyState.hidden = !(
+                rows.length > 0 && total === 0
+            );
+
+
+            // Reset pagination buttons.
+
+            controls.replaceChildren();
+
+
+            // Hide unnecessary buttons when there are no results.
+
+            if (total === 0) {
+
+                return;
+
+            }
+
+
+            // Previous button.
+
+            addButton(
+                "Previous",
+                currentPage - 1,
+                currentPage === 1,
+                false
+            );
+
+
+            // Page numbers.
+
+            renderPageNumbers(totalPages);
+
+
+            // Next button.
+
+            addButton(
+                "Next",
+                currentPage + 1,
+                currentPage === totalPages,
+                false
+            );
+
+        }
+
+
+        // Search and filter all available rows.
+
+        function applyFilters() {
 
             const terms = normalize(search.value)
                 .split(" ")
                 .filter(Boolean);
 
-            const selectedDecision = normalize(
-                decisionFilter.value
-            );
+            const selectedDecision = filter
+                ? normalize(filter.value)
+                : "";
 
-            let visibleCount = 0;
-
-            rows.forEach(function (row) {
+            filteredRows = rows.filter(function (row) {
 
                 const searchableText = normalize(
-                    row.dataset.search + " " + row.textContent
+
+                    (row.dataset.search || "") +
+                    " " +
+                    row.textContent
+
                 );
 
-                const decision = normalize(
-                    row.dataset.decision
-                );
+               const decision = normalize(
+    row.dataset[options.filterAttribute || "decision"]
+);
 
                 const matchesSearch = terms.every(
                     function (term) {
+
                         return searchableText.includes(term);
+
                     }
                 );
 
@@ -818,70 +1598,166 @@ and previous decision records.
                     selectedDecision === "" ||
                     decision === selectedDecision;
 
-                const visible =
-                    matchesSearch && matchesDecision;
-
-                row.hidden = !visible;
-
-                if (visible) {
-                    visibleCount++;
-                }
+                return matchesSearch && matchesDecision;
 
             });
 
-            resultCount.textContent =
-                "Showing " + visibleCount +
-                " of " + rows.length +
-                " records";
 
-            emptyState.hidden = !(
-                rows.length > 0 && visibleCount === 0
-            );
+            // Return to the first page after filtering.
+
+            currentPage = 1;
+
+            render();
 
         }
 
+
+        // Reset search and decision filters.
 
         function resetFilters() {
 
             search.value = "";
 
-            decisionFilter.value = "";
+            if (filter) {
 
-            filterRecords();
+                filter.value = "";
+
+            }
+
+            applyFilters();
 
             search.focus();
 
         }
 
 
+        // Search input events.
+
         search.addEventListener(
             "input",
-            filterRecords
+            applyFilters
         );
 
-        decisionFilter.addEventListener(
-            "change",
-            filterRecords
-        );
 
-        reset.addEventListener(
-            "click",
-            resetFilters
-        );
+        // Decision dropdown events.
 
-        if (clear) {
+        if (filter) {
 
-            clear.addEventListener(
-                "click",
-                resetFilters
+            filter.addEventListener(
+                "change",
+                applyFilters
             );
 
         }
 
-        filterRecords();
+
+        // Connect reset buttons.
+
+        (options.resetIds || []).forEach(
+            function (id) {
+
+                const button = document.getElementById(id);
+
+                if (button) {
+
+                    button.addEventListener(
+                        "click",
+                        resetFilters
+                    );
+
+                }
+
+            }
+        );
+
+
+        // Prevent Enter from submitting the role filter
+        // while searching the activity table.
+
+        search.addEventListener("keydown", function (event) {
+
+            if (event.key === "Enter") {
+
+                event.preventDefault();
+
+            }
+
+        });
+
+
+        // Initialize the table.
+
+        applyFilters();
 
     }
 
+
+    // Initialize both audit history tables.
+
+    function initializeAuditTrail() {
+
+
+        // SYSTEM ACTIVITY HISTORY
+
+createPagination({
+
+    rowSelector: "#activityTableBody .activity-record",
+
+    searchId: "activitySearch",
+
+    filterId: "role",
+
+    filterAttribute: "role",
+
+    infoId: "activityPaginationInfo",
+
+    controlsId: "activityPaginationControls",
+
+    resultId: "activityResultCount",
+
+    emptyId: "noMatchingActivities",
+
+    recordLabel: "activities",
+
+    resetIds: [
+        "clearActivitySearch",
+        "resetActivityFilters"
+    ]
+
+});
+
+
+        // COORDINATOR DECISION HISTORY
+
+        createPagination({
+
+            rowSelector: "#auditTableBody .audit-record",
+
+            searchId: "auditSearch",
+
+            filterId: "auditDecisionFilter",
+
+            infoId: "decisionPaginationInfo",
+
+            controlsId: "decisionPaginationControls",
+
+            resultId: "auditResultCount",
+
+            emptyId: "noMatchingAuditRecords",
+
+            recordLabel: "records",
+
+            resetIds: [
+                "resetAuditFilters",
+                "clearAuditFilters"
+            ]
+
+        });
+
+    }
+
+
+    // Initialize after the page is loaded.
 
     if (document.readyState === "loading") {
 
@@ -897,7 +1773,6 @@ and previous decision records.
     }
 
 })();
-
 </script>
 
 {% endblock %}

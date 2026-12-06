@@ -1,8 +1,15 @@
 """PSGC API client for Philippine administrative-area lookup (standard library only)."""
 import json
+import ssl
+import certifi
+
 from urllib.request import Request, urlopen
 from urllib.error import URLError, HTTPError
 BASE_URL = "https://psgc.cloud/api"
+
+SSL_CONTEXT = ssl.create_default_context(
+    cafile=certifi.where()
+)
 _REGIONS_CACHE = None
 class PSGCServiceError(Exception):
     """Raised when the PSGC service cannot provide data."""
@@ -13,7 +20,7 @@ def get_regions():
         return list(_REGIONS_CACHE)
     request = Request(f"{BASE_URL}/regions", headers={"User-Agent": "ScholarshipManagementSystem/1.0"})
     try:
-        with urlopen(request, timeout=5) as response:
+        with urlopen(request, timeout=15, context=SSL_CONTEXT) as response:
             payload = json.loads(response.read().decode("utf-8"))
         _REGIONS_CACHE = [{"code": row.get("code"), "name": row.get("name")} for row in payload]
         return list(_REGIONS_CACHE)
@@ -73,7 +80,7 @@ def _fetch_list(path):
     """GET one PSGC list. Raises PSGCServiceError for timeouts, bad status codes and bad JSON."""
     request = Request(f"{BASE_URL}/{path}", headers={"User-Agent": "ScholarshipManagementSystem/1.0"})
     try:
-        with urlopen(request, timeout=5) as response:
+        with urlopen(request, timeout=15, context=SSL_CONTEXT) as response:
             payload = json.loads(response.read().decode("utf-8"))
     except (URLError, HTTPError, TimeoutError, ValueError, TypeError, OSError) as exc:
         raise PSGCServiceError(_UNAVAILABLE) from exc
@@ -140,3 +147,43 @@ def get_places_for_province(province_code):
         if belongs:
             places[row["code"]] = {"code": row["code"], "name": row["name"], "type": row["type"]}
     return sorted(places.values(), key=lambda r: r["name"].lower())
+
+
+# ==========================================
+# BARANGAY LOOKUP
+# ==========================================
+
+_BARANGAYS_CACHE = {}
+
+
+def get_barangays(city_code):
+    """Retrieve barangays for a city or municipality."""
+
+    city_code = str(city_code).strip()
+
+    if len(city_code) != 10 or not city_code.isdigit():
+        return None
+
+    if city_code not in _BARANGAYS_CACHE:
+
+        rows = _fetch_list(
+            f"v2/cities-municipalities/{city_code}/barangays"
+        )
+
+        cleaned = _clean_rows(rows, "Barangay")
+
+        if not cleaned:
+            raise PSGCServiceError(_UNAVAILABLE)
+
+        _BARANGAYS_CACHE[city_code] = sorted(
+            [
+                {
+                    "code": row["code"],
+                    "name": row["name"]
+                }
+                for row in cleaned
+            ],
+            key=lambda row: row["name"].lower()
+        )
+
+    return list(_BARANGAYS_CACHE[city_code])

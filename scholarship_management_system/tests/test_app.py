@@ -3,7 +3,7 @@ from tests.csrf_helpers import csrf_request
 import database as db
 
 APPLICATION = {"full_name": "Ana Cruz", "email": "ana@example.com", "contact_number": "0917 123 4567",
-               "address": "Angeles City, Pampanga", "course": "BS IT", "year_level": "2nd Year",
+               "address": "Lingayen, Pangasinan", "course": "BS IT", "year_level": "2nd Year",
                "gwa": "1.50", "annual_income": "90000"}
 
 

@@ -6,349 +6,675 @@
 
 {% block admin_content %}
 
+<style>
+/* ==========================================
+   DAYEW ISKO — APPLICANT DASHBOARD
+========================================== */
+
+.applicant-dashboard-page {
+    --applicant-teal: #147d7c;
+    --applicant-navy: #103040;
+    --applicant-muted: #64748b;
+    --applicant-border: #dce5ea;
+    --applicant-surface: #f3f6f7;
+    --applicant-green: #15803d;
+    --applicant-red: #b91c1c;
+    --applicant-gold: #946b13;
+}
+
+.applicant-dashboard-page .applicant-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.applicant-dashboard-page .applicant-summary-grid .portal-stat-card {
+    height: 100%;
+    width: 100%;
+    min-width: 0;
+    min-height: 118px;
+    margin: 0;
+}
+
+.applicant-dashboard-page .portal-stat-content {
+    min-width: 0;
+}
+
+.applicant-dashboard-page .portal-status {
+    display: inline-flex;
+    align-items: center;
+    white-space: normal;
+    line-height: 1.4;
+}
+
+.applicant-dashboard-page .portal-status-success {
+    color: #166534 !important;
+    background: #dcfce7;
+}
+
+.applicant-dashboard-page .portal-status-danger {
+    color: #991b1b !important;
+    background: #fee2e2;
+}
+
+.applicant-dashboard-page .portal-status-warning {
+    color: #854d0e !important;
+    background: #fef3c7;
+}
+
+/* ==========================================
+   APPLICATION PROGRESS PANEL
+========================================== */
+
+.applicant-dashboard-page .applicant-progress-panel {
+    margin-bottom: 24px;
+}
+
+.applicant-dashboard-page .progress-status-banner {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px;
+    margin-top: 20px;
+    border: 1px solid;
+    border-radius: 12px;
+}
+
+.applicant-dashboard-page .progress-banner-icon {
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.55);
+}
+
+.applicant-dashboard-page .progress-banner-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.applicant-dashboard-page .progress-banner-content h3 {
+    margin: 0 0 6px;
+    font-size: 1.2rem;
+    font-weight: 750;
+    color: inherit;
+}
+
+.applicant-dashboard-page .progress-banner-content p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: inherit;
+}
+
+.applicant-dashboard-page .progress-banner-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.applicant-dashboard-page .progress-meta-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 1px solid currentColor;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.applicant-dashboard-page .progress-banner-approved {
+    background: #e8f5ec;
+    border-color: #bddfc8;
+    color: #166534;
+}
+
+.applicant-dashboard-page .progress-banner-rejected {
+    background: #fceaea;
+    border-color: #efc5c5;
+    color: #991b1b;
+}
+
+.applicant-dashboard-page .progress-banner-review {
+    background: #fff6e1;
+    border-color: #ead5a2;
+    color: #855b10;
+}
+
+.applicant-dashboard-page .progress-banner-pending {
+    background: #eaf3f8;
+    border-color: #c6ddeb;
+    color: #24566f;
+}
+
+/* ==========================================
+   HORIZONTAL APPLICATION STEPPER
+========================================== */
+
+.applicant-dashboard-page .applicant-horizontal-progress {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 30px 0 24px;
+    margin: 0;
+    list-style: none;
+}
+
+.applicant-dashboard-page .applicant-horizontal-step {
+    position: relative;
+    min-width: 0;
+    text-align: center;
+    padding: 0 10px;
+}
+
+.applicant-dashboard-page .applicant-horizontal-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 22px;
+    left: 50%;
+    width: 100%;
+    height: 3px;
+    background: var(--applicant-border);
+    z-index: 0;
+}
+
+.applicant-dashboard-page .applicant-horizontal-step.is-completed:not(:last-child)::after {
+    background: #15803d;
+}
+
+.applicant-dashboard-page .horizontal-step-icon {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: #e8edf1;
+    color: #64748b;
+    border: 3px solid #ffffff;
+    font-weight: 700;
+    font-size: 1rem;
+    box-sizing: border-box;
+}
+
+.applicant-dashboard-page .is-completed .horizontal-step-icon {
+    background: #15803d;
+    color: #ffffff;
+}
+
+.applicant-dashboard-page .is-active .horizontal-step-icon {
+    background: #d4a84f;
+    color: #103040;
+    box-shadow: 0 0 0 4px rgba(212, 168, 79, 0.22);
+}
+
+.applicant-dashboard-page .is-rejected .horizontal-step-icon {
+    background: #b91c1c;
+    color: #ffffff;
+}
+
+.applicant-dashboard-page .horizontal-step-title {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 650;
+    margin-bottom: 5px;
+    line-height: 1.45;
+}
+
+.applicant-dashboard-page .horizontal-step-description {
+    display: block;
+    color: var(--applicant-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+.applicant-dashboard-page .is-completed .horizontal-step-description {
+    color: #15803d;
+}
+
+.applicant-dashboard-page .is-active .horizontal-step-description {
+    color: #946b13;
+    font-weight: 600;
+}
+
+.applicant-dashboard-page .is-rejected .horizontal-step-description {
+    color: #b91c1c;
+    font-weight: 600;
+}
+
+.applicant-dashboard-page .progress-updated {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding-top: 15px;
+    border-top: 1px solid var(--applicant-border);
+    color: var(--applicant-muted);
+    font-size: 0.78rem;
+}
+
+/* ==========================================
+   APPLICATION DETAILS
+========================================== */
+
+.applicant-dashboard-page .applicant-details-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr)
+                           minmax(0, 1fr);
+    align-items: start;
+    gap: 22px;
+    margin-bottom: 24px;
+}
+
+.applicant-dashboard-page .applicant-details-grid > div {
+    min-width: 0;
+}
+
+.applicant-dashboard-page .applicant-detail-row {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr)
+                           minmax(0, 1.2fr);
+    align-items: center;
+    gap: 20px;
+    padding: 14px 0;
+}
+
+.applicant-dashboard-page .applicant-detail-row strong {
+    text-align: left;
+    overflow-wrap: anywhere;
+    font-size: 0.87rem;
+}
+
+.applicant-dashboard-page .applicant-detail-row span {
+    font-size: 0.84rem;
+}
+
+.applicant-dashboard-page .applicant-result {
+    padding: 24px 18px;
+    margin-top: 18px;
+}
+
+.applicant-dashboard-page .applicant-review-note {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+    padding: 20px;
+    line-height: 1.75;
+    margin-top: 18px;
+    margin-bottom: 0;
+    border-left: 3px solid #147d7c;
+    border-radius: 0 8px 8px 0;
+    background: var(--applicant-surface);
+}
+
+.applicant-dashboard-page .applicant-panel-footer {
+    margin-top: 20px;
+}
+
+.applicant-dashboard-page .applicant-notice {
+    line-height: 1.65;
+}
+
+/* ==========================================
+   NEW APPLICANT DASHBOARD
+========================================== */
+
+.applicant-dashboard-page .new-applicant-guide {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.applicant-dashboard-page .new-applicant-guide .applicant-step-card {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+}
+
+.applicant-dashboard-page .applicant-empty {
+    padding: 44px 24px;
+}
+
+.applicant-dashboard-page .applicant-empty p {
+    max-width: 560px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* ==========================================
+   DARK MODE
+========================================== */
+
+[data-bs-theme="dark"] .applicant-dashboard-page {
+    --applicant-muted: #a5b9ca;
+    --applicant-border: #344854;
+    --applicant-surface: #192a36;
+}
+
+[data-bs-theme="dark"] .applicant-dashboard-page .portal-status-success {
+    background: #173f30;
+    color: #8ce5ae !important;
+}
+
+[data-bs-theme="dark"] .applicant-dashboard-page .portal-status-danger {
+    background: #49262b;
+    color: #ffaaaa !important;
+}
+
+[data-bs-theme="dark"] .applicant-dashboard-page .portal-status-warning {
+    background: #493c20;
+    color: #f2cb79 !important;
+}
+
+[data-bs-theme="dark"] .applicant-dashboard-page .progress-banner-approved {
+    background: #173b30;
+    border-color: #326a4d;
+    color: #a0e7b7;
+}
+
+[data-bs-theme="dark"] .applicant-dashboard-page .progress-banner-rejected {
+    background: #43282d;
+    border-color: #754047;
+    color: #ffb2b2;
+}
+
+[data-bs-theme="dark"] .applicant-dashboard-page .progress-banner-review {
+    background: #403720;
+    border-color: #786234;
+    color: #f3ce80;
+}
+
+[data-bs-theme="dark"] .applicant-dashboard-page .progress-banner-pending {
+    background: #203a4b;
+    border-color: #3c6076;
+    color: #abd8f0;
+}
+
+[data-bs-theme="dark"] .applicant-dashboard-page .progress-banner-icon {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+[data-bs-theme="dark"] .applicant-dashboard-page .horizontal-step-icon {
+    background: #30424e;
+    color: #b3c3d0;
+    border-color: #192a36;
+}
+
+[data-bs-theme="dark"] .applicant-dashboard-page .is-completed .horizontal-step-icon {
+    background: #16834c;
+    color: #ffffff;
+}
+
+[data-bs-theme="dark"] .applicant-dashboard-page .is-active .horizontal-step-icon {
+    background: #d4a84f;
+    color: #103040;
+}
+
+[data-bs-theme="dark"] .applicant-dashboard-page .is-rejected .horizontal-step-icon {
+    background: #b91c1c;
+    color: #ffffff;
+}
+
+[data-bs-theme="dark"] .applicant-dashboard-page .is-completed .horizontal-step-description {
+    color: #8ce5ae;
+}
+
+[data-bs-theme="dark"] .applicant-dashboard-page .is-active .horizontal-step-description {
+    color: #f2cb79;
+}
+
+[data-bs-theme="dark"] .applicant-dashboard-page .is-rejected .horizontal-step-description {
+    color: #ffaaaa;
+}
+
+/* ==========================================
+   SMALLER WINDOW FALLBACK
+========================================== */
+
+@media (max-width: 991px) {
+
+    .applicant-dashboard-page .applicant-details-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .applicant-dashboard-page .applicant-summary-grid,
+    .applicant-dashboard-page .new-applicant-guide {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 575px) {
+
+    .applicant-dashboard-page .applicant-summary-grid,
+    .applicant-dashboard-page .new-applicant-guide {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .applicant-dashboard-page .applicant-horizontal-progress {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+
+    .applicant-dashboard-page .applicant-horizontal-step {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        text-align: left;
+    }
+
+    .applicant-dashboard-page .horizontal-step-icon {
+        flex: 0 0 46px;
+        margin: 0;
+    }
+
+    .applicant-dashboard-page .applicant-horizontal-step::after {
+        display: none;
+    }
+
+    .applicant-dashboard-page .progress-status-banner {
+        align-items: flex-start;
+    }
+
+    .applicant-dashboard-page .applicant-detail-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 5px;
+    }
+
+}
+</style>
+
+
 <div class="unified-portal applicant-dashboard-page">
 
     <!-- WELCOME BANNER -->
 
-   <section class="portal-welcome">
+    <section class="portal-welcome">
 
-    <div class="portal-welcome-content">
+        <div class="portal-welcome-content">
 
-        <div class="portal-eyebrow">
+            <div class="portal-eyebrow">
+                <i class="bi bi-mortarboard"></i>
+                SCHOLARSHIP APPLICANT PORTAL
+            </div>
 
-            <i class="bi bi-mortarboard"></i>
+            <h1>Applicant Dashboard</h1>
 
-            SCHOLARSHIP APPLICANT PORTAL
+            <p>
+                Welcome, {{ g.user['full_name'] }}.
+                Manage your scholarship application and
+                track your application progress.
+            </p>
 
         </div>
 
-        <h1>Applicant Dashboard</h1>
+        <div class="portal-welcome-icon">
+            <i class="bi bi-mortarboard"></i>
+        </div>
 
-        <p>
-            Welcome, {{ g.user['full_name'] }}.
-            Manage your scholarship application and
-            track your application progress.
-        </p>
-
-    </div>
-
-    <div class="portal-welcome-icon">
-
-        <i class="bi bi-mortarboard"></i>
-
-    </div>
-
-</section>
+    </section>
 
 
     {% if result is none %}
 
-        <!-- NEW APPLICANT -->
+    <!-- ======================================
+         NEW APPLICANT
+    ======================================= -->
 
-        <div class="applicant-section-heading">
+    <div class="applicant-section-heading">
 
-            <h2>My Scholarship Application</h2>
+        <h2>My Scholarship Application</h2>
 
-            <p>Start your scholarship journey today.</p>
+        <p>Start your scholarship journey today.</p>
+
+    </div>
+
+    <article class="applicant-panel applicant-empty">
+
+        <div class="applicant-empty-icon">
+
+            <i class="bi bi-file-earmark-plus"></i>
 
         </div>
 
-        <article class="applicant-panel applicant-empty">
+        <span class="applicant-neutral-badge">
 
-            <div class="applicant-empty-icon">
-                <i class="bi bi-file-earmark-plus"></i>
+            Not Yet Submitted
+
+        </span>
+
+        <h2>Ready to apply for a scholarship?</h2>
+
+        <p>
+            You have not submitted a scholarship application yet.
+            Complete the application form to begin the
+            screening process.
+        </p>
+
+        <a href="{{ url_for('apply') }}"
+           class="btn applicant-primary-btn">
+
+            <i class="bi bi-plus-circle me-2"></i>
+
+            Start My Application
+
+        </a>
+
+        <a href="{{ url_for('how_it_works') }}"
+           class="applicant-guide-link">
+
+            Learn how it works
+
+            <i class="bi bi-arrow-right ms-1"></i>
+
+        </a>
+
+    </article>
+
+
+    <!-- APPLICATION GUIDE -->
+
+    <div class="applicant-section-heading mt-4">
+
+        <h2>How to Get Started</h2>
+
+        <p>Follow these simple steps.</p>
+
+    </div>
+
+
+    <div class="new-applicant-guide">
+
+        <article class="applicant-step-card">
+
+            <div class="applicant-step-icon">
+                <i class="bi bi-pencil-square"></i>
             </div>
 
-            <span class="applicant-neutral-badge">
-                Not Yet Submitted
-            </span>
+            <small>STEP 01</small>
 
-            <h2>Ready to apply for a scholarship?</h2>
+            <h3>Complete Your Application</h3>
 
             <p>
-                You have not submitted a scholarship
-                application yet. Complete the application
-                form to begin the screening process.
+                Provide your personal, academic,
+                and financial information.
             </p>
-
-            <a href="{{ url_for('apply') }}"
-               class="btn applicant-primary-btn">
-
-                <i class="bi bi-plus-circle me-2"></i>
-                Start My Application
-
-            </a>
-
-            <a href="{{ url_for('how_it_works') }}"
-               class="applicant-guide-link">
-
-                Learn how it works
-                <i class="bi bi-arrow-right ms-1"></i>
-
-            </a>
 
         </article>
 
 
-        <!-- APPLICATION GUIDE -->
+        <article class="applicant-step-card">
 
-        <div class="applicant-section-heading mt-4">
-
-            <h2>How to Get Started</h2>
-
-            <p>Follow these simple steps.</p>
-
-        </div>
-
-        <div class="row g-3 mb-4">
-
-            <div class="col-md-4">
-
-                <article class="applicant-step-card">
-
-                    <div class="applicant-step-icon">
-                        <i class="bi bi-pencil-square"></i>
-                    </div>
-
-                    <small>STEP 01</small>
-
-                    <h3>Complete Your Application</h3>
-
-                    <p>
-                        Provide your personal, academic,
-                        and financial information.
-                    </p>
-
-                </article>
-
+            <div class="applicant-step-icon">
+                <i class="bi bi-clipboard-check"></i>
             </div>
 
-            <div class="col-md-4">
+            <small>STEP 02</small>
 
-                <article class="applicant-step-card">
+            <h3>Eligibility Screening</h3>
 
-                    <div class="applicant-step-icon">
-                        <i class="bi bi-clipboard-check"></i>
-                    </div>
+            <p>
+                Your information will be evaluated
+                using the scholarship criteria.
+            </p>
 
-                    <small>STEP 02</small>
+        </article>
 
-                    <h3>Eligibility Screening</h3>
 
-                    <p>
-                        Your information will be evaluated
-                        using the scholarship criteria.
-                    </p>
+        <article class="applicant-step-card">
 
-                </article>
-
+            <div class="applicant-step-icon">
+                <i class="bi bi-hourglass-split"></i>
             </div>
 
-            <div class="col-md-4">
+            <small>STEP 03</small>
 
-                <article class="applicant-step-card">
+            <h3>Track Your Results</h3>
 
-                    <div class="applicant-step-icon">
-                        <i class="bi bi-hourglass-split"></i>
-                    </div>
+            <p>
+                Monitor your application status
+                and wait for the final decision.
+            </p>
 
-                    <small>STEP 03</small>
+        </article>
 
-                    <h3>Track Your Results</h3>
-
-                    <p>
-                        Monitor your application status
-                        and wait for the final decision.
-                    </p>
-
-                </article>
-
-            </div>
-
-        </div>
+    </div>
 
 
     {% else %}
 
-        <!-- EXISTING APPLICANT -->
 
-        <div class="applicant-section-heading">
+    <!-- ======================================
+         EXISTING APPLICANT
+    ======================================= -->
 
-            <h2>Application Overview</h2>
+    <div class="applicant-section-heading">
 
-            <p>
-                View your current scholarship application.
-            </p>
+        <h2>Application Overview</h2>
 
-        </div>
-
-        <!-- APPLICATION PROGRESS TRACKER -->
-
-{% if progress %}
-
-    {% set current = progress.display_status %}
-
-    {% set stage = {
-        'Submitted': 1,
-        'Under Committee Review': 1,
-        'Under Re-evaluation': 1,
-        'Awaiting Coordinator Decision': 2,
-        'Approved': 4,
-        'Rejected': 4
-    }.get(current, 0) %}
-
-    <article class="applicant-panel mb-4">
-
-        <div class="applicant-panel-header">
-
-            <div>
-                <h2>
-                    <i class="bi bi-diagram-3 me-2"></i>
-                    Application Progress
-                </h2>
-
-                <p>Track your scholarship application.</p>
-            </div>
-
-        </div>
-
-        <h4 class="mt-3
-            {% if current == 'Approved' %}
-                text-success
-            {% elif current == 'Rejected' %}
-                text-danger
-            {% endif %}">
-
-            {{ current }}
-
-        </h4>
-
-        <p class="text-body-secondary">
-            {{ progress.message }}
+        <p>
+            View your current scholarship application.
         </p>
 
-        <small class="text-body-secondary">
-            Application APP-{{ progress.application_id }}
-            &middot;
-            Review Cycle {{ progress.review_cycle }}
-        </small>
-
-        <hr>
-
-        {% set steps = [
-            'Application Submitted',
-            'Committee Evaluation',
-            'Coordinator Review',
-            'Final Decision'
-        ] %}
-
-        <div class="application-progress">
-
-            {% for step in steps %}
-
-                <div class="application-progress-step">
-
-                    <div class="progress-step-icon
-
-                        {% if loop.index0 == 3 and current == 'Rejected' %}
-                            step-rejected
-
-                        {% elif loop.index0 < stage %}
-                            step-completed
-
-                        {% elif loop.index0 == stage %}
-                            step-active
-
-                        {% else %}
-                            step-pending
-
-                        {% endif %}">
-
-                        {% if loop.index0 == 3 and current == 'Rejected' %}
-
-                            <i class="bi bi-x-lg"></i>
-
-                        {% elif loop.index0 < stage %}
-
-                            <i class="bi bi-check-lg"></i>
-
-                        {% else %}
-
-                            {{ loop.index }}
-
-                        {% endif %}
-
-                    </div>
-
-                    <div>
-
-                        <div class="fw-semibold">
-                            {{ step }}
-                        </div>
-
-                        <small class="text-body-secondary">
-
-                            {% if loop.index0 == 3 and stage == 4 %}
-
-                                {{ current }}
-
-                            {% elif loop.index0 < stage %}
-
-                                Completed
-
-                            {% elif loop.index0 == stage %}
-
-                                {% if current == 'Submitted' %}
-
-                                    Waiting for committee review
-
-                                {% elif current == 'Under Re-evaluation' %}
-
-                                    Additional verification
-
-                                {% else %}
-
-                                    In progress
-
-                                {% endif %}
-
-                            {% else %}
-
-                                Pending
-
-                            {% endif %}
-
-                        </small>
-
-                    </div>
-
-                </div>
-
-            {% endfor %}
-
-        </div>
-
-        <hr>
-
-        <small class="text-body-secondary">
-            Last updated: {{ progress.updated_at }}
-        </small>
-
-    </article>
-
-{% endif %}
+    </div>
 
 
-        <!-- SUMMARY CARDS -->
+    <!-- SUMMARY CARDS -->
+
+    <div class="applicant-summary-grid">
 
 
-<!-- SUMMARY CARDS -->
-
-<div class="row g-3 mb-4">
-
-    <!-- APPLICATION STATUS -->
-
-    <div class="col-12 col-md-6 col-xl-4">
+        <!-- APPLICATION STATUS -->
 
         <article class="portal-stat-card">
 
@@ -366,18 +692,18 @@
 
                     {% if progress %}
 
-                        <span class="portal-status
-                            {% if progress.display_status == 'Approved' %}
-                                portal-status-success
-                            {% elif progress.display_status == 'Rejected' %}
-                                portal-status-danger
-                            {% else %}
-                                portal-status-warning
-                            {% endif %}">
+                    <span class="portal-status
+                        {% if progress.display_status == 'Approved' %}
+                            portal-status-success
+                        {% elif progress.display_status == 'Rejected' %}
+                            portal-status-danger
+                        {% else %}
+                            portal-status-warning
+                        {% endif %}">
 
-                            {{ progress.display_status }}
+                        {{ progress.display_status }}
 
-                        </span>
+                    </span>
 
                     {% else %}
 
@@ -393,12 +719,8 @@
 
         </article>
 
-    </div>
 
-
-    <!-- ELIGIBILITY RESULT -->
-
-    <div class="col-12 col-md-6 col-xl-4">
+        <!-- ELIGIBILITY RESULT -->
 
         <article class="portal-stat-card">
 
@@ -429,12 +751,8 @@
 
         </article>
 
-    </div>
 
-
-    <!-- GENERAL WEIGHTED AVERAGE -->
-
-    <div class="col-12 col-md-6 col-xl-4">
+        <!-- GENERAL WEIGHTED AVERAGE -->
 
         <article class="portal-stat-card">
 
@@ -460,242 +778,544 @@
 
     </div>
 
-</div>
+
+    <!-- ======================================
+         APPLICATION PROGRESS
+    ======================================= -->
+
+    {% if progress %}
+
+        {% set current = progress.display_status %}
+
+        {% set stage = {
+            'Submitted': 1,
+            'Under Committee Review': 1,
+            'Under Re-evaluation': 1,
+            'Awaiting Coordinator Decision': 2,
+            'Approved': 4,
+            'Rejected': 4
+        }.get(current, 0) %}
+
+        {% if current == 'Approved' %}
+
+            {% set banner_class = 'progress-banner-approved' %}
+            {% set banner_icon = 'bi-check-circle-fill' %}
+            {% set banner_title = 'Application Approved' %}
+
+        {% elif current == 'Rejected' %}
+
+            {% set banner_class = 'progress-banner-rejected' %}
+            {% set banner_icon = 'bi-x-circle-fill' %}
+            {% set banner_title = 'Application Rejected' %}
+
+        {% elif current in [
+            'Under Committee Review',
+            'Under Re-evaluation',
+            'Awaiting Coordinator Decision'
+        ] %}
+
+            {% set banner_class = 'progress-banner-review' %}
+            {% set banner_icon = 'bi-hourglass-split' %}
+            {% set banner_title = current %}
+
+        {% else %}
+
+            {% set banner_class = 'progress-banner-pending' %}
+            {% set banner_icon = 'bi-info-circle-fill' %}
+            {% set banner_title = current %}
+
+        {% endif %}
 
 
-        <div class="row g-4 mb-4">
+        <article class="applicant-panel applicant-progress-panel">
 
-            <!-- APPLICATION DETAILS -->
+            <div class="applicant-panel-header">
 
-            <div class="col-lg-7">
+                <div>
 
-                <article class="applicant-panel h-100">
+                    <h2>
+
+                        <i class="bi bi-diagram-3 me-2"></i>
+
+                        Application Progress
+
+                    </h2>
+
+                    <p>
+                        Track the current stage of your
+                        scholarship application.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- DYNAMIC STATUS BANNER -->
+
+            <div class="progress-status-banner {{ banner_class }}">
+
+                <div class="progress-banner-icon">
+
+                    <i class="bi {{ banner_icon }}"></i>
+
+                </div>
+
+                <div class="progress-banner-content">
+
+                    <h3>{{ banner_title }}</h3>
+
+                    <p>{{ progress.message }}</p>
+
+                    <div class="progress-banner-meta">
+
+                        <span class="progress-meta-badge">
+
+                            <i class="bi bi-file-earmark-text"></i>
+
+                            APP-{{ progress.application_id }}
+
+                        </span>
+
+                        <span class="progress-meta-badge">
+
+                            <i class="bi bi-arrow-repeat"></i>
+
+                            Review Cycle {{ progress.review_cycle }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- HORIZONTAL FOUR-STAGE TRACKER -->
+
+            {% set steps = [
+                'Application Submitted',
+                'Committee Evaluation',
+                'Coordinator Review',
+                'Final Decision'
+            ] %}
+
+
+            <ol class="applicant-horizontal-progress"
+                aria-label="Scholarship application progress">
+
+                {% for step in steps %}
+
+                    {% if loop.index0 == 3 and current == 'Rejected' %}
+
+                        {% set step_state = 'is-rejected' %}
+
+                    {% elif loop.index0 < stage %}
+
+                        {% set step_state = 'is-completed' %}
+
+                    {% elif loop.index0 == stage %}
+
+                        {% set step_state = 'is-active' %}
+
+                    {% else %}
+
+                        {% set step_state = 'is-pending' %}
+
+                    {% endif %}
+
+
+                    <li class="applicant-horizontal-step {{ step_state }}"
+                        {% if step_state == 'is-active' %}
+                            aria-current="step"
+                        {% endif %}>
+
+                        <div class="horizontal-step-icon">
+
+                            {% if step_state == 'is-rejected' %}
+
+                                <i class="bi bi-x-lg"></i>
+
+                            {% elif step_state == 'is-completed' %}
+
+                                <i class="bi bi-check-lg"></i>
+
+                            {% else %}
+
+                                {{ loop.index }}
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <div>
+
+                            <span class="horizontal-step-title">
+
+                                {{ step }}
+
+                            </span>
+
+                            <small class="horizontal-step-description">
+
+                                {% if loop.index0 == 3 and stage == 4 %}
+
+                                    {{ current }}
+
+                                {% elif loop.index0 < stage %}
+
+                                    Completed
+
+                                {% elif loop.index0 == stage %}
+
+                                    {% if current == 'Submitted' %}
+
+                                        Waiting for committee review
+
+                                    {% elif current == 'Under Re-evaluation' %}
+
+                                        Additional verification
+
+                                    {% elif current == 'Awaiting Coordinator Decision' %}
+
+                                        Awaiting final review
+
+                                    {% else %}
+
+                                        In progress
+
+                                    {% endif %}
+
+                                {% else %}
+
+                                    Pending
+
+                                {% endif %}
+
+                            </small>
+
+                        </div>
+
+                    </li>
+
+                {% endfor %}
+
+            </ol>
+
+
+            <div class="progress-updated">
+
+                <i class="bi bi-clock-history"></i>
+
+                <span>
+
+                    Last updated: {{ progress.updated_at }}
+
+                </span>
+
+            </div>
+
+        </article>
+
+    {% endif %}
+
+
+    <!-- ======================================
+         APPLICATION INFORMATION
+    ======================================= -->
+
+    <div class="applicant-details-grid">
+
+
+        <!-- LEFT COLUMN -->
+
+        <div>
+
+            <article class="applicant-panel">
+
+                <div class="applicant-panel-header">
+
+                    <div>
+
+                        <h2>
+
+                            <i class="bi bi-person-vcard me-2"></i>
+
+                            My Application
+
+                        </h2>
+
+                        <p>Your submitted information.</p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="applicant-detail-list">
+
+                    <div class="applicant-detail-row">
+
+                        <span>Full Name</span>
+
+                        <strong>{{ result.full_name }}</strong>
+
+                    </div>
+
+
+                    <div class="applicant-detail-row">
+
+                        <span>Email Address</span>
+
+                        <strong>{{ result.email }}</strong>
+
+                    </div>
+
+
+                    <div class="applicant-detail-row">
+
+                        <span>Contact Number</span>
+
+                        <strong>{{ result.contact_number }}</strong>
+
+                    </div>
+
+
+                    <div class="applicant-detail-row">
+
+                        <span>Address</span>
+
+                        <strong>{{ result.address }}</strong>
+
+                    </div>
+
+
+                    <div class="applicant-detail-row">
+
+                        <span>Course</span>
+
+                        <strong>{{ result.course }}</strong>
+
+                    </div>
+
+
+                    <div class="applicant-detail-row">
+
+                        <span>Year Level</span>
+
+                        <strong>{{ result.year_level }}</strong>
+
+                    </div>
+
+
+                    <div class="applicant-detail-row">
+
+                        <span>GWA</span>
+
+                        <strong>
+                            {{ "%.2f"|format(result.gwa) }}
+                        </strong>
+
+                    </div>
+
+
+                    <div class="applicant-detail-row">
+
+                        <span>Annual Family Income</span>
+
+                        <strong>
+                            {{ result.annual_income|peso }}
+                        </strong>
+
+                    </div>
+
+
+                    <div class="applicant-detail-row">
+
+                        <span>Last Updated</span>
+
+                        <strong>{{ result.updated_at }}</strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- APPLICATION EDITING ACCESS -->
+
+                <div class="applicant-panel-footer">
+
+                    {% if can_edit %}
+
+                        <a href="{{ url_for('apply') }}"
+                           class="btn applicant-primary-btn">
+
+                            <i class="bi bi-pencil-square me-2"></i>
+
+                            Edit Application
+
+                        </a>
+
+                    {% else %}
+
+                        <div class="applicant-notice">
+
+                            <i class="bi bi-lock me-2"></i>
+
+                            {% if progress and progress.display_status in [
+                                'Approved', 'Rejected'
+                            ] %}
+
+                                Application editing is locked because
+                                a final decision has been made.
+
+                            {% else %}
+
+                                Application editing is locked while
+                                your application is being evaluated.
+
+                            {% endif %}
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </article>
+
+        </div>
+
+
+        <!-- RIGHT COLUMN -->
+
+        <div>
+
+
+            <!-- ELIGIBILITY RESULT -->
+
+            <article class="applicant-panel mb-4">
+
+                <div class="applicant-panel-header">
+
+                    <div>
+
+                        <h2>
+
+                            <i class="bi bi-patch-check me-2"></i>
+
+                            Eligibility Result
+
+                        </h2>
+
+                        <p>
+                            Based on the current scholarship criteria.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                {% if result.eligible %}
+
+                    <div class="applicant-result applicant-result-success">
+
+                        <i class="bi bi-check-circle-fill"></i>
+
+                        <h3>Qualified</h3>
+
+                        <p>
+                            You meet the current scholarship
+                            eligibility requirements.
+                        </p>
+
+                    </div>
+
+
+                    <div class="applicant-notice mt-3">
+
+                        <i class="bi bi-info-circle me-2"></i>
+
+                        Qualification does not guarantee approval.
+                        Official approval or rejection is determined
+                        by the Scholarship Coordinator.
+
+                    </div>
+
+                {% else %}
+
+                    <div class="applicant-result applicant-result-danger">
+
+                        <i class="bi bi-exclamation-circle-fill"></i>
+
+                        <h3>Not Qualified</h3>
+
+                        <p>
+                            Some scholarship requirements
+                            have not been met.
+                        </p>
+
+                    </div>
+
+
+                    <ul class="applicant-reasons">
+
+                        {% for reason in result.reasons %}
+
+                            <li>{{ reason }}</li>
+
+                        {% endfor %}
+
+                    </ul>
+
+                {% endif %}
+
+            </article>
+
+
+            <!-- COORDINATOR DECISION NOTE -->
+
+            {% if result.decision_note and progress and
+                progress.display_status in ['Approved', 'Rejected'] %}
+
+                <article class="applicant-panel">
 
                     <div class="applicant-panel-header">
 
                         <div>
 
                             <h2>
-                                <i class="bi bi-person-vcard me-2"></i>
-                                My Application
+
+                                <i class="bi bi-chat-left-text me-2"></i>
+
+                                Scholarship Coordinator Decision Note
+
                             </h2>
 
                             <p>
-                                Your submitted information.
+                                Official feedback regarding your
+                                final scholarship application decision.
                             </p>
 
                         </div>
 
                     </div>
 
-                    <div class="applicant-detail-list">
 
-                        <div class="applicant-detail-row">
-                            <span>Full Name</span>
-                            <strong>{{ result.full_name }}</strong>
-                        </div>
+                    <p class="applicant-review-note">
+                        {{ result.decision_note }}
+                    </p>
 
-                        <div class="applicant-detail-row">
-                            <span>Email Address</span>
-                            <strong>{{ result.email }}</strong>
-                        </div>
-
-                        <div class="applicant-detail-row">
-                            <span>Contact Number</span>
-                            <strong>{{ result.contact_number }}</strong>
-                        </div>
-
-                        <div class="applicant-detail-row">
-                            <span>Address</span>
-                            <strong>{{ result.address }}</strong>
-                        </div>
-
-                        <div class="applicant-detail-row">
-                            <span>Course</span>
-                            <strong>{{ result.course }}</strong>
-                        </div>
-
-                        <div class="applicant-detail-row">
-                            <span>Year Level</span>
-                            <strong>{{ result.year_level }}</strong>
-                        </div>
-
-                        <div class="applicant-detail-row">
-                            <span>GWA</span>
-                            <strong>
-                                {{ "%.2f"|format(result.gwa) }}
-                            </strong>
-                        </div>
-
-                        <div class="applicant-detail-row">
-                            <span>Annual Family Income</span>
-                            <strong>
-                                {{ result.annual_income|peso }}
-                            </strong>
-                        </div>
-
-                        <div class="applicant-detail-row">
-                            <span>Last Updated</span>
-                            <strong>{{ result.updated_at }}</strong>
-                        </div>
-
-                    </div>
-
-
-                   <div class="applicant-panel-footer">
-
-    {% if can_edit %}
-
-        <a href="{{ url_for('apply') }}"
-           class="btn applicant-primary-btn">
-
-            <i class="bi bi-pencil-square me-2"></i>
-            Edit Application
-
-        </a>
-
-    {% else %}
-
-        <div class="applicant-notice">
-
-            <i class="bi bi-lock me-2"></i>
-
-            {% if progress and progress.display_status in ['Approved', 'Rejected'] %}
-
-                Application editing is locked because
-                a final decision has been made.
-
-            {% else %}
-
-                Application editing is locked while
-                your application is being evaluated.
+                </article>
 
             {% endif %}
 
         </div>
 
-    {% endif %}
-
-</div>
-
-                </article>
-
-            </div>
-
-
-            <!-- ELIGIBILITY RESULT -->
-
-            <div class="col-lg-5">
-
-                <article class="applicant-panel mb-4">
-
-                    <div class="applicant-panel-header">
-
-                        <div>
-
-                            <h2>
-                                <i class="bi bi-patch-check me-2"></i>
-                                Eligibility Result
-                            </h2>
-
-                            <p>
-                                Based on the current scholarship criteria.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                    {% if result.eligible %}
-
-                        <div class="applicant-result applicant-result-success">
-
-                            <i class="bi bi-check-circle-fill"></i>
-
-                            <h3>Qualified</h3>
-
-                            <p>
-                                You meet the current scholarship
-                                eligibility requirements.
-                            </p>
-
-                        </div>
-
-                        <div class="applicant-notice mt-3">
-
-                            <i class="bi bi-info-circle me-2"></i>
-
-                           Qualification does not guarantee approval.
-Official approval or rejection is determined
-by the Scholarship Coordinator.
-
-                        </div>
-
-                    {% else %}
-
-                        <div class="applicant-result applicant-result-danger">
-
-                            <i class="bi bi-exclamation-circle-fill"></i>
-
-                            <h3>Not Qualified</h3>
-
-                            <p>
-                                Some scholarship requirements
-                                have not been met.
-                            </p>
-
-                        </div>
-
-                        <ul class="applicant-reasons">
-
-                            {% for reason in result.reasons %}
-
-                                <li>{{ reason }}</li>
-
-                            {% endfor %}
-
-                        </ul>
-
-                    {% endif %}
-
-                </article>
-
-
-                <!-- Scholarship Coordinator Decision Note -->
-
-               {% if result.decision_note and progress and progress.display_status in ['Approved', 'Rejected'] %}
-
-                    <article class="applicant-panel">
-
-                        <div class="applicant-panel-header">
-
-                            <div>
-
-                                <h2>
-                                    <i class="bi bi-chat-left-text me-2"></i>
-                                  Scholarship Coordinator Decision Note
-                                </h2>
-
-                                <p>
-                                    Official feedback regarding your final
-scholarship application decision.
-                                </p>
-
-                            </div>
-
-                        </div>
-
-                        <p class="applicant-review-note">
-                            {{ result.decision_note }}
-                        </p>
-
-                    </article>
-
-                {% endif %}
-
-            </div>
-
-        </div>
+    </div>
 
     {% endif %}
 

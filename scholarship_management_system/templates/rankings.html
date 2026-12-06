@@ -557,6 +557,24 @@
 
         </div>
 
+        <!-- RANKING PAGINATION -->
+
+<div class="application-pagination px-3">
+
+    <span id="rankingPaginationInfo" aria-live="polite">
+        Showing ranked applicants
+    </span>
+
+    <nav aria-label="Ranking pagination">
+
+        <div id="rankingPaginationControls"
+             class="pagination-controls">
+        </div>
+
+    </nav>
+
+</div>
+
     </article>
 
 
@@ -780,46 +798,159 @@
 
         }
 
-        function filterRankings() {
+       // RANKING PAGINATION
 
-            const terms = normalize(search.value)
-                .split(" ")
-                .filter(Boolean);
+const pageSize = 10;
 
-            let visible = 0;
+let currentPage = 1;
+let filteredRows = [...rows];
 
-            rows.forEach(function (row) {
+const paginationInfo = document.getElementById(
+    "rankingPaginationInfo"
+);
 
-                const name = normalize(row.dataset.name);
+const paginationControls = document.getElementById(
+    "rankingPaginationControls"
+);
 
-                const matches = terms.every(
-                    function (term) {
+function renderPagination() {
 
-                        return name.includes(term);
+    const total = filteredRows.length;
 
-                    }
-                );
+    const totalPages = Math.max(
+        1,
+        Math.ceil(total / pageSize)
+    );
 
-                row.hidden = !matches;
+    currentPage = Math.max(
+        1,
+        Math.min(currentPage, totalPages)
+    );
 
-                if (matches) {
+    const start = (currentPage - 1) * pageSize;
 
-                    visible++;
+    const end = Math.min(
+        start + pageSize,
+        total
+    );
 
-                }
+    // Hide all ranking rows.
 
-            });
+    rows.forEach(function (row) {
+        row.hidden = true;
+    });
 
-            count.textContent =
-                "Showing " + visible +
-                " of " + rows.length +
-                " ranked applicants";
+    // Display only the current page.
 
-            empty.hidden = !(
-                rows.length > 0 && visible === 0
-            );
-
+    filteredRows.slice(start, end).forEach(
+        function (row) {
+            row.hidden = false;
         }
+    );
+
+    // Update result counter.
+
+    count.textContent =
+        "Showing " + total +
+        " of " + rows.length +
+        " ranked applicants";
+
+    empty.hidden = !(
+        rows.length > 0 && total === 0
+    );
+
+    paginationInfo.textContent = total === 0
+        ? "No matching ranked applicants"
+        : `Showing ${start + 1}–${end} of ${total} ranked applicants`;
+
+    paginationControls.replaceChildren();
+
+    // Create pagination buttons.
+
+    function addButton(label, page, disabled, active, ariaLabel) {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "pagination-button";
+        button.textContent = label;
+        button.disabled = disabled;
+
+        button.setAttribute("aria-label", ariaLabel);
+
+        if (active) {
+            button.classList.add("active");
+            button.setAttribute("aria-current", "page");
+        }
+
+        button.addEventListener("click", function () {
+
+            currentPage = page;
+
+            renderPagination();
+
+        });
+
+        paginationControls.appendChild(button);
+
+    }
+
+    addButton(
+        "Previous",
+        currentPage - 1,
+        currentPage === 1,
+        false,
+        "Previous page"
+    );
+
+    for (let page = 1; page <= totalPages; page++) {
+
+        addButton(
+            page,
+            page,
+            false,
+            currentPage === page,
+            `Page ${page}`
+        );
+
+    }
+
+    addButton(
+        "Next",
+        currentPage + 1,
+        currentPage === totalPages,
+        false,
+        "Next page"
+    );
+
+}
+
+
+// SEARCH AND FILTER RANKINGS
+
+function filterRankings() {
+
+    const terms = normalize(search.value)
+        .split(" ")
+        .filter(Boolean);
+
+    filteredRows = rows.filter(function (row) {
+
+        const name = normalize(row.dataset.name);
+
+        return terms.every(function (term) {
+
+            return name.includes(term);
+
+        });
+
+    });
+
+    currentPage = 1;
+
+    renderPagination();
+
+}
 
         function resetSearch() {
 

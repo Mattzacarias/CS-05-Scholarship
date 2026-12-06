@@ -9,6 +9,7 @@ PYTHON CONCEPTS DEMONSTRATED IN THIS FILE
 """
 import os
 import secrets
+from services.psgc import get_barangays, PSGCServiceError
 from functools import wraps
 from datetime import timedelta
 try:
@@ -1072,6 +1073,31 @@ def api_psgc_province_cities(province_code):
     if places is None:
         return api_error("Province not found.", 404)
     return jsonify({"data": places, "source": "PSGC API"}), 200
+
+@app.route("/api/psgc/cities/<city_code>/barangays")
+def psgc_barangays(city_code):
+
+    if not city_code.isdigit() or len(city_code) != 10:
+        return jsonify({
+            "error": "Invalid city or municipality code."
+        }), 400
+
+    try:
+        rows = get_barangays(city_code)
+
+        if rows is None:
+            return jsonify({
+                "error": "City or municipality not found."
+            }), 404
+
+        return jsonify({
+            "data": rows
+        })
+
+    except PSGCServiceError:
+        return jsonify({
+            "error": "The barangay directory is temporarily unavailable."
+        }), 503
 
 @app.route("/api/pipeline/run", methods=["POST"])
 @api_admin_required
