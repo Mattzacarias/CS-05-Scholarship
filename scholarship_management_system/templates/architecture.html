@@ -309,10 +309,7 @@
 
         <p class="arch-caption mt-3 mb-0">
 
-            Live component labels describe implemented
-            application functionality. They do not indicate
-            continuous health monitoring or confirmation
-            of public deployment.
+            Status labels describe the components used in this deployment.
 
         </p>
 
@@ -388,10 +385,10 @@
                 ),
 
                 (
-                    'Production Hosting',
+                    'Render Web Service',
                     'bi-cloud-upload',
-                    'Public hosting platform and production application URL.',
-                    'unverified'
+                    'Render serves HTTPS requests and forwards them to Gunicorn, which runs the Flask app.',
+                    'live'
                 ),
 
                 (
@@ -969,17 +966,17 @@
         (
             'Build and Deploy',
             'bi-box-seam',
-            'Install project dependencies and deploy the Flask application.',
-            'unverified',
-            'Unverified'
+            'Render builds the main branch from scholarship_management_system and installs requirements.txt.',
+            'live',
+            'Live'
         ),
 
         (
             'Production Website',
             'bi-globe',
-            'Public application URL served through production hosting.',
-            'unverified',
-            'Unverified'
+            'Gunicorn serves the Flask application on Render over HTTPS.',
+            'live',
+            'Live'
         )
 
     ] %}
@@ -1018,6 +1015,9 @@
                 <h3>{{ name }}</h3>
 
                 <p>{{ description }}</p>
+                {% if name == 'Production Website' %}
+                    <a href="https://dayew-isko-cs05.onrender.com">Open DAYEW ISKO</a>
+                {% endif %}
 
             </article>
 
@@ -1076,13 +1076,13 @@
         (
             'Store',
             'bi-database',
-            'Save processing results and execution logs.'
+            'Write the latest eligibility, scores and ranks to pipeline_results.'
         ),
 
         (
             'Serve and Visualize',
             'bi-display',
-            'Provide rankings, screening results and dashboard information.'
+            'Count eligible records for the run summary. The runner then saves stage counts and timings in pipeline_runs.'
         )
 
     ] %}
@@ -1824,9 +1824,9 @@
 
                 <li>
 
-                    Production hosting, persistent database
-                    storage and the public application URL
-                    require deployment verification.
+                    SQLite stores the classroom demo on the Render Free filesystem.
+                    A redeploy or spin-down can clear new applications and decisions.
+                    With AUTO_SEED enabled, a fresh database receives the sample accounts and records.
 
                 </li>
 
