@@ -16,7 +16,7 @@ DAYEW ISKO is a Python Flask-based Scholarship Application Screening and Ranking
 | Frontend | HTML, CSS, JavaScript, Bootstrap and Jinja2 |
 | External API | Philippine Standard Geographic Code (PSGC) |
 | Deployment Platform | Render |
-| Live URL | Pending production deployment verification |
+| Live URL | [Open the DAYEW ISKO](https://dayew-isko-cs05.onrender.com) |
 | Automated Testing | 122/122 Pytest Tests Passed |
 
 ---
@@ -1216,7 +1216,7 @@ Confirm the hosting provider's current service limits before deployment.
 
 Production deployment has not yet been verified.
 
-**Live URL:** Pending deployment verification.
+**Live URL:** [Open the DAYEW ISKO](https://dayew-isko-cs05.onrender.com)
 
 ---
 
