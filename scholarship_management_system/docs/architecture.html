@@ -883,6 +883,9 @@
 
             </div>
 
+            <p><strong>Component status legend</strong></p>
+            <p>Live — in use · Inactive — configured but switched off ·
+                Simulated — uses demo or mock behavior · Planned — future work.</p>
         </header>
 
 
@@ -1077,7 +1080,7 @@
 
                     <div>
 
-                        <h3>Presentation Layer</h3>
+                        <h3>Hosting and Presentation Layer</h3>
 
                         <p>
                             Web interfaces and role-specific
@@ -1092,11 +1095,11 @@
 
                     <div class="component">
 
-                        <h4>Public Interface</h4>
+                        <h4>Render Web Service and Public Interface</h4>
 
                         <p>
-                            Landing page, system guide,
-                            architecture and comparison pages.
+                            Render accepts HTTPS requests and forwards them to Gunicorn.
+                            Flask renders the landing page, system guide and role-based interfaces.
                         </p>
 
                     </div>
@@ -1784,12 +1787,12 @@
                         Verified Locally
                     </span>
 
-                    <h3>Automated Testing</h3>
+                    <h3>Local Tests and Render Build</h3>
 
                     <p>
-                        Complete regression testing,
-                        Python unittest and dedicated
-                        PSGC integration tests.
+                        Developers run pytest and unittest locally. Render builds
+                        the main branch from scholarship_management_system
+                        and installs dependencies from requirements.txt.
                     </p>
 
                 </article>
@@ -1798,17 +1801,15 @@
 
                     <span class="flow-number">STEP 04</span>
 
-                    <span class="status status-pending">
-                        Pending Verification
+                    <span class="status status-verified">
+                        Live
                     </span>
 
                     <h3>Production Deployment</h3>
 
                     <p>
-                        Target deployment using Render
-                        and Gunicorn. Public URL and
-                        production configuration require
-                        final verification.
+                        Gunicorn serves the Flask application on Render over HTTPS.
+                        <a href="https://dayew-isko-cs05.onrender.com">Open DAYEW ISKO</a>
                     </p>
 
                 </article>
@@ -1900,8 +1901,7 @@
                     <h3>Store</h3>
 
                     <p>
-                        Save processing results,
-                        execution status and timing in SQLite.
+                        Write the latest eligibility, scores and ranks to pipeline_results.
                     </p>
 
                 </article>
@@ -1913,9 +1913,8 @@
                     <h3>Serve and Visualize</h3>
 
                     <p>
-                        Provide processed information
-                        through dashboards, rankings
-                        and API responses.
+                        Count eligible records for the run summary. The runner then
+                        saves stage counts and timings in pipeline_runs.
                     </p>
 
                 </article>
@@ -2835,9 +2834,9 @@
                     </li>
 
                     <li>
-                        Production deployment and the public
-                        application URL remain subject
-                        to verification.
+                        SQLite uses the Render Free filesystem. Redeploys and spin-downs
+                        can clear new applications and decisions. With AUTO_SEED enabled,
+                        a fresh database receives the classroom sample data.
                     </li>
 
                     <li>
