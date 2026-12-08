@@ -162,30 +162,29 @@ The scholarship coordinator retains final approval and rejection authority. Comm
 
 ### 2.5 Interface Screenshots
 
+The following screenshots show the visual differences between the preserved pre-redesign system and the engineered DAYEW ISKO implementation.
+
 #### Desktop Landing Page
 
 | Before Redesign | After Redesign |
 |---|---|
-| ![Before Landing Page](static/images/comparison/before-home.png) | ![After Landing Page](static/images/comparison/after-home.png) |
+| ![Before Landing Page](scholarship_management_system/static/images/comparison/before-home.png) | ![After Landing Page](scholarship_management_system/static/images/comparison/after-home.png) |
 
 #### Desktop Management Dashboard
 
 | Before Redesign | After Redesign |
 |---|---|
-| ![Before Coordinator Dashboard](static/images/comparison/before-coordinator.png) | ![After Coordinator Dashboard](static/images/comparison/after-coordinator.png) |
+| ![Before Coordinator Dashboard](scholarship_management_system/static/images/comparison/before-coordinator.png) | ![After Coordinator Dashboard](scholarship_management_system/static/images/comparison/after-coordinator.png) |
 
 #### Mobile Management Dashboard
 
 | Before Redesign | After Redesign |
 |---|---|
-| ![Before Mobile Dashboard](static/images/comparison/before-mobile-coordinator.png) | ![After Mobile Dashboard](static/images/comparison/after-mobile-coordinator.png) |
+| ![Before Mobile Dashboard](scholarship_management_system/static/images/comparison/before-mobile-coordinator.png) | ![After Mobile Dashboard](scholarship_management_system/static/images/comparison/after-mobile-coordinator.png) |
 
 The screenshots document the visual differences between the preserved pre-redesign system and the engineered DAYEW ISKO implementation.
 
 The main interface redesign focuses on desktop usage. Mobile screenshots are included as comparison evidence and do not independently establish complete mobile optimization.
-
----
-
 ## 3. Technology Stack and Installed Modules
 
 ### 3.1 Technologies
@@ -959,7 +958,7 @@ DAYEW ISKO uses pytest and Python unittest to verify application functionality, 
 
 | Test Suite | Passed | Failed | Execution Time |
 |---|---:|---:|---:|
-| Complete Pytest Suite | 122 | 0 | 109.45 seconds |
+| Complete Pytest Suite | 122 | 0 | 92.76 seconds |
 | Python Unittest Suite | 15 | 0 | 3.976 seconds |
 | PSGC Integration Tests | 29 | 0 | 1.87 seconds |
 | Barangay-Specific Tests | 11 | 0 | 1.38 seconds |
@@ -995,7 +994,7 @@ python -m pytest -q
 Latest verified output:
 
 ```text
-122 passed in 109.45s (0:01:49)
+122 passed in 92.76s (0:01:32)
 ```
 
 ### 13.4 Run Python Unittest
@@ -1214,9 +1213,11 @@ Confirm the hosting provider's current service limits before deployment.
 
 ### 14.6 Deployment Status
 
-Production deployment has not yet been verified.
+Production deployment has been verified. The DAYEW ISKO application is accessible through its deployed Render URL.
 
 **Live URL:** [Open the DAYEW ISKO](https://dayew-isko-cs05.onrender.com)
+
+The deployed application was accessed and tested to confirm that it is functioning as expected.
 
 ---
 
@@ -1653,7 +1654,7 @@ The directory structure highlights the main application files and is not intende
 | First Unreviewed AI Draft Verification | Pending |
 | Equivalent Performance Comparison | Pending |
 | Standalone Architecture Synchronization | Pending |
-| Production Deployment Verification | Pending |
+| Production Deployment Verification | Verified |
 | Final Contributor Documentation | Pending |
 
 ---
