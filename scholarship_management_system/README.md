@@ -1357,35 +1357,30 @@ The group remains responsible for the accuracy, functionality, security and orig
 
 ---
 
+
 ## 17. Contributors
 
-DAYEW ISKO is developed collaboratively as part of the ELEC4 CS-05 case study.
+DAYEW ISKO was collaboratively developed by three group members as part of the ELEC4 CS-05 case study.
 
-Complete the following table using the actual group members, GitHub usernames and verified contributions.
-
-| Group Member | GitHub Username | Contribution |
+| Contributor | GitHub Username | Contributions |
 |---|---|---|
-| To be completed | To be completed | Project coordination |
-| To be completed | To be completed | Backend and application logic |
-| To be completed | To be completed | Database and security |
-| To be completed | To be completed | UI/UX design |
-| To be completed | To be completed | Testing and documentation |
+| Member 1 | `Mattzacarias` | Project setup, scholarship reference data, demonstration data seeding, PSGC province and city address picker, coordinator review queue integration, and deployment and testing documentation. |
+| Member 2 | `henestydeguzman-arch` | DAYEW ISKO UI/UX redesign, branding, role-based dashboards, PSGC integration improvements, comparative testing, performance benchmarking, and engineering documentation. |
+| Member 3 | `cyvenjohn` | Role-based scholarship workflow, audit logging, security hardening, system architecture documentation, and Render deployment and pipeline storage documentation. |
 
 ### Collaboration Practices
 
-- Use Git for version control.
-- Use GitHub for repository collaboration.
-- Develop features using assigned branches.
-- Write meaningful commit messages.
-- Review changes before merging.
-- Resolve conflicts carefully.
-- Verify functionality through automated and manual testing.
-- Document individual contributions.
-- Associate Git commits with the correct GitHub account.
+The group used Git and GitHub to manage source code, coordinate development, and track individual contributions.
 
-Contributor names and responsibilities must reflect actual project participation.
+- Developed features through separate branches.
+- Used commits to document individual development activities.
+- Integrated reviewed changes through pull requests.
+- Resolved merge conflicts during collaboration.
+- Tested integrated features before finalizing changes.
+- Maintained technical and deployment documentation.
 
----
+The listed contributions are based on the available Git commit history. Each member should be prepared to explain their assigned work and demonstrate the features they implemented during the project presentation.
+
 
 ## 18. Public Information Pages
 
