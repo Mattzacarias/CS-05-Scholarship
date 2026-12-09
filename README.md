@@ -85,8 +85,8 @@ The complete documentation contains the detailed project specifications, impleme
 | Contributor | GitHub |
 |---|---|
 | Benedict Matthew O. Zacarias | [@Mattzacarias](https://github.com/Mattzacarias) |
-| @henestydeguzman-arch | [GitHub Profile](https://github.com/henestydeguzman-arch) |
-| @cyvenjohn | [GitHub Profile](https://github.com/cyvenjohn) |
+| Henesty De Guzman | [@henestydeguzman-arch](https://github.com/henestydeguzman-arch) |
+| Cyven John Pastrana | [@cyvenjohn](https://github.com/cyvenjohn) |
 
 ---
 
