@@ -1,9 +1,13 @@
 
-{% extends "base.html" %}
+{% extends "admin_base.html"
+    if request.endpoint == 'applicant_guide'
+    else "base.html" %}
 
-{% block title %}How It Works | DAYEWISKO{% endblock %}
+{% block title %}
+Application Guide | DAYEWISKO
+{% endblock %}
 
-{% block content %}
+{% macro guide_content() %}
 
 <div class="how-guide-page">
 
@@ -1163,5 +1167,22 @@
     </section>
 
 </div>
+
+{% endmacro %}
+
+{% block content %}
+
+    {% if request.endpoint == 'applicant_guide' %}
+        {{ super() }}
+    {% else %}
+        {{ guide_content() }}
+    {% endif %}
+
+{% endblock %}
+
+
+{% block admin_content %}
+
+    {{ guide_content() }}
 
 {% endblock %}

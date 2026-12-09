@@ -92,3 +92,71 @@ def test_dashboard_stats():
     stats = build_dashboard_stats(results)
     assert stats == {"total": 4, "qualified": 3, "not_qualified": 1,
                      "approved": 1, "rejected": 1, "pending": 2}
+
+
+
+def test_ranking_excludes_unqualified_active_applicant():
+
+    record = {
+        "full_name": "Unqualified Applicant",
+        "eligible": False,
+        "status": "Pending",
+        "total_score": 0.0,
+        "gwa": 3.0,
+        "annual_income": 50000
+    }
+
+    assert rank_applicants([record]) == []
+
+
+
+def test_ranking_includes_qualified_finalized_applicants():
+
+    c = criteria()
+
+    results = [
+        evaluate_application(
+            applicant("Approved", 1.0, 10000, "Approved"), c
+        ),
+        evaluate_application(
+            applicant("Rejected", 1.25, 20000, "Rejected"), c
+        ),
+        evaluate_application(
+            applicant("Pending", 1.5, 50000, "Pending"), c
+        )
+    ]
+
+    ranked = rank_applicants(results)
+
+    assert len(ranked) == 3
+
+    assert ranked[0]["status"] == "Approved"
+    assert ranked[0]["rank"] == 1
+
+    assert ranked[1]["status"] == "Rejected"
+    assert ranked[1]["rank"] == 2
+
+    assert ranked[2]["rank"] == 3
+
+
+def test_ranking_excludes_different_criteria():
+
+    c = criteria()
+
+    historical = evaluate_application(
+        applicant("Historical", 1.0, 10000, "Approved"), c
+    )
+
+    historical["ranking_comparable"] = False
+    historical["rank"] = 1
+
+    active = evaluate_application(
+        applicant("Active", 1.5, 50000, "Pending"), c
+    )
+
+    ranked = rank_applicants([historical, active])
+
+    assert len(ranked) == 1
+    assert ranked[0]["full_name"] == "Active"
+    assert ranked[0]["rank"] == 1
+    assert "rank" not in historical

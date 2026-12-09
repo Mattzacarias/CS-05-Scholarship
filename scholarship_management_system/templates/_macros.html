@@ -12,13 +12,33 @@
   {% else %}<span class="badge bg-secondary">Not Qualified</span>{% endif %}
 {% endmacro %}
 
+
 {% macro field(name, label, form, errors, type='text', placeholder='', step=None) %}
   <div class="mb-3">
     <label class="form-label" for="{{ name }}">{{ label }}</label>
+
     <input class="form-control {% if errors.get(name) %}is-invalid{% endif %}"
            type="{{ type }}" id="{{ name }}" name="{{ name }}"
            value="{{ form.get(name, '') }}" placeholder="{{ placeholder }}"
-           {% if step %}step="{{ step }}"{% endif %}>
-    {% if errors.get(name) %}<div class="invalid-feedback">{{ errors[name] }}</div>{% endif %}
+           {% if step %}step="{{ step }}"{% endif %}
+           {% if name == 'contact_number' %}
+               inputmode="numeric"
+               maxlength="11"
+               minlength="11"
+               pattern="09[0-9]{9}"
+               required
+               title="Enter an 11-digit mobile number starting with 09."
+               oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 11)"
+           {% endif %}>
+
+    {% if errors.get(name) %}
+        <div class="invalid-feedback">{{ errors[name] }}</div>
+    {% endif %}
+
+    {% if name == 'contact_number' %}
+        <div class="form-text">
+            Enter 11 digits starting with 09.
+        </div>
+    {% endif %}
   </div>
 {% endmacro %}

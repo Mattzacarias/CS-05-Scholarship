@@ -8,7 +8,11 @@ from pipeline.stages import (AcquireStage, ValidateStage, CleanStage, ProcessSta
 def run_pipeline(records=None):
     db.init_db()
     source = db.get_all_applications() if records is None else records
-    context = {"criteria": get_current_criteria(), "errors": []}
+    context = {
+        "criteria": get_current_criteria(),
+        "errors": [],
+        "use_saved_evaluations": records is None
+    }
     stages = [AcquireStage(), ValidateStage(), CleanStage(), ProcessStage(), StoreStage(), ServeStage()]
     report, current, total_ms = [], source, 0.0
     overall = "done"

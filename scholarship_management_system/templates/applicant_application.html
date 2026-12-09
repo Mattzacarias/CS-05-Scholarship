@@ -1,0 +1,217 @@
+
+{% extends "admin_base.html" %}
+
+{% block title %}
+My Application | DAYEWISKO
+{% endblock %}
+
+{% block admin_content %}
+
+<section class="unified-portal applicant-application-page">
+
+    <div class="portal-welcome">
+
+        <div class="portal-welcome-content">
+
+            <div class="portal-eyebrow">
+                <i class="bi bi-mortarboard"></i>
+                SCHOLARSHIP APPLICANT PORTAL
+            </div>
+
+            <h1>My Application</h1>
+
+            <p>
+                View and manage your submitted
+                scholarship application.
+            </p>
+
+        </div>
+
+        <div class="portal-welcome-icon">
+            <i class="bi bi-file-earmark-text"></i>
+        </div>
+
+    </div>
+
+    <article class="portal-panel mb-4">
+
+        <div class="portal-panel-header">
+
+            <div class="portal-heading-icon">
+                <i class="bi bi-info-circle"></i>
+            </div>
+
+            <div>
+                <h2>Application Status</h2>
+                <p>Current progress of your application.</p>
+            </div>
+
+        </div>
+
+        <div class="portal-panel-body">
+
+            {% set status = progress.display_status
+                if progress else application.status %}
+
+            <span class="portal-status
+                {% if status == 'Approved' %}
+                    portal-status-success
+                {% elif status == 'Rejected' %}
+                    portal-status-danger
+                {% else %}
+                    portal-status-warning
+                {% endif %}">
+
+                {{ status }}
+
+            </span>
+
+            {% if progress %}
+                <p class="mt-3 mb-0">
+                    {{ progress.message }}
+                </p>
+            {% endif %}
+
+        </div>
+
+    </article>
+
+    <article class="portal-panel mb-4">
+
+        <div class="portal-panel-header">
+
+            <div class="portal-heading-icon">
+                <i class="bi bi-person-vcard"></i>
+            </div>
+
+            <div>
+                <h2>Submitted Information</h2>
+                <p>Review your application details.</p>
+            </div>
+
+            <span class="portal-reference ms-auto">
+                APP-{{ application.id }}
+            </span>
+
+        </div>
+
+        <div class="portal-panel-body">
+
+            {% set fields = [
+                ('Full Name', application.full_name),
+                ('Email Address', application.email),
+                ('Contact Number', application.contact_number),
+                ('Residential Address', application.address),
+                ('Course', application.course),
+                ('Year Level', application.year_level),
+                ('General Weighted Average',
+                    "%.2f"|format(application.gwa)),
+                ('Annual Family Income',
+                    application.annual_income|peso),
+                ('Date Submitted', application.created_at),
+                ('Last Updated', application.updated_at)
+            ] %}
+
+            <div class="row g-4">
+
+                {% for label, value in fields %}
+
+                    <div class="col-12 col-md-6">
+
+                        <small class="text-body-secondary">
+                            {{ label }}
+                        </small>
+
+                        <div class="fw-semibold text-break mt-1">
+                            {{ value }}
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <hr class="my-4">
+
+            {% if can_edit %}
+
+                <a href="{{ url_for('apply') }}"
+                   class="btn portal-btn-primary">
+
+                    <i class="bi bi-pencil-square me-2"></i>
+                    Edit Application
+
+                </a>
+
+            {% else %}
+
+                <div class="portal-information">
+
+                    <i class="bi bi-lock-fill"></i>
+
+                    <div>
+
+                        <strong>Application Locked</strong>
+
+                        <p>
+                            {% if status in ['Approved', 'Rejected'] %}
+                                A final decision has already been made.
+                                Your submitted information is now read-only.
+                            {% else %}
+                                Your application is being processed.
+                                Editing is currently unavailable.
+                            {% endif %}
+                        </p>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </article>
+
+    {% if application.decision_note
+          and status in ['Approved', 'Rejected'] %}
+
+        <article class="portal-panel mb-4">
+
+            <div class="portal-panel-header">
+
+                <div class="portal-heading-icon">
+                    <i class="bi bi-chat-left-text"></i>
+                </div>
+
+                <div>
+                    <h2>Coordinator Decision Note</h2>
+                    <p>Official scholarship decision feedback.</p>
+                </div>
+
+            </div>
+
+            <div class="portal-panel-body">
+
+                <p class="text-break mb-0">
+                    {{ application.decision_note }}
+                </p>
+
+            </div>
+
+        </article>
+
+    {% endif %}
+
+    <a href="{{ url_for('applicant_dashboard') }}"
+       class="btn portal-btn-outline">
+
+        <i class="bi bi-arrow-left me-2"></i>
+        Back to Dashboard
+
+    </a>
+
+</section>
+
+{% endblock %}

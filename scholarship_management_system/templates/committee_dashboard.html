@@ -1,8 +1,20 @@
 
 {% extends "admin_base.html" %}
 
+{% set committee_pages = {
+    'committee_dashboard': 'Committee Dashboard',
+    'committee_queue': 'Shared Review Queue',
+    'committee_active': 'My Active Reviews',
+    'committee_completed': 'Completed Reviews'
+} %}
+
+{% set page_title = committee_pages.get(
+    request.endpoint,
+    'Committee Dashboard'
+) %}
+
 {% block title %}
-Committee Dashboard | DAYEWISKO
+{{ page_title }} | DAYEWISKO
 {% endblock %}
 
 {% block admin_content %}
@@ -20,13 +32,27 @@ Committee Dashboard | DAYEWISKO
                 SCHOLARSHIP EVALUATION PORTAL
             </div>
 
-            <h1>Committee Dashboard</h1>
+           <h1>{{ page_title }}</h1>
 
             <p>
-                Welcome, {{ g.user["full_name"] }}.
-                Review scholarship applications and submit
-                evaluation recommendations.
-            </p>
+    {% if request.endpoint == 'committee_queue' %}
+        Browse available scholarship applications
+        and claim an application for evaluation.
+
+    {% elif request.endpoint == 'committee_active' %}
+        Manage and continue your assigned
+        scholarship evaluations.
+
+    {% elif request.endpoint == 'committee_completed' %}
+        View the history of your submitted
+        scholarship evaluations.
+
+    {% else %}
+        Welcome, {{ g.user["full_name"] }}.
+        Review scholarship applications and submit
+        evaluation recommendations.
+    {% endif %}
+</p>
 
         </div>
 
@@ -36,6 +62,7 @@ Committee Dashboard | DAYEWISKO
 
     </div>
 
+    {% if request.endpoint == 'committee_dashboard' %}
 
     <!-- STATISTICS CARDS -->
 
@@ -133,8 +160,11 @@ Committee Dashboard | DAYEWISKO
 
     </div>
 
+    {% endif %}
 
     <!-- SHARED APPLICATION QUEUE -->
+
+    {% if request.endpoint == 'committee_queue' %}
 
     <article class="portal-panel"
              id="shared-queue">
@@ -282,8 +312,12 @@ Committee Dashboard | DAYEWISKO
 
     </article>
 
+    {% endif %}
 
     <!-- ACTIVE REVIEWS -->
+
+    {% if request.endpoint == 'committee_active' %}
+
 
     <article class="portal-panel"
              id="active-reviews">
@@ -432,8 +466,11 @@ Committee Dashboard | DAYEWISKO
 
     </article>
 
+    {% endif %}
 
     <!-- COMPLETED REVIEWS -->
+
+    {% if request.endpoint == 'committee_completed' %}
 
     <article class="portal-panel"
              id="completed-reviews">
@@ -541,7 +578,11 @@ Committee Dashboard | DAYEWISKO
     </article>
 
 
+    {% endif %}
+
     <!-- WORKFLOW INFORMATION -->
+
+{% if request.endpoint == 'committee_dashboard' %}
 
     <div class="portal-information">
 
@@ -561,6 +602,8 @@ Committee Dashboard | DAYEWISKO
         </div>
 
     </div>
+
+{% endif %}
 
 </section>
 

@@ -11,11 +11,32 @@ PYTHON CONCEPTS DEMONSTRATED IN THIS FILE
 
 
 def residency_matches(address, required_residency):
-    """Return True if the applicant's address contains the required place name."""
-    required = required_residency.strip().lower()
-    if required == "":
-        return True  # No residency rule is set, so everybody passes.
-    return required in address.lower()
+    """Match the required province against the last address component."""
+
+    required = " ".join(
+        (required_residency or "").split()
+    ).casefold()
+
+    # No residency restriction.
+    if not required:
+        return True
+
+    # Normalize the address components.
+    parts = [
+        " ".join(part.split()).casefold()
+        for part in (address or "").split(",")
+    ]
+
+    # Allow an optional country suffix.
+    if parts and parts[-1] == "philippines":
+        parts.pop()
+
+    # Require at least a locality and province.
+    if len(parts) < 2 or not all(parts):
+        return False
+
+    # Match the province exactly.
+    return parts[-1] == required
 
 
 class Applicant:

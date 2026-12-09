@@ -610,7 +610,7 @@
                                         'Contact number',
                                         form,
                                         errors,
-                                        placeholder='0917 123 4567'
+                                        placeholder='09171234567'
                                     ) }}
 
                                 </div>
@@ -661,12 +661,12 @@
 
                                                 </label>
 
-                                                <select
-                                                    class="form-select"
-                                                    id="psgc-province"
-                                                    autocomplete="off"
-                                                    disabled>
-
+                                              <select
+    class="form-select"
+    id="psgc-province"
+    name="psgc_province_code"
+    autocomplete="off"
+    disabled>
                                                     <option value="">
 
                                                         Loading provinces...
@@ -690,10 +690,11 @@
                                                 </label>
 
                                                 <select
-                                                    class="form-select"
-                                                    id="psgc-city"
-                                                    autocomplete="off"
-                                                    disabled>
+    class="form-select"
+    id="psgc-city"
+    name="psgc_city_code"
+    autocomplete="off"
+    disabled>
 
                                                     <option value="">
 
@@ -719,11 +720,12 @@
 
     </label>
 
-    <select
-        class="form-select"
-        id="psgc-barangay"
-        autocomplete="off"
-        disabled>
+   <select
+    class="form-select"
+    id="psgc-barangay"
+    name="psgc_barangay_code"
+    autocomplete="off"
+    disabled>
 
         <option value="">
 
@@ -1388,5 +1390,22 @@
 {% block extra_js %}
 
 <script src="{{ url_for('static', filename='js/psgc-address.js') }}"></script>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const contact = document.getElementById('contact_number');
+
+    if (!contact || !contact.form) return;
+
+    contact.form.addEventListener('submit', function (event) {
+        if (!contact.checkValidity()) {
+            event.preventDefault();
+            contact.reportValidity();
+        }
+    });
+});
+</script>
+
 
 {% endblock %}

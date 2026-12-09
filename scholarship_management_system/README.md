@@ -17,7 +17,8 @@ DAYEW ISKO is a Python Flask-based Scholarship Application Screening and Ranking
 | External API | Philippine Standard Geographic Code (PSGC) |
 | Deployment Platform | Render |
 | Live URL | [Open the DAYEW ISKO](https://dayew-isko-cs05.onrender.com) |
-| Automated Testing | 122/122 Pytest Tests Passed |
+| Automated Testing | 144/144 Pytest Tests Passed |
+| Template Validation | 26/26 Jinja Templates Valid |
 
 ---
 
@@ -185,6 +186,37 @@ The screenshots document the visual differences between the preserved pre-redesi
 The main interface redesign focuses on desktop usage. Mobile screenshots are included as comparison evidence and do not independently establish complete mobile optimization.
 
 ---
+
+
+### 2.6 Additional System Improvements
+
+- Strict validation of Philippine mobile numbers using
+  an 11-digit format beginning with 09.
+- Configurable scholarship eligibility requirements
+  and scoring weights.
+- Separate navigation pages for applicants,
+  committee members and scholarship coordinators.
+- Fixed desktop sidebar with independently
+  scrollable content.
+- Exact province matching and server-side PSGC
+  location validation when directory codes are provided.
+- Document verification restrictions before
+  recommendation and final approval.
+- Permanent eligibility snapshots for approved
+  and rejected applications.
+- Preservation of historical scholarship scores
+  after criteria changes.
+- Ranking of qualified applicants using comparable
+  evaluation criteria regardless of final decision status.
+- Separate display of historical evaluations
+  calculated under different scholarship criteria.
+- Coordinator-managed conflict-of-interest registration.
+- Conflict restrictions on committee claims,
+  submissions and coordinator final decisions.
+- Activity logging for conflict registration.
+- Historical evaluation preservation throughout
+  the scholarship processing pipeline.
+
 
 ## 3. Technology Stack and Installed Modules
 
@@ -882,6 +914,7 @@ DAYEW ISKO uses SQLite to store scholarship application information and system r
 | `committee_conflicts` | Stores committee conflict declarations |
 | `pipeline_results` | Stores processed application results |
 | `pipeline_runs` | Stores pipeline execution information |
+| `final_evaluation_snapshots` | Preserves historical eligibility, scores, reasons and scholarship criteria at the time of a final decision |
 
 ### 12.3 User Roles
 
@@ -957,20 +990,34 @@ DAYEW ISKO uses pytest and Python unittest to verify application functionality, 
 
 ### 13.1 Latest Verified Local Testing Results
 
-| Test Suite | Passed | Failed | Execution Time |
-|---|---:|---:|---:|
-| Complete Pytest Suite | 122 | 0 | 109.45 seconds |
-| Python Unittest Suite | 15 | 0 | 3.976 seconds |
-| PSGC Integration Tests | 29 | 0 | 1.87 seconds |
-| Barangay-Specific Tests | 11 | 0 | 1.38 seconds |
 
-**Complete automated regression test result: 122/122 passed.**
+| Verification | Passed | Failed | Execution Time |
+|---|---:|---:|---:|
+| Complete Pytest Suite | 144 | 0 | 151.37 seconds |
+| Application Route Tests | 13 | 0 | 9.10 seconds |
+| Scoring and Ranking Tests | 15 | 0 | 0.24 seconds |
+| Document and Evaluation Snapshot Tests | 14 | 0 | 11.11 seconds |
+| Pipeline and Ranking Regression Tests | 16 | 0 | 5.81 seconds |
+| Jinja Template Syntax Validation | 26 | 0 | Not measured |
+
+**Complete automated regression test result: 144/144 passed.**
 
 **Passing rate: 100%.**
 
-The Python unittest and PSGC tests are included in the complete pytest suite and must not be counted again as additional unique tests.
+Verification date: December 10, 2026.
 
-The missing-full-name comparative check was also executed separately for both versions.
+Testing environment:
+- Windows
+- Python 3.14.7
+- Pytest 9.2.0
+
+The targeted test suites overlap with the complete
+pytest suite and must not be counted as additional
+unique tests.
+
+Template validation is separate from automated
+application testing.
+
 
 ### 13.2 Test Files
 
@@ -985,6 +1032,7 @@ The missing-full-name comparative check was also executed separately for both ve
 | `tests/test_unittest_suite.py` | REST API, pipeline and service testing |
 | `tests/csrf_helpers.py` | CSRF-aware automated request utilities |
 | `tests/conftest.py` | Shared pytest configuration |
+| `tests/test_document_verification.py` | Document restrictions, historical eligibility snapshots and pipeline ranking consistency |
 
 ### 13.3 Run Complete Regression Testing
 
@@ -995,7 +1043,7 @@ python -m pytest -q
 Latest verified output:
 
 ```text
-122 passed in 109.45s (0:01:49)
+144 passed in 151.37s (0:02:31)
 ```
 
 ### 13.4 Run Python Unittest

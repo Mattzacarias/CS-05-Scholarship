@@ -1,0 +1,375 @@
+
+{% extends "admin_base.html" %}
+
+{% block title %}
+Conflict of Interest | DAYEW ISKO
+{% endblock %}
+
+{% block admin_content %}
+
+<section class="container-fluid px-0">
+
+    <!-- PAGE HEADER -->
+
+    <div class="mb-4">
+
+        <h1 class="h3 fw-bold">
+
+            <i class="bi bi-shield-exclamation me-2"></i>
+
+            Conflict of Interest
+
+        </h1>
+
+        <p class="text-body-secondary mb-0">
+            Maintain fair, transparent, and independent
+            scholarship evaluations.
+        </p>
+
+    </div>
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+
+            <div class="card h-100 shadow-sm">
+
+                <div class="card-body">
+
+                    <div class="text-body-secondary small">
+                        Registered Conflicts
+                    </div>
+
+                    <h2 class="fw-bold mt-2 mb-0">
+                        {{ conflicts|length }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="card h-100 shadow-sm">
+
+                <div class="card-body">
+
+                    <div class="text-body-secondary small">
+                        Committee Members
+                    </div>
+
+                    <h2 class="fw-bold mt-2 mb-0">
+                        {{ committee_members|length }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="card h-100 shadow-sm">
+
+                <div class="card-body">
+
+                    <div class="text-body-secondary small">
+                        Applicant Accounts
+                    </div>
+
+                    <h2 class="fw-bold mt-2 mb-0">
+                        {{ applicants|length }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- REGISTRATION FORM -->
+
+    <article class="card shadow-sm mb-4">
+
+        <div class="card-header bg-transparent py-3">
+
+            <h2 class="h5 fw-bold mb-1">
+                Register Conflict
+            </h2>
+
+            <p class="small text-body-secondary mb-0">
+                Identify a relationship that may affect
+                the impartiality of a committee member.
+            </p>
+
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST"
+                  action="{{ url_for('admin_conflicts') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <label for="committee_member_id"
+                               class="form-label fw-semibold">
+                            Committee Member
+                        </label>
+
+                        <select id="committee_member_id"
+                                name="committee_member_id"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                Select committee member
+                            </option>
+
+                            {% for member in committee_members %}
+
+                                <option value="{{ member.id }}">
+                                    {{ member.full_name }}
+                                    ({{ member.email }})
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label for="applicant_user_id"
+                               class="form-label fw-semibold">
+                            Applicant
+                        </label>
+
+                        <select id="applicant_user_id"
+                                name="applicant_user_id"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                Select applicant
+                            </option>
+
+                            {% for applicant in applicants %}
+
+                                <option value="{{ applicant.id }}">
+                                    {{ applicant.full_name }}
+                                    ({{ applicant.email }})
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-12">
+
+                        <label for="reason"
+                               class="form-label fw-semibold">
+                            Reason for Conflict
+                        </label>
+
+                        <textarea id="reason"
+                                  name="reason"
+                                  class="form-control"
+                                  rows="3"
+                                  maxlength="500"
+                                  placeholder="Describe the declared conflict."
+                                  required></textarea>
+
+                        <div class="form-text">
+                            Maximum of 500 characters.
+                            Record only relevant information.
+                        </div>
+
+                    </div>
+
+                    <div class="col-12">
+
+                        <button type="submit"
+                                class="btn btn-primary"
+                                {% if not committee_members or not applicants %}
+                                disabled
+                                {% endif %}>
+
+                            <i class="bi bi-shield-check me-2"></i>
+
+                            Register Conflict
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </article>
+
+    <!-- CONFLICT POLICY -->
+
+    <div class="alert alert-info mb-4">
+
+        <strong>
+
+            <i class="bi bi-info-circle me-2"></i>
+
+            Conflict of Interest Policy
+
+        </strong>
+
+        <p class="mt-2 mb-0">
+
+            A committee member with a registered conflict
+            cannot claim or submit an affected evaluation.
+            Claimed reviews must be released, while submitted
+            evaluations must be returned for independent review.
+
+        </p>
+
+    </div>
+
+    <!-- REGISTERED CONFLICTS -->
+
+    <article class="card shadow-sm mb-4">
+
+        <div class="card-header bg-transparent py-3">
+
+            <h2 class="h5 fw-bold mb-1">
+                Registered Conflicts
+            </h2>
+
+            <p class="small text-body-secondary mb-0">
+                Recorded restrictions for committee evaluations.
+            </p>
+
+        </div>
+
+        {% if conflicts %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Committee Member</th>
+
+                            <th>Applicant</th>
+
+                            <th>Reason</th>
+
+                            <th>Registered On</th>
+
+                            <th>Restriction</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for conflict in conflicts %}
+
+                            <tr>
+
+                                <td>
+                                    {{ conflict.committee_name }}
+                                </td>
+
+                                <td>
+
+                                    <strong>
+                                        {{ conflict.applicant_name }}
+                                    </strong>
+
+                                    {% if conflict.application_id %}
+
+                                        <small class="d-block text-body-secondary">
+                                            APP-{{ conflict.application_id }}
+                                            · {{ conflict.workflow_status }}
+                                        </small>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td style="min-width: 180px;">
+
+                                    {{ conflict.reason }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ conflict.created_at }}
+
+                                </td>
+
+                                <td>
+
+                                    <span class="badge text-bg-warning">
+
+                                        <i class="bi bi-shield-lock me-1"></i>
+
+                                        Restricted
+
+                                    </span>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="text-center py-5">
+
+                <i class="bi bi-shield-check fs-1 text-success"></i>
+
+                <h3 class="h5 mt-3">
+                    No Registered Conflicts
+                </h3>
+
+                <p class="text-body-secondary mb-0">
+                    Declared conflicts will appear here.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </article>
+
+</section>
+
+{% endblock %}

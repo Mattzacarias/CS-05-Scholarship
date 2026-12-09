@@ -149,7 +149,7 @@ def test_application_form_collects_every_error():
 
 
 def test_good_application_form_has_no_errors():
-    form = {"full_name": "Ana Cruz", "email": "ana@example.com", "contact_number": "0917 123 4567",
+    form = {"full_name": "Ana Cruz", "email": "ana@example.com", "contact_number": "09171234567",
             "address": "Angeles, Pampanga", "course": "BS IT", "year_level": "2nd Year",
             "gwa": "1.75", "annual_income": "120000"}
     clean, errors = validate_application(form)
@@ -165,3 +165,41 @@ def test_settings_weights_must_add_up_to_100():
     form["financial_weight"] = "30"
     _, errors = validate_settings(form)
     assert errors == {}
+
+
+def test_strict_mobile_number_validation():
+    import pytest
+    from scoring import validate_contact_number
+
+    assert validate_contact_number("09171234567") == "09171234567"
+
+    invalid_numbers = [
+        "0917123456",       # Too short
+        "091712345678",     # Too long
+        "08171234567",      # Invalid prefix
+        "0917abc4567",      # Contains letters
+        "0917-123-4567",    # Contains special characters
+        "0917 123 4567",    # Contains spaces
+        "+639171234567",    # International format
+        "",                # Empty input
+    ]
+
+    for number in invalid_numbers:
+        with pytest.raises(ValueError):
+            validate_contact_number(number)
+
+
+    @pytest.mark.parametrize("address, required, expected", [
+    ("Nagsaing, Calasiao, Pangasinan", "Pangasinan", True),
+    ("Lingayen, PANGASINAN", "pangasinan", True),
+    ("Lingayen, Pangasinan, Philippines", "Pangasinan", True),
+    ("Tarlac City, Tarlac", "Pangasinan", False),
+    ("Not Pangasinan, Tarlac", "Pangasinan", False),
+    ("Pangasinan Street, Manila", "Pangasinan", False),
+    ("Lingayen, Not Pangasinan", "Pangasinan", False),
+    ("Pangasinan", "Pangasinan", False),
+    ("", "Pangasinan", False),
+    ("Cebu City", "", True),
+])
+    def test_exact_province_matching(address, required, expected):
+        assert residency_matches(address, required) is expected

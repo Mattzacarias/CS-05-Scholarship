@@ -144,8 +144,8 @@
     </li>
 
     <li class="nav-item">
-        <a class="nav-link {% if request.endpoint == 'apply' %}active{% endif %}"
-           href="{{ url_for('apply') }}">
+        <a class="nav-link {% if request.endpoint in ['apply', 'applicant_application'] %}active{% endif %}"
+   href="{{ url_for('applicant_application') }}">
             <i class="bi bi-file-earmark-text me-1"></i>
             My Application
         </a>

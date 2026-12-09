@@ -570,7 +570,7 @@
 
         </a>
 
-        <a href="{{ url_for('how_it_works') }}"
+        <a href="{{ url_for('applicant_guide') }}"
            class="applicant-guide-link">
 
             Learn how it works
@@ -745,7 +745,15 @@
 
                 </div>
 
-                <small>Based on scholarship criteria</small>
+               <small>
+    {% if result.evaluation_source == 'finalized' %}
+        Based on finalized evaluation
+    {% elif result.evaluation_source == 'legacy' %}
+        Current screening only
+    {% else %}
+        Based on current scholarship criteria
+    {% endif %}
+</small>
 
             </div>
 
@@ -1211,8 +1219,16 @@
                         </h2>
 
                         <p>
-                            Based on the current scholarship criteria.
-                        </p>
+    {% if result.evaluation_source == 'finalized' %}
+        Based on the scholarship criteria used
+        at the time of your final decision.
+    {% elif result.evaluation_source == 'legacy' %}
+        Historical evaluation is unavailable.
+        Showing current screening results only.
+    {% else %}
+        Based on the current scholarship criteria.
+    {% endif %}
+</p>
 
                     </div>
 
@@ -1228,9 +1244,14 @@
                         <h3>Qualified</h3>
 
                         <p>
-                            You meet the current scholarship
-                            eligibility requirements.
-                        </p>
+    {% if result.evaluation_source == 'finalized' %}
+        You met the scholarship eligibility
+        requirements at the time of your final evaluation.
+    {% else %}
+        You meet the current scholarship
+        eligibility requirements.
+    {% endif %}
+</p>
 
                     </div>
 
@@ -1275,6 +1296,70 @@
 
             </article>
 
+            {% if result.evaluation_source == 'finalized' %}
+
+    <article class="applicant-panel mb-4">
+
+        <div class="applicant-panel-header">
+
+            <div>
+                <h2>
+                    <i class="bi bi-lock-fill me-2"></i>
+                    Finalized Evaluation
+                </h2>
+
+                <p>
+                    Permanently recorded scholarship evaluation.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="applicant-detail-list">
+
+            <div class="applicant-detail-row">
+                <span>Final Decision</span>
+                <strong>{{ result.evaluation_snapshot.decision }}</strong>
+            </div>
+
+            <div class="applicant-detail-row">
+                <span>Evaluation Date</span>
+                <strong>{{ result.evaluation_snapshot.created_at }}</strong>
+            </div>
+
+            <div class="applicant-detail-row">
+                <span>Total Score</span>
+                <strong>
+                    {{ "%.2f"|format(result.total_score) }}
+                </strong>
+            </div>
+
+        </div>
+
+        <div class="applicant-notice mt-3">
+
+            <i class="bi bi-shield-check me-2"></i>
+
+            Future changes to scholarship requirements
+            will not affect this recorded evaluation.
+
+        </div>
+
+    </article>
+
+{% elif result.evaluation_source == 'legacy' %}
+
+    <div class="alert alert-info mb-4">
+
+        <i class="bi bi-info-circle me-2"></i>
+
+        This application was finalized before historical
+        evaluations were introduced. The current screening
+        result does not change your recorded final decision.
+
+    </div>
+
+{% endif %}
 
             <!-- COORDINATOR DECISION NOTE -->
 

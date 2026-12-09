@@ -187,3 +187,96 @@ def get_barangays(city_code):
         )
 
     return list(_BARANGAYS_CACHE[city_code])
+
+
+# ==========================================
+# SERVER-SIDE ADDRESS VERIFICATION
+# ==========================================
+
+def verify_address_location(
+    province_code,
+    city_code,
+    barangay_code,
+    address
+):
+    """Verify that selected locations match the submitted address."""
+
+    codes = [
+        province_code,
+        city_code,
+        barangay_code
+    ]
+
+    if not all(
+        isinstance(code, str)
+        and len(code) == 10
+        and code.isascii()
+        and code.isdigit()
+        for code in codes
+    ):
+        raise ValueError("Invalid or incomplete location codes.")
+
+    province = next(
+        (
+            item for item in get_provinces()
+            if item["code"] == province_code
+        ),
+        None
+    )
+
+    if province is None:
+        raise ValueError("Invalid province selected.")
+
+    places = get_places_for_province(province_code) or []
+
+    city = next(
+        (
+            item for item in places
+            if item["code"] == city_code
+        ),
+        None
+    )
+
+    if city is None:
+        raise ValueError(
+            "The selected city or municipality "
+            "does not belong to the province."
+        )
+
+    barangays = get_barangays(city_code) or []
+
+    barangay = next(
+        (
+            item for item in barangays
+            if item["code"] == barangay_code
+        ),
+        None
+    )
+
+    if barangay is None:
+        raise ValueError(
+            "The selected barangay does not belong "
+            "to the city or municipality."
+        )
+
+    expected_parts = [
+        clean_name(barangay["name"]).casefold(),
+        clean_name(city["name"]).casefold(),
+        clean_name(province["name"]).casefold()
+    ]
+
+    address_parts = [
+        clean_name(part).casefold()
+        for part in address.split(",")
+    ]
+
+    if address_parts and address_parts[-1] == "philippines":
+        address_parts.pop()
+
+    if address_parts[-3:] != expected_parts:
+        raise ValueError(
+            "Your residential address does not match "
+            "the selected province, city, and barangay."
+        )
+
+    return True

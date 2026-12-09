@@ -1,13 +1,19 @@
-
 {% extends "admin_base.html" %}
 
+
 {% block title %}
-Coordinator Dashboard | DAYEWISKO
+{% if request.endpoint == 'admin_review_queue' %}
+    Review Queue | DAYEWISKO
+{% else %}
+    Coordinator Dashboard | DAYEWISKO
+{% endif %}
 {% endblock %}
 
 {% block admin_content %}
 
 <section class="coordinator-page unified-portal">
+
+    {% if request.endpoint != 'admin_review_queue' %}
 
     <!-- WELCOME BANNER -->
 
@@ -152,7 +158,7 @@ Coordinator Dashboard | DAYEWISKO
 
     <div class="portal-quick-nav">
 
-        <a href="#coordinator-queue">
+       <a href="{{ url_for('admin_review_queue') }}">
 
             <i class="bi bi-clipboard-check"></i>
             Review Queue
@@ -182,6 +188,31 @@ Coordinator Dashboard | DAYEWISKO
 
     </div>
 
+    {% endif %}
+
+    {% if request.endpoint == 'admin_review_queue' %}
+<div class="portal-welcome">
+    <div class="portal-welcome-content">
+
+        <div class="portal-eyebrow">
+            <i class="bi bi-clipboard-check"></i>
+            SCHOLARSHIP MANAGEMENT PORTAL
+        </div>
+
+        <h1>Review Queue</h1>
+
+        <p>
+            Review completed committee evaluations
+            and finalize scholarship decisions.
+        </p>
+
+    </div>
+
+    <div class="portal-welcome-icon">
+        <i class="bi bi-clipboard-check"></i>
+    </div>
+</div>
+{% endif %}
 
     <!-- COORDINATOR REVIEW QUEUE -->
 
@@ -403,6 +434,7 @@ Coordinator Dashboard | DAYEWISKO
 
     </article>
 
+    {% if request.endpoint != 'admin_review_queue' %}
 
     <!-- COORDINATOR SERVICES -->
 
@@ -637,6 +669,8 @@ Coordinator Dashboard | DAYEWISKO
         </div>
 
     </div>
+
+    {% endif %}
 
 </section>
 

@@ -8,7 +8,9 @@
 
 {% set qualified_count = ranked|length %}
 {% set unqualified_count = not_qualified|length %}
-{% set total = qualified_count + unqualified_count %}
+{% set historical_count = historical|length %}
+
+{% set total = qualified_count + unqualified_count + historical_count %}
 
 <section class="rankings-page">
 
@@ -26,9 +28,9 @@
             <h1>Scholarship Rankings</h1>
 
             <p>
-                View applicant rankings based on academic
-                performance and financial need.
-            </p>
+    View qualified applicants with ongoing applications,
+    ranked by academic performance and financial need.
+</p>
 
         </div>
 
@@ -118,6 +120,45 @@
         </div>
 
     </div>
+
+
+    <div class="ranking-method-note mb-4">
+
+        <i class="bi bi-lock-fill"></i>
+
+        <div>
+
+            <strong>Finalized Applications</strong>
+
+            <p class="mb-2">
+                {{ finalized_count }} finalized application(s)
+                are excluded from the current rankings.
+                Their recorded final decisions remain unchanged.
+            </p>
+
+            <a href="{{ url_for('admin_applications') }}">
+                View All Applications
+                <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+
+        </div>
+
+    </div>
+
+<div class="alert alert-info mb-4">
+
+    <i class="bi bi-info-circle me-2"></i>
+
+    Rankings are based on scholarship scores,
+    regardless of application status.
+
+    Finalized evaluations using different scholarship
+    criteria are displayed separately to ensure
+    fair comparison.
+
+    Ranking does not guarantee scholarship approval.
+
+</div>
 
 
     <!-- RANKING METHODOLOGY -->
@@ -457,7 +498,31 @@
 
                                     </div>
 
-                                    <strong>{{ r.full_name }}</strong>
+                                  <div>
+
+    <strong>{{ r.full_name }}</strong>
+
+    {% if r.evaluation_source == 'finalized' %}
+
+        <small class="d-block text-body-secondary">
+            Finalized Evaluation
+        </small>
+
+    {% elif r.evaluation_source == 'legacy' %}
+
+        <small class="d-block text-body-secondary">
+            Current Screening Only
+        </small>
+
+    {% else %}
+
+        <small class="d-block text-body-secondary">
+            Current Evaluation
+        </small>
+
+    {% endif %}
+
+</div>
 
                                 </div>
 
@@ -576,6 +641,109 @@
 </div>
 
     </article>
+
+
+{% if historical %}
+
+<article class="ranking-panel mb-4">
+
+    <div class="ranking-panel-header">
+
+        <div class="ranking-heading-icon">
+            <i class="bi bi-clock-history"></i>
+        </div>
+
+        <div>
+
+            <h2>Historical Evaluations ({{ historical_count }})</h2>
+
+            <p>
+                Finalized applications evaluated using
+                different scholarship criteria.
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table align-middle mb-0">
+
+            <thead>
+
+                <tr>
+                    <th>Applicant</th>
+                    <th>Eligibility</th>
+                    <th>Total Score</th>
+                    <th>Final Decision</th>
+                    <th>Evaluation Date</th>
+                    <th>Action</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for r in historical %}
+
+                <tr>
+
+                    <td>
+                        <strong>{{ r.full_name }}</strong>
+                    </td>
+
+                    <td>
+                        {{ eligibility_badge(r.eligible) }}
+                    </td>
+
+                    <td>
+                        {{ "%.2f"|format(r.total_score) }}
+                    </td>
+
+                    <td>
+                        {{ status_badge(r.status) }}
+                    </td>
+
+                    <td>
+                        {{ r.evaluation_snapshot.created_at }}
+                    </td>
+
+                    <td>
+
+                        <a href="{{ url_for('admin_application_detail', application_id=r.id) }}"
+                           class="btn btn-sm btn-outline-primary">
+
+                            View Details
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="p-3 text-body-secondary small">
+
+        <i class="bi bi-lock-fill me-2"></i>
+
+        Historical scores are preserved and are not
+        compared directly with scores calculated
+        under different scholarship criteria.
+
+    </div>
+
+</article>
+
+{% endif %}
+
 
 
     <!-- NOT QUALIFIED APPLICANTS -->
