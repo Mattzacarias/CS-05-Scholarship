@@ -150,3 +150,119 @@ def test_pipeline_get_does_not_run_and_post_requires_token(client):
     assert db.get_latest_pipeline_run() is None
     assert csrf_request(client, "POST", "/pipeline").status_code == 302
     assert db.get_latest_pipeline_run()["status"] == "done"
+
+
+
+def test_admin_conflict_registration(client):
+
+    owner = user("applicant", "conflict-applicant@example.test")
+
+    member = user("committee", "conflict-member@example.test")
+
+    admin = user("admin", "conflict-admin@example.test")
+
+    login(client, "conflict-admin@example.test")
+
+    assert client.get("/admin/conflicts").status_code == 200
+
+    payload = {
+        "committee_member_id": member,
+        "applicant_user_id": owner,
+        "reason": "Declared family relationship."
+    }
+
+    # Requests without CSRF protection must fail.
+
+    assert client.post(
+        "/admin/conflicts",
+        data=payload
+    ).status_code == 403
+
+    # Authorized registration must succeed.
+
+    response = csrf_request(
+        client,
+        "POST",
+        "/admin/conflicts",
+        data=payload
+    )
+
+    assert response.status_code == 302
+
+    conflicts = db.get_registered_conflicts()
+
+    assert len(conflicts) == 1
+
+    assert conflicts[0]["committee_member_id"] == member
+
+    assert conflicts[0]["applicant_user_id"] == owner
+
+    # Duplicate conflicts must not create another record.
+
+    csrf_request(
+        client,
+        "POST",
+        "/admin/conflicts",
+        data=payload
+    )
+
+    assert len(db.get_registered_conflicts()) == 1
+
+    # Verify the corresponding activity log.
+
+    logs = db.run_query("""
+        SELECT * FROM activity_logs
+        WHERE actor_id = ?
+        AND action = 'Conflict of Interest Registered'
+    """, (admin,), fetch="all")
+
+    assert len(logs) == 1
+
+
+@pytest.mark.parametrize(
+    "role",
+    ["applicant", "committee"]
+)
+def test_conflict_page_requires_coordinator(client, role):
+
+    email = f"{role}-conflict@example.test"
+
+    user(role, email)
+
+    login(client, email)
+
+    assert client.get(
+        "/admin/conflicts"
+    ).status_code == 302
+
+    response = csrf_request(
+        client,
+        "POST",
+        "/admin/conflicts",
+        data={
+            "committee_member_id": 1,
+            "applicant_user_id": 2,
+            "reason": "Unauthorized registration."
+        }
+    )
+
+    assert response.status_code == 302
+
+    assert db.get_registered_conflicts() == []
+
+
+def test_conflict_rejects_invalid_roles(client):
+
+    owner = user("applicant", "invalid-owner@example.test")
+
+    member = user("committee", "invalid-member@example.test")
+
+    with pytest.raises(ValueError, match="Invalid committee"):
+
+        db.register_committee_conflict(
+            owner,
+            member,
+            "Invalid account roles."
+        )
+
+    assert db.get_registered_conflicts() == []

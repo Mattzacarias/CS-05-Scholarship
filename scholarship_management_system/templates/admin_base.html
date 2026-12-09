@@ -114,11 +114,14 @@
                     ) }}
 
                     {{ sidebar_link(
-                        'admin_dashboard',
-                        'Review Queue',
-                        'bi-clipboard-check',
-                        anchor='#coordinator-queue'
-                    ) }}
+    'admin_review_queue',
+    'Review Queue',
+    'bi-clipboard-check',
+    [
+        'admin_review_queue',
+        'coordinator_review'
+    ]
+) }}
 
                     {{ sidebar_link(
                         'admin_applications',
@@ -165,6 +168,12 @@
                     ) }}
 
                     {{ sidebar_link(
+    'admin_conflicts',
+    'Conflict of Interest',
+    'bi-shield-exclamation'
+) }}
+
+                    {{ sidebar_link(
                         'audit_trail',
                         'Audit Trail',
                         'bi-clock-history'
@@ -175,77 +184,83 @@
 
             <!-- COMMITTEE NAVIGATION -->
 
-            {% elif role == 'committee' %}
+            <!-- COMMITTEE NAVIGATION -->
 
-                <div class="sidebar-title">
-                    WORKSPACE
-                </div>
+{% elif role == 'committee' %}
 
-                <nav class="nav flex-column sidebar-navigation"
-                     aria-label="Committee workspace">
+    <div class="sidebar-title">
+        WORKSPACE
+    </div>
 
-                    {{ sidebar_link(
-                        'committee_dashboard',
-                        'Dashboard',
-                        'bi-grid-1x2'
-                    ) }}
+    <nav class="nav flex-column sidebar-navigation"
+         aria-label="Committee workspace">
 
-                    {{ sidebar_link(
-                        'committee_dashboard',
-                        'Shared Review Queue',
-                        'bi-folder2-open',
-                        anchor='#shared-queue'
-                    ) }}
+        {{ sidebar_link(
+            'committee_dashboard',
+            'Dashboard',
+            'bi-grid-1x2'
+        ) }}
 
-                    {{ sidebar_link(
-                        'committee_dashboard',
-                        'My Active Reviews',
-                        'bi-clipboard-data',
-                        anchor='#active-reviews'
-                    ) }}
+        {{ sidebar_link(
+            'committee_queue',
+            'Shared Review Queue',
+            'bi-folder2-open'
+        ) }}
 
-                    {{ sidebar_link(
-                        'committee_dashboard',
-                        'Completed Reviews',
-                        'bi-check2-circle',
-                        anchor='#completed-reviews'
-                    ) }}
+        {{ sidebar_link(
+            'committee_active',
+            'My Active Reviews',
+            'bi-clipboard-data',
+            [
+                'committee_active',
+                'committee_review'
+            ]
+        ) }}
 
-                </nav>
+        {{ sidebar_link(
+            'committee_completed',
+            'Completed Reviews',
+            'bi-check2-circle'
+        ) }}
+
+    </nav>
 
 
             <!-- APPLICANT NAVIGATION -->
 
-            {% elif role == 'applicant' %}
+           <!-- APPLICANT NAVIGATION -->
 
-                <div class="sidebar-title">
-                    WORKSPACE
-                </div>
+{% elif role == 'applicant' %}
 
-                <nav class="nav flex-column sidebar-navigation"
-                     aria-label="Applicant workspace">
+    <div class="sidebar-title">
+        WORKSPACE
+    </div>
 
-                    {{ sidebar_link(
-                        'applicant_dashboard',
-                        'Dashboard',
-                        'bi-grid-1x2'
-                    ) }}
+    <nav class="nav flex-column sidebar-navigation"
+         aria-label="Applicant workspace">
 
-                    {{ sidebar_link(
-                        'apply',
-                        'My Application',
-                        'bi-file-earmark-text'
-                    ) }}
+        {{ sidebar_link(
+            'applicant_dashboard',
+            'Dashboard',
+            'bi-grid-1x2'
+        ) }}
 
-                    {{ sidebar_link(
-                        'how_it_works',
-                        'Application Guide',
-                        'bi-book'
-                    ) }}
+        {{ sidebar_link(
+            'applicant_application',
+            'My Application',
+            'bi-file-earmark-text',
+            ['applicant_application', 'apply']
+        ) }}
 
-                </nav>
+        {{ sidebar_link(
+            'applicant_guide',
+            'Application Guide',
+            'bi-book'
+        ) }}
 
-            {% endif %}
+    </nav>
+
+{% endif %}
 
         {% endif %}
 
@@ -253,6 +268,8 @@
         <!-- SHARED SIDEBAR FOOTER -->
 
         <div class="sidebar-bottom">
+
+            {% if role != 'applicant' %}
 
             <div class="sidebar-help">
 
@@ -278,6 +295,8 @@
 
             </div>
 
+            {% endif %}
+
             <div class="sidebar-version">
                 DAYEWISKO &bull; CS-05
             </div>
@@ -295,6 +314,7 @@
 
         {% set page_labels = {
             'admin_dashboard': 'Dashboard',
+            'admin_review_queue': 'Review Queue',
             'admin_applications': 'Applications',
             'admin_application_detail': 'Application Details',
             'admin_overview': 'Screening Overview',
@@ -303,10 +323,14 @@
             'audit_trail': 'Audit Trail',
             'pipeline_page': 'Processing Pipeline',
             'coordinator_review': 'Review Evaluation',
-            'committee_dashboard': 'Dashboard',
+            'committee_queue': 'Shared Review Queue',
+'committee_active': 'My Active Reviews',
+'committee_completed': 'Completed Reviews',
             'committee_review': 'Application Evaluation',
-            'applicant_dashboard': 'Dashboard',
-            'apply': 'My Application'
+           'applicant_dashboard': 'Dashboard',
+'applicant_application': 'My Application',
+'applicant_guide': 'Application Guide',
+'apply': 'My Application'
         } %}
 
         <nav aria-label="breadcrumb"

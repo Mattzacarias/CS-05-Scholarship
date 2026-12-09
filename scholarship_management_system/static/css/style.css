@@ -12637,3 +12637,179 @@ img {
 [data-bs-theme="dark"] .audit-page .application-pagination {
     border-color: #344854;
 }
+
+/* ==========================================
+   DAYEW ISKO — FIXED WORKSPACE LAYOUT
+   Applicable to all user roles
+========================================== */
+
+@media (min-width: 992px) {
+
+    /* Lock the workspace to the viewport */
+    body.app-body:has(.unified-workspace) {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    /* Keep navbar and footer stationary */
+    body.app-body:has(.unified-workspace) .app-navbar,
+    body.app-body:has(.unified-workspace) .app-footer {
+        flex-shrink: 0;
+    }
+
+    /* Main workspace container */
+    .app-main:has(> .unified-workspace) {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    /* Preserve flash messages */
+    .app-main:has(> .unified-workspace) > :not(.unified-workspace) {
+        flex-shrink: 0;
+    }
+
+    /* Workspace layout */
+    .admin-wrapper.unified-workspace {
+        display: flex;
+        flex-direction: row;
+        flex: 1;
+        min-height: 0;
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    /* Stationary sidebar */
+    .unified-workspace .admin-sidebar {
+        position: relative;
+        top: auto;
+
+        width: 250px;
+        flex: 0 0 250px;
+
+        height: 100%;
+        min-height: 0;
+
+        display: flex !important;
+        flex-direction: column;
+
+        overflow-y: auto;
+        overflow-x: hidden;
+
+        scrollbar-width: thin;
+        scrollbar-color: #405563 transparent;
+    }
+
+    .unified-workspace .admin-sidebar > * {
+        flex-shrink: 0;
+    }
+
+    .unified-workspace .sidebar-bottom {
+        margin-top: auto;
+    }
+
+    /* Only the right-side content scrolls */
+    .unified-workspace .admin-content {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        height: 100%;
+
+        overflow-y: auto;
+        overflow-x: hidden;
+
+        overscroll-behavior-y: contain;
+        scrollbar-width: thin;
+        scrollbar-gutter: stable;
+    }
+
+}
+
+/* ==========================================
+   APPLICATION GUIDE — COMPACT WORKSPACE
+========================================== */
+
+.unified-workspace .how-guide-page .how-hero {
+    padding: 2rem 1.5rem;
+    border-radius: 12px;
+}
+
+.unified-workspace .how-guide-page .how-hero h1 {
+    font-size: 2rem;
+    letter-spacing: -0.5px;
+}
+
+.unified-workspace .how-guide-page .how-section {
+    padding: 2rem 0;
+}
+
+.unified-workspace .how-guide-page .how-section-heading {
+    margin-bottom: 1.5rem;
+}
+
+.unified-workspace .how-guide-page .how-step-card {
+    padding: 1.25rem;
+}
+
+.unified-workspace .how-guide-page .how-hero-illustration {
+    max-width: 180px;
+}
+
+.unified-workspace .how-guide-page .how-cta {
+    padding: 2rem 1.5rem;
+}
+
+.unified-workspace .how-guide-page .how-bottom-section {
+    padding-bottom: 1.5rem;
+}
+
+/* ==========================================
+   DAYEW ISKO — COMPACT WORKSPACE FOOTER
+========================================== */
+
+@media (min-width: 992px) {
+
+    body.app-body:has(.unified-workspace) .app-footer {
+        padding: 6px 20px;
+        margin: 0;
+        min-height: 0;
+        flex-shrink: 0;
+    }
+
+    body.app-body:has(.unified-workspace)
+    .app-footer .footer-content {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: nowrap;
+        gap: 16px;
+        padding: 0;
+    }
+
+    body.app-body:has(.unified-workspace) .footer-brand {
+        width: auto;
+        margin: 0;
+        flex-shrink: 0;
+    }
+
+    body.app-body:has(.unified-workspace) .footer-official-logo {
+        width: 110px;
+        height: auto;
+        max-height: 32px;
+        object-fit: contain;
+        margin: 0;
+    }
+
+    body.app-body:has(.unified-workspace) .footer-project {
+        width: auto;
+        margin: 0;
+        font-size: 0.75rem;
+        white-space: nowrap;
+    }
+
+}

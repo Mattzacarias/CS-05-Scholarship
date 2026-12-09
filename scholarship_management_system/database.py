@@ -159,6 +159,25 @@ CREATE TABLE IF NOT EXISTS final_decisions (
     FOREIGN KEY (coordinator_id) REFERENCES users(id)
 );
 
+CREATE TABLE IF NOT EXISTS final_evaluation_snapshots (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    application_id INTEGER NOT NULL UNIQUE,
+    review_id INTEGER NOT NULL,
+
+    decision TEXT NOT NULL
+        CHECK (decision IN ('Approved', 'Rejected')),
+
+    snapshot_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+
+    FOREIGN KEY (application_id)
+        REFERENCES applications(id),
+
+    FOREIGN KEY (review_id)
+        REFERENCES committee_reviews(id)
+);
+
 
 CREATE TABLE IF NOT EXISTS activity_logs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -594,6 +613,9 @@ def record_decision(
 ):
     """Save a coordinator decision and its audit trail."""
 
+    import json
+    import scoring
+
     from models import Applicant, get_criteria
 
     valid_decisions = (
@@ -685,8 +707,22 @@ def record_decision(
         ):
             raise ValueError("Conflict of interest detected. Return for independent re-evaluation.")
 
-        # 5. Recheck current eligibility requirements.
-        if decision == "Approved":
+               # 5. Evaluate and preserve the final eligibility result.
+
+        snapshot = None
+
+        if decision in ("Approved", "Rejected"):
+
+            # Approval requires complete and verified documents.
+            if (
+                decision == "Approved"
+                and review["document_status"] != "Complete"
+            ):
+                raise ValueError(
+                    "The application cannot be approved "
+                    "until all required documents are "
+                    "complete and verified."
+                )
 
             settings = conn.execute("""
                 SELECT *
@@ -694,26 +730,46 @@ def record_decision(
                 WHERE id = 1
             """).fetchone()
 
-            criteria = get_criteria(
+            settings_used = (
                 dict(settings)
                 if settings
-                else DEFAULT_SETTINGS
+                else dict(DEFAULT_SETTINGS)
             )
+
+            criteria = get_criteria(settings_used)
 
             applicant = Applicant.from_dict(
                 dict(application)
             )
 
-            eligible, reasons = criteria.check_eligibility(
-                applicant
+            evaluation = scoring.evaluate_application(
+                applicant,
+                criteria
             )
 
-            if not eligible:
+            # Prevent approval of ineligible applications.
+            if (
+                decision == "Approved"
+                and not evaluation["eligible"]
+            ):
                 raise ValueError(
                     "This applicant does not meet "
                     "the scholarship requirements: "
-                    + "; ".join(reasons)
+                    + "; ".join(evaluation["reasons"])
                 )
+
+            # Preserve eligibility at the time of final decision.
+            snapshot = {
+                "eligible": evaluation["eligible"],
+                "reasons": evaluation["reasons"],
+                "academic_score": evaluation["academic_score"],
+                "financial_score": evaluation["financial_score"],
+                "total_score": evaluation["total_score"],
+                "criteria": criteria.to_dict(),
+                "configured_settings": settings_used,
+                "document_status": review["document_status"],
+                "committee_recommendation": review["recommendation"]
+            }
 
         timestamp = now_text()
 
@@ -759,6 +815,23 @@ def record_decision(
         else:
 
             # 7. Save final approval or rejection.
+            conn.execute("""
+                INSERT INTO final_evaluation_snapshots (
+                    application_id,
+                    review_id,
+                    decision,
+                    snapshot_json,
+                    created_at
+                )
+                VALUES (?, ?, ?, ?, ?)
+            """, (
+                application_id,
+                review["id"],
+                decision,
+                json.dumps(snapshot),
+                timestamp
+            ))
+
             conn.execute("""
                 UPDATE applications
                 SET status = ?,
@@ -1350,6 +1423,15 @@ def submit_committee_review(
                 "recommended for approval."
             )
 
+        if (
+    recommendation == "Recommend Approval"
+    and document_status != "Complete"
+):
+            raise ValueError(
+        "All required documents must be complete "
+        "and verified before recommending approval."
+    )
+
         timestamp = now_text()
 
         conn.execute("""
@@ -1701,39 +1783,122 @@ def log_session_activity(actor_id, action):
 # CONFLICT-OF-INTEREST SERVICES
 # =====================================================
 
+
 def register_committee_conflict(
     committee_member_id,
     applicant_user_id,
-    reason
+    reason,
+    actor_id=None
 ):
-    """Register a known conflict between two accounts."""
+    """Register a known conflict and record the responsible actor."""
 
-    committee = get_user_by_id(committee_member_id)
-    applicant = get_user_by_id(applicant_user_id)
+    reason = reason.strip()
 
-    if not committee or committee["role"] != "committee":
-        raise ValueError("Invalid committee account.")
-
-    if not applicant or applicant["role"] != "applicant":
-        raise ValueError("Invalid applicant account.")
-
-    if not reason.strip():
+    if not reason:
         raise ValueError("Conflict reason is required.")
 
-    return run_query("""
-        INSERT OR IGNORE INTO committee_conflicts (
+    if len(reason) > 500:
+        raise ValueError("Conflict reason must not exceed 500 characters.")
+
+    conn = get_connection()
+
+    try:
+
+        conn.execute("BEGIN IMMEDIATE")
+
+        if actor_id is not None:
+
+            actor = conn.execute("""
+                SELECT id FROM users
+                WHERE id = ? AND role = 'admin'
+            """, (actor_id,)).fetchone()
+
+            if actor is None:
+                raise ValueError(
+                    "Only the Scholarship Coordinator "
+                    "can register conflicts."
+                )
+
+        committee = conn.execute("""
+            SELECT id FROM users
+            WHERE id = ? AND role = 'committee'
+        """, (committee_member_id,)).fetchone()
+
+        applicant = conn.execute("""
+            SELECT id FROM users
+            WHERE id = ? AND role = 'applicant'
+        """, (applicant_user_id,)).fetchone()
+
+        if committee is None:
+            raise ValueError("Invalid committee account.")
+
+        if applicant is None:
+            raise ValueError("Invalid applicant account.")
+
+        cursor = conn.execute("""
+            INSERT OR IGNORE INTO committee_conflicts (
+                committee_member_id,
+                applicant_user_id,
+                reason,
+                created_at
+            )
+            VALUES (?, ?, ?, ?)
+        """, (
             committee_member_id,
             applicant_user_id,
             reason,
-            created_at
-        )
-        VALUES (?, ?, ?, ?)
-    """, (
-        committee_member_id,
-        applicant_user_id,
-        reason.strip(),
-        now_text()
-    ))
+            now_text()
+        ))
+
+        if cursor.rowcount == 0:
+
+            conn.rollback()
+
+            return 0
+
+        if actor_id is not None:
+
+            application = conn.execute("""
+                SELECT id FROM applications
+                WHERE user_id = ?
+            """, (applicant_user_id,)).fetchone()
+
+            record_activity(
+                conn,
+                actor_id,
+                "Conflict of Interest Registered",
+                description=(
+                    f"Conflict registered between committee "
+                    f"account #{committee_member_id} and "
+                    f"applicant account #{applicant_user_id}."
+                ),
+                application_id=(
+                    application["id"] if application else None
+                )
+            )
+
+        conn.commit()
+
+        return cursor.lastrowid
+
+    except sqlite3.Error as error:
+
+        conn.rollback()
+
+        raise DatabaseError(
+            "Could not register the conflict."
+        ) from error
+
+    except Exception:
+
+        conn.rollback()
+
+        raise
+
+    finally:
+
+        conn.close()
+
 
 
 def has_review_conflict(
@@ -1763,3 +1928,83 @@ def has_review_conflict(
     )).fetchone()
 
     return row is not None
+
+
+# =====================================================
+# FINALIZED APPLICATION EVALUATION SERVICES
+# =====================================================
+
+def get_final_evaluation_snapshot(application_id):
+    """Retrieve the permanent final evaluation of an application."""
+
+    import json
+
+    row = run_query("""
+        SELECT *
+        FROM final_evaluation_snapshots
+        WHERE application_id = ?
+    """, (application_id,), fetch="one")
+
+    if row is None:
+        return None
+
+    snapshot = json.loads(row["snapshot_json"])
+
+    snapshot["application_id"] = row["application_id"]
+    snapshot["review_id"] = row["review_id"]
+    snapshot["decision"] = row["decision"]
+    snapshot["created_at"] = row["created_at"]
+
+    return snapshot
+
+
+
+def get_conflict_committee_members():
+    """Retrieve committee accounts for conflict registration."""
+
+    return run_query("""
+        SELECT id, full_name, email
+        FROM users
+        WHERE role = 'committee'
+        ORDER BY full_name, id
+    """, fetch="all")
+
+
+def get_conflict_applicants():
+    """Retrieve applicant accounts for conflict registration."""
+
+    return run_query("""
+        SELECT id, full_name, email
+        FROM users
+        WHERE role = 'applicant'
+        ORDER BY full_name, id
+    """, fetch="all")
+
+
+def get_registered_conflicts():
+    """Retrieve registered conflicts and associated accounts."""
+
+    return run_query("""
+        SELECT
+            cf.id,
+            cf.reason,
+            cf.created_at,
+            cf.committee_member_id,
+            cf.applicant_user_id,
+            member.full_name AS committee_name,
+            applicant.full_name AS applicant_name,
+            a.id AS application_id,
+            a.workflow_status
+        FROM committee_conflicts cf
+
+        JOIN users member
+            ON cf.committee_member_id = member.id
+
+        JOIN users applicant
+            ON cf.applicant_user_id = applicant.id
+
+        LEFT JOIN applications a
+            ON a.user_id = applicant.id
+
+        ORDER BY cf.id DESC
+    """, fetch="all")

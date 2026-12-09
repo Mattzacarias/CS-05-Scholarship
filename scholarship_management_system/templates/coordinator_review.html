@@ -21,14 +21,13 @@ Coordinator Review | DAYEWISKO
 
     <div class="portal-back-navigation">
 
-        <a href="{{ url_for('admin_dashboard') }}#coordinator-queue"
-           class="btn portal-btn-outline">
+        <a href="{{ url_for('admin_review_queue') }}"
+   class="btn portal-btn-outline">
 
-            <i class="bi bi-arrow-left me-2"></i>
+    <i class="bi bi-arrow-left me-2"></i>
+    Back to Review Queue
 
-            Back to Dashboard
-
-        </a>
+</a>
 
         <span class="portal-reference">
             Coordinator Portal / Review Evaluation
@@ -218,7 +217,7 @@ Coordinator Review | DAYEWISKO
                             Choose a decision
                         </option>
 
-                        {% if result.eligible %}
+                       {% if result.eligible and review.document_status == 'Complete' %}
 
                             <option value="Approved"
                                 {% if request.form.get('decision') == 'Approved' %}
@@ -253,6 +252,24 @@ Coordinator Review | DAYEWISKO
 
                 </div>
 
+                {% if review.document_status != 'Complete' %}
+
+    <div class="alert alert-warning mb-4">
+
+        <i class="bi bi-exclamation-triangle me-2"></i>
+
+        <strong>Approval Unavailable</strong>
+
+        <p class="mb-0 mt-2">
+            The required documents are incomplete
+            or have not been verified.
+            Return the application for re-evaluation
+            if additional verification is needed.
+        </p>
+
+    </div>
+
+{% endif %}
 
                 <!-- DECISION OPTIONS GUIDE -->
 

@@ -83,15 +83,17 @@ def validate_email(text):
 
 
 def validate_contact_number(text):
-    cleaned = str(text).strip()
-    digits = ""
-    for character in cleaned:
-        if character.isdigit():
-            digits += character
-        elif character not in "+- ()":
-            raise ValueError("Contact number can only contain digits, spaces, + and -.")
-    if len(digits) < 7 or len(digits) > 15:
-        raise ValueError("Contact number must have 7 to 15 digits.")
+    cleaned = str(text)
+
+    if not cleaned.isascii() or not cleaned.isdigit():
+        raise ValueError("Contact number must contain numbers only.")
+
+    if len(cleaned) != 11:
+        raise ValueError("Contact number must contain exactly 11 digits.")
+
+    if not cleaned.startswith("09"):
+        raise ValueError("Contact number must start with 09.")
+
     return cleaned
 
 
@@ -138,7 +140,57 @@ def validate_application(form):
         "year_level": safe_validate(errors, "year_level", validate_year_level, form.get("year_level", "")),
         "gwa": safe_validate(errors, "gwa", validate_gwa, form.get("gwa", "")),
         "annual_income": safe_validate(errors, "annual_income", validate_income, form.get("annual_income", "")),
+
     }
+
+        # Verify PSGC selections when provided.
+    province_code = form.get("psgc_province_code", "")
+    city_code = form.get("psgc_city_code", "")
+    barangay_code = form.get("psgc_barangay_code", "")
+
+    location_codes = [
+        province_code,
+        city_code,
+        barangay_code
+    ]
+
+    if "address" not in errors and any(location_codes):
+
+        if not all(location_codes):
+
+            errors["address"] = (
+                "Please complete the province, city, "
+                "and barangay selections."
+            )
+
+        else:
+
+            from services.psgc import (
+                verify_address_location,
+                PSGCServiceError
+            )
+
+            try:
+
+                verify_address_location(
+                    province_code,
+                    city_code,
+                    barangay_code,
+                    clean["address"]
+                )
+
+            except ValueError as error:
+
+                errors["address"] = str(error)
+
+            except PSGCServiceError:
+
+                errors["address"] = (
+                    "The location directory is unavailable. "
+                    "Please try again or reload the form "
+                    "and enter your address manually."
+                )
+
     return clean, errors
 
 
@@ -220,17 +272,33 @@ def evaluate_application(applicant, criteria):
     return result
 
 
+
+
 def rank_applicants(results):
-    """
-    SORTING: rank qualified applicants from highest to lowest total score using sorted().
-    Ties are broken by the better (lower) GWA, then by the lower income.
-    """
-    qualified = [item for item in results if item["eligible"]]
+    """Rank qualified applicants using comparable evaluations."""
+
+    # Remove previous ranking positions.
+    for item in results:
+        item.pop("rank", None)
+
+    qualified = [
+        item for item in results
+        if item["eligible"]
+        and item.get("ranking_comparable", True)
+    ]
+
     ranked = sorted(
         qualified,
-        key=lambda item: (-item["total_score"], item["gwa"], item["annual_income"]))
+        key=lambda item: (
+            -item["total_score"],
+            item["gwa"],
+            item["annual_income"]
+        )
+    )
+
     for position, item in enumerate(ranked, start=1):
         item["rank"] = position
+
     return ranked
 
 

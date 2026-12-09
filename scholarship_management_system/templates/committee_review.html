@@ -21,13 +21,13 @@ Application Evaluation | DAYEWISKO
 
     <div class="portal-back-navigation">
 
-        <a href="{{ url_for('committee_dashboard') }}"
-           class="btn portal-btn-outline">
+        <a href="{{ url_for('committee_active') }}"
+   class="btn portal-btn-outline">
 
-            <i class="bi bi-arrow-left me-2"></i>
-            Back to Dashboard
+    <i class="bi bi-arrow-left me-2"></i>
+    Back to Active Reviews
 
-        </a>
+</a>
 
         <span class="portal-reference">
             Committee Portal / Application Evaluation
@@ -311,9 +311,21 @@ Application Evaluation | DAYEWISKO
                         </select>
 
                         <div class="form-text">
-                            Provide a recommendation based
-                            on your evaluation.
-                        </div>
+    Provide a recommendation based
+    on your evaluation.
+</div>
+
+<div id="documentApprovalWarning"
+     class="alert alert-warning mt-3 mb-0"
+     role="status"
+     hidden>
+
+    <i class="bi bi-exclamation-triangle me-2"></i>
+
+    Approval recommendation requires complete
+    and verified documents.
+
+</div>
 
                     </div>
 
@@ -421,5 +433,60 @@ Application Evaluation | DAYEWISKO
     </article>
 
 </section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const documents = document.getElementById(
+        "document_status"
+    );
+
+    const recommendation = document.getElementById(
+        "recommendation"
+    );
+
+    const warning = document.getElementById(
+        "documentApprovalWarning"
+    );
+
+    if (!documents || !recommendation || !warning) {
+        return;
+    }
+
+    const approvalOption = recommendation.querySelector(
+        'option[value="Recommend Approval"]'
+    );
+
+    function updateRecommendation() {
+
+        const complete = documents.value === "Complete";
+
+        if (approvalOption) {
+
+            approvalOption.disabled = !complete;
+
+            if (
+                !complete &&
+                recommendation.value === "Recommend Approval"
+            ) {
+                recommendation.value = "";
+            }
+
+        }
+
+        warning.hidden = complete || documents.value === "";
+
+    }
+
+    documents.addEventListener(
+        "change",
+        updateRecommendation
+    );
+
+    updateRecommendation();
+
+});
+</script>
+
 
 {% endblock %}

@@ -6,6 +6,12 @@
 
 {% block admin_content %}
 
+{% set evaluation_settings =
+    r.evaluation_snapshot.configured_settings
+    if r.evaluation_source == 'finalized'
+    else criteria
+%}
+
 <section class="review-page">
 
     <!-- PAGE NAVIGATION -->
@@ -197,7 +203,16 @@
 
                     <div>
                         <h2>Automatic Evaluation</h2>
-                        <p>{{ criteria.type_label }}</p>
+                        <p>
+    {% if r.evaluation_source == 'finalized' %}
+        {{ evaluation_settings.scholarship_type|capitalize }}
+        Scholarship — Finalized Evaluation
+    {% elif r.evaluation_source == 'legacy' %}
+        {{ criteria.type_label }} — Current Screening Only
+    {% else %}
+        {{ criteria.type_label }}
+    {% endif %}
+</p>
                     </div>
 
                 </div>
@@ -215,10 +230,14 @@
                                 <strong>Qualified Applicant</strong>
 
                                 <p>
-                                    The applicant meets all current
-                                    scholarship screening requirements.
-                                </p>
-
+    {% if r.evaluation_source == 'finalized' %}
+        The applicant met the scholarship requirements
+        at the time of the final decision.
+    {% else %}
+        The applicant meets all current
+        scholarship screening requirements.
+    {% endif %}
+</p>
                             </div>
 
                         </div>
@@ -243,7 +262,7 @@
                                 </strong>
 
                                 <small>
-                                    {{ criteria.academic_weight|int }}% weight
+                                    {{ evaluation_settings.academic_weight }}% weight
                                 </small>
 
                             </div>
@@ -259,7 +278,7 @@
                                 </strong>
 
                                 <small>
-                                    {{ criteria.financial_weight|int }}% weight
+                                   {{ evaluation_settings.financial_weight }}% weight
                                 </small>
 
                             </div>
@@ -283,6 +302,8 @@
 
                         <!-- APPLICANT RANK -->
 
+                       {% if r.rank is defined and r.rank is not none %}
+
                         <div class="review-ranking">
 
                             <div class="review-ranking-icon">
@@ -291,7 +312,7 @@
 
                             <div>
 
-                                <span>Scholarship Ranking</span>
+                                <span>Current Scholarship Ranking</span>
 
                                 <strong>
                                     Rank {{ r.rank }} of {{ total_ranked }}
@@ -304,7 +325,7 @@
                             </div>
 
                         </div>
-
+                        {% endif %}
                     {% else %}
 
                         <div class="review-eligibility review-not-eligible">
@@ -343,6 +364,41 @@
 
                     {% endif %}
 
+
+                    {% if r.evaluation_source == 'finalized' %}
+
+                        <div class="alert alert-info mt-3">
+
+                            <i class="bi bi-lock-fill me-2"></i>
+
+                            <strong>Historical Evaluation</strong>
+
+                            <p class="mb-0 mt-2">
+                                This evaluation was permanently recorded on
+                                {{ r.evaluation_snapshot.created_at }}.
+                                Changes to scholarship criteria do not
+                                modify this result.
+                            </p>
+
+                        </div>
+
+                    {% elif r.evaluation_source == 'legacy' %}
+
+                        <div class="alert alert-warning mt-3">
+
+                            <strong>Historical Evaluation Unavailable</strong>
+
+                            <p class="mb-0 mt-2">
+                                This application was finalized before
+                                evaluation snapshots were introduced.
+                                Displayed scores reflect current criteria,
+                                not the original final evaluation.
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
                     <div class="review-information-note">
 
                         <i class="bi bi-info-circle"></i>
@@ -354,6 +410,7 @@
                         </span>
 
                     </div>
+
 
                 </div>
 
@@ -413,7 +470,7 @@
 
         </p>
 
-        <a href="{{ url_for('admin_dashboard') }}#coordinator-queue"
+        <a href="{{ url_for('admin_review_queue') }}"
            class="btn btn-primary w-100">
 
             <i class="bi bi-clipboard-check me-2"></i>

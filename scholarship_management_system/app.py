@@ -12,6 +12,7 @@ import secrets
 from services.psgc import get_barangays, PSGCServiceError
 from functools import wraps
 from datetime import timedelta
+from app_context import evaluate_saved_application
 try:
     from dotenv import load_dotenv
     load_dotenv()
@@ -191,15 +192,25 @@ def current_criteria():
     return get_criteria(db.get_settings())
 
 
+
 def load_results():
-    """Evaluate every application with the current criteria. Returns (results, criteria)."""
+    """Load current and historical application evaluations."""
+
     criteria = current_criteria()
     results = []
+
     for row in db.get_all_applications():
-        result = scoring.evaluate_application(Applicant.from_dict(row), criteria)
+
+        result = evaluate_saved_application(
+            row,
+            criteria
+        )
+
         result["created_at"] = row["created_at"]
         result["decision_note"] = row["decision_note"]
+
         results.append(result)
+
     return results, criteria
 
 
@@ -315,10 +326,10 @@ def applicant_dashboard():
 
     if row is not None:
 
-        result = scoring.evaluate_application(
-            Applicant.from_dict(row),
-            criteria
-        )
+        result = evaluate_saved_application(
+    row,
+    criteria
+)
 
         result["decision_note"] = (
             row["decision_note"]
@@ -445,10 +456,53 @@ def apply():
     )
 
 
+@app.route("/applicant/application")
+@login_required
+def applicant_application():
+
+    if g.user["role"] != "applicant":
+        return redirect(url_for("dashboard"))
+
+    application = db.get_application_by_user(
+        g.user["id"]
+    )
+
+    if application is None:
+        return redirect(url_for("apply"))
+
+    progress = db.get_applicant_progress(
+        g.user["id"]
+    )
+
+    can_edit = (
+        progress is not None
+        and progress["can_edit"]
+    )
+
+    return render_template(
+        "applicant_application.html",
+        application=application,
+        progress=progress,
+        can_edit=can_edit
+    )
+
+
+@app.route("/applicant/guide")
+@login_required
+def applicant_guide():
+
+    if g.user["role"] != "applicant":
+        return redirect(url_for("dashboard"))
+
+    return render_template("how_it_works.html")
+
 
 # ---------------------------------------------------- committee pages
 
 
+@app.route("/committee/queue", endpoint="committee_queue")
+@app.route("/committee/active", endpoint="committee_active")
+@app.route("/committee/completed", endpoint="committee_completed")
 @app.route("/committee")
 @committee_required
 def committee_dashboard():
@@ -485,23 +539,28 @@ def committee_dashboard():
 @committee_required
 def committee_claim(review_id):
 
-    success = db.claim_application(
-        review_id,
-        g.user["id"]
-    )
-
-    if success:
-        flash(
-            "Application claimed successfully.",
-            "success"
+    try:
+        success = db.claim_application(
+            review_id,
+            g.user["id"]
         )
-    else:
+
+        if success:
+            flash(
+                "Application claimed successfully.",
+                "success"
+            )
+            return redirect(url_for("committee_active"))
+
         flash(
             "This application is no longer available.",
             "warning"
         )
 
-    return redirect(url_for("committee_dashboard"))
+    except (ValueError, db.DatabaseError) as error:
+        flash(str(error), "danger")
+
+    return redirect(url_for("committee_queue"))
 
 
 @app.route("/committee/reviews/<int:review_id>",
@@ -519,7 +578,8 @@ def committee_review(review_id):
             "This review is unavailable or not assigned to you.",
             "danger"
         )
-        return redirect(url_for("committee_dashboard"))
+        return redirect(url_for("committee_active"))
+
 
     results, criteria = load_results()
 
@@ -568,9 +628,7 @@ def committee_review(review_id):
                 "success"
             )
 
-            return redirect(
-                url_for("committee_dashboard")
-            )
+            return redirect(url_for("committee_completed"))
 
         except (ValueError, db.DatabaseError) as error:
             flash(str(error), "danger")
@@ -647,9 +705,7 @@ def committee_release(review_id):
     except (ValueError, db.DatabaseError) as error:
         flash(str(error), "danger")
 
-    return redirect(url_for("committee_dashboard"))
-
-
+    return redirect(url_for("committee_queue"))
 # -------------------------------------------------------- admin pages
 
 @app.route("/admin")
@@ -669,6 +725,16 @@ def admin_dashboard():
         criteria=criteria
     )
 
+
+@app.route("/admin/review-queue")
+@admin_required
+def admin_review_queue():
+    queue = db.get_coordinator_queue()
+
+    return render_template(
+        "coordinator_dashboard.html",
+        queue=queue
+    )
 
 @app.route("/admin/overview")
 @admin_required
@@ -713,7 +779,7 @@ def coordinator_review(review_id):
         )
 
         return redirect(
-            url_for("admin_dashboard")
+            url_for("admin_review_queue")
         )
 
     if request.method == "POST":
@@ -753,7 +819,7 @@ def coordinator_review(review_id):
                 )
 
             return redirect(
-                url_for("admin_dashboard")
+                url_for("admin_review_queue")
             )
 
         except (ValueError, db.DatabaseError) as error:
@@ -834,33 +900,150 @@ def record_decision(application_id):
     )
 
     return redirect(
-        url_for("admin_dashboard")
+        url_for("admin_review_queue")
     )
+
+
 
 
 @app.route("/admin/rankings")
 @admin_required
 def rankings():
+
     results, criteria = load_results()
+
     ranked = scoring.rank_applicants(results)
-    not_qualified = [item for item in results if not item["eligible"]]
-    return render_template("rankings.html", ranked=ranked, not_qualified=not_qualified, criteria=criteria)
+
+    not_qualified = [
+        item for item in results
+        if not item["eligible"]
+        and item.get("ranking_comparable", True)
+    ]
+
+    historical = [
+        item for item in results
+        if not item.get("ranking_comparable", True)
+    ]
+
+    return render_template(
+        "rankings.html",
+        ranked=ranked,
+        not_qualified=not_qualified,
+        historical=historical,
+        criteria=criteria
+    )
+
+
+
 
 
 @app.route("/admin/settings", methods=["GET", "POST"])
 @admin_required
 def admin_settings():
+
     errors = {}
     form = db.get_settings()
+
     if request.method == "POST":
+
         form = request.form.to_dict()
+
         clean, errors = scoring.validate_settings(form)
+
         if not errors:
-            db.save_settings(clean, actor_id=g.user["id"])
-            flash("Scholarship criteria saved. All applicants were re-evaluated automatically.", "success")
+
+            db.save_settings(
+                clean,
+                actor_id=g.user["id"]
+            )
+
+            flash(
+                "Scholarship criteria saved. Active applications "
+                "will use the updated requirements. Saved final "
+                "evaluations remain unchanged.",
+                "success"
+            )
+
             return redirect(url_for("admin_settings"))
-        flash("Please fix the highlighted fields.", "danger")
-    return render_template("admin_settings.html", form=form, errors=errors, types=CRITERIA_TYPES)
+
+        flash(
+            "Please fix the highlighted fields.",
+            "danger"
+        )
+
+    return render_template(
+        "admin_settings.html",
+        form=form,
+        errors=errors,
+        types=CRITERIA_TYPES
+    )
+
+
+@app.route("/admin/conflicts", methods=["GET", "POST"])
+@admin_required
+def admin_conflicts():
+
+    if request.method == "POST":
+
+        committee_member_id = request.form.get(
+            "committee_member_id",
+            type=int
+        )
+
+        applicant_user_id = request.form.get(
+            "applicant_user_id",
+            type=int
+        )
+
+        reason = request.form.get(
+            "reason", ""
+        ).strip()
+
+        if not committee_member_id or not applicant_user_id:
+
+            flash(
+                "Please select a committee member and applicant.",
+                "warning"
+            )
+
+            return redirect(url_for("admin_conflicts"))
+
+        try:
+
+            conflict_id = db.register_committee_conflict(
+                committee_member_id,
+                applicant_user_id,
+                reason,
+                actor_id=g.user["id"]
+            )
+
+            if conflict_id:
+
+                flash(
+                    "Conflict of interest successfully registered.",
+                    "success"
+                )
+
+            else:
+
+                flash(
+                    "A conflict between these accounts "
+                    "is already registered.",
+                    "warning"
+                )
+
+        except (ValueError, db.DatabaseError) as error:
+
+            flash(str(error), "danger")
+
+        return redirect(url_for("admin_conflicts"))
+
+    return render_template(
+        "admin_conflicts.html",
+        committee_members=db.get_conflict_committee_members(),
+        applicants=db.get_conflict_applicants(),
+        conflicts=db.get_registered_conflicts()
+    )
 
 
 @app.route("/admin/audit")
