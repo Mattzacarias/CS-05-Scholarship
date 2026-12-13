@@ -225,6 +225,34 @@ CREATE TABLE IF NOT EXISTS committee_conflicts (
         applicant_user_id
     )
 );
+
+CREATE TABLE IF NOT EXISTS application_documents (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    application_id INTEGER NOT NULL,
+    document_type TEXT NOT NULL CHECK (document_type IN (
+        'certificate_registration',
+        'certificate_grades',
+        'certificate_indigency',
+        'proof_family_income',
+        'certificate_residency'
+    )),
+    original_filename TEXT NOT NULL,
+    stored_filename TEXT NOT NULL UNIQUE,
+    mime_type TEXT NOT NULL,
+    file_size INTEGER NOT NULL CHECK (file_size > 0),
+    status TEXT NOT NULL DEFAULT 'Pending Review'
+        CHECK (status IN ('Pending Review', 'Verified', 'Needs Correction')),
+    reviewer_id INTEGER,
+    reviewer_remarks TEXT NOT NULL DEFAULT '',
+    reviewed_at TEXT,
+    uploaded_at TEXT NOT NULL,
+    FOREIGN KEY (application_id) REFERENCES applications(id),
+    FOREIGN KEY (reviewer_id) REFERENCES users(id),
+    UNIQUE (application_id, document_type)
+);
+
+CREATE INDEX IF NOT EXISTS idx_application_documents_application
+ON application_documents(application_id);
 """
 
 DEFAULT_SETTINGS = {
@@ -564,6 +592,153 @@ def save_application(user_id, data, actor_id=None):
     finally:
         conn.close()
 
+
+
+# ------------------------------------------------------ application documents
+def get_application_documents(application_id):
+    """Return supporting document metadata, never the private file bytes."""
+    return run_query(
+        "SELECT * FROM application_documents WHERE application_id = ? ORDER BY id",
+        (application_id,), fetch="all"
+    )
+
+
+def get_application_document(document_id):
+    return run_query(
+        "SELECT * FROM application_documents WHERE id = ?",
+        (document_id,), fetch="one"
+    )
+
+
+def upsert_application_document(
+    application_id, document_type, original_filename, stored_filename,
+    mime_type, file_size, actor_id
+):
+    """Save a new upload or replace an existing document and reset its review."""
+    if document_type not in (
+        "certificate_registration", "certificate_grades",
+        "certificate_indigency", "proof_family_income",
+        "certificate_residency"
+    ):
+        raise ValueError("Invalid supporting document type.")
+
+    conn = get_connection()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        application = conn.execute(
+            "SELECT id FROM applications WHERE id = ?",
+            (application_id,)
+        ).fetchone()
+        if application is None:
+            raise ValueError("Application not found.")
+
+        existing = conn.execute(
+            "SELECT stored_filename FROM application_documents "
+            "WHERE application_id = ? AND document_type = ?",
+            (application_id, document_type)
+        ).fetchone()
+        old_filename = existing["stored_filename"] if existing else None
+        timestamp = now_text()
+
+        conn.execute("""
+            INSERT INTO application_documents (
+                application_id, document_type, original_filename,
+                stored_filename, mime_type, file_size, status,
+                reviewer_id, reviewer_remarks, reviewed_at, uploaded_at
+            ) VALUES (?, ?, ?, ?, ?, ?, 'Pending Review', NULL, '', NULL, ?)
+            ON CONFLICT(application_id, document_type) DO UPDATE SET
+                original_filename = excluded.original_filename,
+                stored_filename = excluded.stored_filename,
+                mime_type = excluded.mime_type,
+                file_size = excluded.file_size,
+                status = 'Pending Review',
+                reviewer_id = NULL,
+                reviewer_remarks = '',
+                reviewed_at = NULL,
+                uploaded_at = excluded.uploaded_at
+        """, (
+            application_id, document_type, original_filename, stored_filename,
+            mime_type, file_size, timestamp
+        ))
+        record_activity(
+            conn, actor_id, "Application Document Uploaded",
+            application_id=application_id,
+            description=f"Uploaded or replaced supporting document: {document_type}."
+        )
+        conn.commit()
+        return old_filename
+    except sqlite3.Error as error:
+        conn.rollback()
+        raise DatabaseError("Could not save the supporting document.") from error
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def update_application_document_review(
+    document_id, review_id, reviewer_id, status, remarks=""
+):
+    """Allow only the assigned committee member to verify a document."""
+    valid_statuses = ("Pending Review", "Verified", "Needs Correction")
+    if status not in valid_statuses:
+        raise ValueError("Invalid document verification status.")
+    remarks = (remarks or "").strip()
+    if status == "Needs Correction" and not remarks:
+        raise ValueError("Add a remark explaining what must be corrected.")
+
+    conn = get_connection()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        row = conn.execute("""
+            SELECT d.id, d.application_id
+            FROM application_documents d
+            JOIN committee_reviews cr ON cr.application_id = d.application_id
+            JOIN users u ON u.id = cr.committee_member_id
+            WHERE d.id = ? AND cr.id = ?
+              AND cr.committee_member_id = ?
+              AND u.role = 'committee'
+              AND cr.review_status IN ('Claimed', 'In Progress')
+              AND cr.review_status != 'Returned'
+        """, (document_id, review_id, reviewer_id)).fetchone()
+        if row is None:
+            raise ValueError("This document is not part of your assigned review.")
+
+        timestamp = now_text()
+        conn.execute("""
+            UPDATE application_documents
+            SET status = ?, reviewer_id = ?, reviewer_remarks = ?, reviewed_at = ?
+            WHERE id = ?
+        """, (status, reviewer_id, remarks, timestamp, document_id))
+        record_activity(
+            conn, reviewer_id, "Supporting Document Reviewed",
+            application_id=row["application_id"], review_id=review_id,
+            description=f"Document {document_id} marked {status}."
+        )
+        conn.commit()
+        return True
+    except sqlite3.Error as error:
+        conn.rollback()
+        raise DatabaseError("Could not update document verification.") from error
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def committee_can_access_documents(application_id, committee_member_id):
+    row = run_query("""
+        SELECT 1 AS allowed
+        FROM committee_reviews cr
+        JOIN applications a ON a.id = cr.application_id
+        WHERE cr.application_id = ? AND cr.committee_member_id = ?
+          AND cr.review_status IN ('Claimed', 'In Progress')
+          AND a.workflow_status = 'Under Committee Review'
+        LIMIT 1
+    """, (application_id, committee_member_id), fetch="one")
+    return row is not None
 
 
 # ----------------------------------------------------------------- settings

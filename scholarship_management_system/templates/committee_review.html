@@ -213,54 +213,53 @@ Application Evaluation | DAYEWISKO
 
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
+                <input type="hidden" id="document_status" name="document_status"
+                       value="{{ computed_document_status }}">
+
+                <div class="mb-4">
+                    <h3 class="h5 mb-3"><i class="bi bi-folder-check me-2"></i>Supporting Document Verification</h3>
+                    <p class="text-body-secondary small">Open each uploaded file, then mark it Verified or Needs Correction. Add a remark whenever a document needs correction.</p>
+                    {% if documents %}
+                        {% for item in documents %}
+                            <div class="border rounded-3 p-3 mb-3">
+                                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                                    <div>
+                                        <strong>{{ document_types[item.document_type].label if item.document_type in document_types else item.document_type }}</strong>
+                                        <div class="small text-body-secondary">{{ item.original_filename }} · {{ (item.file_size / 1024)|round(1) }} KB</div>
+                                    </div>
+                                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('download_application_document', document_id=item.id) }}"><i class="bi bi-download me-1"></i>Download</a>
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-12 col-md-5">
+                                        <label class="form-label" for="document_status_{{ item.id }}">Verification status</label>
+                                        <select class="form-select" id="document_status_{{ item.id }}" name="document_status_{{ item.id }}" data-document-review-status required>
+                                            {% for status in ['Pending Review', 'Verified', 'Needs Correction'] %}
+                                                <option value="{{ status }}" {% if item.status == status %}selected{% endif %}>{{ status }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-12 col-md-7">
+                                        <label class="form-label" for="document_remarks_{{ item.id }}">Reviewer remark</label>
+                                        <input class="form-control" id="document_remarks_{{ item.id }}" name="document_remarks_{{ item.id }}" value="{{ item.reviewer_remarks }}" maxlength="500" placeholder="Explain what must be corrected, when applicable">
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="alert alert-warning">No supporting documents have been uploaded for this application.</div>
+                    {% endif %}
+                    <div class="alert alert-secondary mb-0" role="status">
+                        Overall document status: <strong id="overallDocumentStatus">{{ computed_document_status }}</strong>
+                        <span class="small d-block mt-1">Calculated from the individual document verification results.</span>
+                    </div>
+                </div>
+
                 <div class="row g-4">
 
-                    <!-- DOCUMENT STATUS -->
-
                     <div class="col-12 col-lg-6">
-
-                        <label class="form-label"
-                               for="document_status">
-
-                            Document Verification Status
-
-                            <span class="text-danger">*</span>
-
-                        </label>
-
-                        <select class="form-select"
-                                id="document_status"
-                                name="document_status"
-                                required>
-
-                            <option value="">
-                                Select document status
-                            </option>
-
-                            {% for value in [
-                                'Complete',
-                                'Incomplete',
-                                'Not Verified'
-                            ] %}
-
-                                <option value="{{ value }}"
-                                    {% if request.form.get('document_status') == value %}
-                                        selected
-                                    {% endif %}>
-
-                                    {{ value }}
-
-                                </option>
-
-                            {% endfor %}
-
-                        </select>
-
-                        <div class="form-text">
-                            Indicate the verification status
-                            of the applicant's documents.
-                        </div>
-
+                        <label class="form-label">Document Verification Status</label>
+                        <div class="form-control bg-body-secondary" aria-live="polite"><span id="documentStatusSummary">{{ computed_document_status }}</span></div>
+                        <div class="form-text">Automatically calculated from the five document review results above.</div>
                     </div>
 
 
@@ -436,55 +435,39 @@ Application Evaluation | DAYEWISKO
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+    const documentStatus = document.getElementById("document_status");
+    const recommendation = document.getElementById("recommendation");
+    const warning = document.getElementById("documentApprovalWarning");
+    const overall = document.getElementById("overallDocumentStatus");
+    const summary = document.getElementById("documentStatusSummary");
+    const selectors = Array.from(document.querySelectorAll("[data-document-review-status]"));
 
-    const documents = document.getElementById(
-        "document_status"
-    );
+    if (!documentStatus || !recommendation || !warning) return;
 
-    const recommendation = document.getElementById(
-        "recommendation"
-    );
+    const approvalOption = recommendation.querySelector('option[value="Recommend Approval"]');
 
-    const warning = document.getElementById(
-        "documentApprovalWarning"
-    );
-
-    if (!documents || !recommendation || !warning) {
-        return;
-    }
-
-    const approvalOption = recommendation.querySelector(
-        'option[value="Recommend Approval"]'
-    );
-
-    function updateRecommendation() {
-
-        const complete = documents.value === "Complete";
-
-        if (approvalOption) {
-
-            approvalOption.disabled = !complete;
-
-            if (
-                !complete &&
-                recommendation.value === "Recommend Approval"
-            ) {
-                recommendation.value = "";
-            }
-
+    function updateDocumentStatus() {
+        const states = selectors.map((item) => item.value);
+        let value = "Incomplete";
+        if (states.length === 5 && states.every((state) => state === "Verified")) {
+            value = "Complete";
+        } else if (states.length === 5 && !states.includes("Needs Correction")) {
+            value = "Not Verified";
         }
-
-        warning.hidden = complete || documents.value === "";
-
+        documentStatus.value = value;
+        if (overall) overall.textContent = value;
+        if (summary) summary.textContent = value;
+        const complete = value === "Complete";
+        if (approvalOption) {
+            approvalOption.disabled = !complete;
+            if (!complete && recommendation.value === "Recommend Approval") recommendation.value = "";
+        }
+        warning.hidden = complete || recommendation.value !== "Recommend Approval";
     }
 
-    documents.addEventListener(
-        "change",
-        updateRecommendation
-    );
-
-    updateRecommendation();
-
+    selectors.forEach((item) => item.addEventListener("change", updateDocumentStatus));
+    recommendation.addEventListener("change", updateDocumentStatus);
+    updateDocumentStatus();
 });
 </script>
 

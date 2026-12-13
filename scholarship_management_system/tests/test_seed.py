@@ -7,6 +7,7 @@ import database as db
 @pytest.fixture
 def fresh_db(tmp_path, monkeypatch):
     monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "seed.db"))
+    monkeypatch.setenv("UPLOAD_FOLDER", str(tmp_path / "private_uploads"))
     db.init_db()
 
 
@@ -64,6 +65,7 @@ def test_seed_if_empty_runs_once(fresh_db):
 
 def test_auto_seed_runs_at_startup_when_enabled(tmp_path, monkeypatch):
     monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "auto.db"))
+    monkeypatch.setenv("UPLOAD_FOLDER", str(tmp_path / "auto_private_uploads"))
     monkeypatch.setenv("AUTO_SEED", "true")
     monkeypatch.setenv("ADMIN_EMAIL", "")
     monkeypatch.setenv("ADMIN_PASSWORD", "")
@@ -76,6 +78,7 @@ def test_auto_seed_runs_at_startup_when_enabled(tmp_path, monkeypatch):
 
 def test_auto_seed_is_off_by_default(tmp_path, monkeypatch):
     monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "plain.db"))
+    monkeypatch.setenv("UPLOAD_FOLDER", str(tmp_path / "plain_private_uploads"))
     monkeypatch.delenv("AUTO_SEED", raising=False)
     monkeypatch.setenv("ADMIN_EMAIL", "")
     monkeypatch.setenv("ADMIN_PASSWORD", "")
@@ -88,6 +91,7 @@ def test_auto_seed_is_off_by_default(tmp_path, monkeypatch):
 def test_coordinator_can_open_seeded_review_queue(tmp_path, monkeypatch):
     import re
     monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "queue.db"))
+    monkeypatch.setenv("UPLOAD_FOLDER", str(tmp_path / "queue_private_uploads"))
     monkeypatch.setenv("ADMIN_EMAIL", "")
     monkeypatch.setenv("ADMIN_PASSWORD", "")
     monkeypatch.setenv("APP_ENV", "development")

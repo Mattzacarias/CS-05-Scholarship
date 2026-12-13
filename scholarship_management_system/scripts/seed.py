@@ -15,7 +15,9 @@ What it creates (all names and contacts are made up, every password is hashed):
 seed() can be run again safely: it skips anything that already exists.
 seed_if_empty() is what the web app calls at start-up on hosts with no permanent disk.
 """
+import os
 import database as db
+from document_storage import DOCUMENT_TYPES, store_document_file
 
 PASSWORD = "DemoPass123!"
 MIN_PER_ROLE = 20
@@ -39,6 +41,144 @@ COURSES = ["BS Information Technology", "BS Computer Science", "BS Accountancy",
 RETURNED = {3, 9, 14}
 RE_EVALUATED = {3, 9}
 REJECTED = {5, 10, 15, 20}
+
+
+def _demo_pdf(label):
+    """Build a small, readable PDF clearly marked as synthetic demo evidence."""
+    safe_label = label.encode("ascii", "replace").decode("ascii")
+    safe_label = safe_label.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+    lines = [
+        "DAYEW ISKO - DEMONSTRATION DOCUMENT",
+        "SYNTHETIC SAMPLE ONLY - NOT AN OFFICIAL RECORD",
+        safe_label,
+        "Do not use this sample as scholarship evidence.",
+    ]
+    commands = ["BT /F1 15 Tf 50 740 Td"]
+    for index, line in enumerate(lines):
+        if index:
+            commands.append("0 -28 Td")
+        commands.append(f"({line}) Tj")
+    commands.append("ET")
+    stream = ("\n".join(commands) + "\n").encode("ascii")
+
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
+        b"/Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        b"<< /Length " + str(len(stream)).encode("ascii") + b" >>\nstream\n"
+        + stream + b"endstream",
+    ]
+    output = bytearray(b"%PDF-1.4\n%DAYEW-DEMO\n")
+    offsets = [0]
+    for number, body in enumerate(objects, 1):
+        offsets.append(len(output))
+        output.extend(f"{number} 0 obj\n".encode("ascii"))
+        output.extend(body)
+        output.extend(b"\nendobj\n")
+    xref_offset = len(output)
+    output.extend(b"xref\n0 6\n0000000000 65535 f \n")
+    for offset in offsets[1:]:
+        output.extend(f"{offset:010d} 00000 n \n".encode("ascii"))
+    output.extend(
+        b"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"
+        + str(xref_offset).encode("ascii") + b"\n%%EOF\n"
+    )
+    return bytes(output)
+
+
+def _demo_upload_folder():
+    configured = os.environ.get("UPLOAD_FOLDER", "").strip()
+    if configured:
+        return os.path.abspath(configured)
+    return os.path.join(os.path.dirname(os.path.dirname(__file__)), "instance", "private_uploads")
+
+
+def _ensure_demo_application_documents(applicant_ids):
+    """Create explicitly-labelled synthetic PDFs for the built-in demo accounts."""
+    for applicant_id in applicant_ids:
+        application = db.get_application_by_user(applicant_id)
+        if application is None:
+            continue
+
+        existing = {
+            item["document_type"]: item
+            for item in db.get_application_documents(application["id"])
+        }
+        for document_type, metadata in DOCUMENT_TYPES.items():
+            if document_type in existing:
+                continue
+
+            label = f"DEMO APP-{application['id']} - {metadata['label']}"
+            payload = _demo_pdf(label)
+            original_filename = f"DEMO-APP-{application['id']}-{document_type}.pdf"
+            upload = {
+                "original_filename": original_filename,
+                "mime_type": "application/pdf",
+                "file_size": len(payload),
+                "data": payload,
+            }
+            stored_filename = store_document_file(upload, _demo_upload_folder())
+            try:
+                db.upsert_application_document(
+                    application_id=application["id"],
+                    document_type=document_type,
+                    original_filename=original_filename,
+                    stored_filename=stored_filename,
+                    mime_type="application/pdf",
+                    file_size=len(payload),
+                    actor_id=applicant_id,
+                )
+            except Exception:
+                try:
+                    os.remove(os.path.join(_demo_upload_folder(), stored_filename))
+                except OSError:
+                    pass
+                raise
+
+
+def _sync_demo_document_statuses(applicant_ids):
+    """Keep synthetic demo file statuses aligned with seeded committee reviews."""
+    for applicant_id in applicant_ids:
+        application = db.get_application_by_user(applicant_id)
+        if application is None:
+            continue
+        review = db.run_query("""
+            SELECT document_status, committee_member_id
+            FROM committee_reviews
+            WHERE application_id = ? AND document_status IS NOT NULL
+            ORDER BY review_cycle DESC LIMIT 1
+        """, (application["id"],), fetch="one")
+        if review is None:
+            continue
+
+        for document in db.get_application_documents(application["id"]):
+            if not document["original_filename"].startswith("DEMO-"):
+                continue
+            if review["document_status"] == "Complete":
+                status = "Verified"
+                remark = "Synthetic demonstration file marked verified for the demo workflow."
+            elif review["document_status"] == "Incomplete" and document["document_type"] == "certificate_registration":
+                status = "Needs Correction"
+                remark = "Synthetic demonstration file used to show the correction workflow."
+            elif review["document_status"] == "Incomplete":
+                status = "Verified"
+                remark = "Synthetic demonstration file."
+            else:
+                status = "Pending Review"
+                remark = ""
+            db.run_query("""
+                UPDATE application_documents
+                SET status = ?, reviewer_id = ?, reviewer_remarks = ?, reviewed_at = ?
+                WHERE id = ?
+            """, (
+                status,
+                review["committee_member_id"] if status != "Pending Review" else None,
+                remark,
+                db.now_text() if status != "Pending Review" else None,
+                document["id"]
+            ))
 
 
 def _ensure_user(name, email, role):
@@ -140,7 +280,9 @@ def seed():
     applicant_ids, admin_ids, committee_ids = _seed_accounts()
     db.initialize_committee_queue()
     _seed_conflicts(applicant_ids, committee_ids)
+    _ensure_demo_application_documents(applicant_ids)
     _seed_review_workflow(applicant_ids, admin_ids, committee_ids)
+    _sync_demo_document_statuses(applicant_ids)
     _seed_pipeline_runs()
     print("Seed complete: 20 applicants, 20 coordinators, 20 committee members, 20 applications,")
     print("20 coordinator decisions, committee reviews (2 waiting for the coordinator, 1 for the committee), 20 conflict declarations, 20 pipeline runs.")
@@ -156,6 +298,14 @@ def seed_if_empty():
     applicants = db.run_query(
         "SELECT COUNT(*) AS total FROM users WHERE role = 'applicant'", fetch="one")["total"]
     if applicants >= MIN_PER_ROLE:
+        demo_applicants = db.run_query(
+            "SELECT id FROM users WHERE role = 'applicant' "
+            "AND email LIKE 'demo.applicant%@example.test' ORDER BY id",
+            fetch="all"
+        )
+        applicant_ids = [item["id"] for item in demo_applicants]
+        _ensure_demo_application_documents(applicant_ids)
+        _sync_demo_document_statuses(applicant_ids)
         return False
     seed()
     return True

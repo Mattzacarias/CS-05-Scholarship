@@ -37,3 +37,8 @@ Clients must retain the same session cookie across requests. Obtain a token from
 - `/pipeline` GET displays the last saved stage report; its button sends a protected POST. Detailed validation notes from previous runs are not persisted in the existing database schema. Counts reflect the last stored result snapshot, not necessarily current application data. The JSON pipeline POST remains available. Corrected qualified count to count eligible records only.
 - The old decision form is replaced by a link to the coordinator queue. Demo seeding no longer attempts a deprecated direct `For Review` decision; original decision records are preserved.
 - No changes to scholarship weights, existing final decisions, or applicant personal data are intended. Manual testing of the local project is still necessary. No full production security certification: login throttling, server-side session revocation, comprehensive security event logging, persistent hosting and declared-conflict administration remain follow-up work.
+
+
+## Supporting document uploads
+
+The application accepts PDF, JPG, JPEG and PNG files up to 5 MB each. The upload handler checks both the file extension and the file signature, stores files under `UPLOAD_FOLDER` (default: `instance/private_uploads`) with random generated filenames, and exposes files only through an authenticated, role-checked download route. Do not set `UPLOAD_FOLDER` to `static` or another public directory. Configure persistent private storage and backups before accepting real applicant documents in production.

@@ -503,7 +503,7 @@
 
                     <!-- APPLICATION FORM -->
 
-                    <form method="post" novalidate>
+                    <form method="post" enctype="multipart/form-data" novalidate>
 
                         <input type="hidden"
                                name="csrf_token"
@@ -1015,6 +1015,76 @@
                                 </div>
 
                             </div>
+
+                        </section>
+
+
+                        <!-- =========================
+                             REQUIRED SUPPORTING DOCUMENTS
+                             ========================= -->
+
+                        <section class="scholarship-form-section">
+
+                            <div class="form-section-heading">
+
+                                <div class="form-section-number">
+                                    04
+                                </div>
+
+                                <div>
+                                    <h3>
+                                        <i class="bi bi-paperclip me-1"></i>
+                                        Required Supporting Documents
+                                    </h3>
+                                    <p>
+                                        Upload all five required documents.
+                                        Accepted formats: PDF, JPG, JPEG, and PNG.
+                                    </p>
+                                </div>
+
+                            </div>
+
+                            <div class="alert alert-info">
+                                <i class="bi bi-shield-lock me-2"></i>
+                                Each file must be 5 MB or smaller. Uploaded files are private
+                                and can only be accessed by you and authorized scholarship reviewers.
+                            </div>
+
+                            {% for document_type, metadata in document_types.items() %}
+                                {% set current_document = documents_by_type.get(document_type) %}
+                                <div class="border rounded-3 p-3 mb-3">
+                                    <label class="form-label fw-semibold"
+                                           for="document_{{ document_type }}">
+                                        {{ metadata.label }} <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="small text-body-secondary mb-2">
+                                        {{ metadata.description }}
+                                    </div>
+                                    {% if current_document %}
+                                        <div class="small mb-2">
+                                            <i class="bi bi-file-earmark-check me-1"></i>
+                                            Current file: {{ current_document.original_filename }}
+                                            <span class="badge text-bg-secondary ms-1">
+                                                {{ current_document.status }}
+                                            </span>
+                                        </div>
+                                        <div class="small text-body-secondary mb-2">
+                                            Leave this field empty to keep the current file.
+                                        </div>
+                                    {% endif %}
+                                    <input class="form-control {% if document_errors.get(document_type) %}is-invalid{% endif %}"
+                                           type="file"
+                                           id="document_{{ document_type }}"
+                                           name="document_{{ document_type }}"
+                                           accept=".pdf,.jpg,.jpeg,.png"
+                                           {% if not current_document %}required{% endif %}>
+                                    {% if document_errors.get(document_type) %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ document_errors[document_type] }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
 
                         </section>
 

@@ -20,13 +20,25 @@ except ImportError:
     pass
 
 from flask import (Flask, render_template, request, redirect, url_for,
-                   flash, session, g, abort, jsonify)
+                   flash, session, g, abort, jsonify, send_file)
 
 import database as db
 import scoring
 from models import Applicant, get_criteria, CRITERIA_TYPES
+from document_storage import (
+    DOCUMENT_TYPES, MAX_DOCUMENT_SIZE, DocumentUploadError,
+    aggregate_document_status, validate_document_upload, store_document_file
+)
 
 app = Flask(__name__)
+app.config["DOCUMENT_UPLOAD_FOLDER"] = os.path.abspath(
+    os.environ.get("UPLOAD_FOLDER", "").strip()
+) if os.environ.get("UPLOAD_FOLDER", "").strip() else os.path.join(
+    app.instance_path, "private_uploads"
+)
+app.config["MAX_CONTENT_LENGTH"] = (
+    MAX_DOCUMENT_SIZE * len(DOCUMENT_TYPES) + 1024 * 1024
+)
 # SECRET_KEY signs the login cookie. On Render, set it as an environment variable.
 # Use a stable private key in .env for development or in the host environment.
 PRODUCTION = (os.environ.get("APP_ENV", "").lower() == "production"
@@ -46,6 +58,17 @@ app.config.update(
 )
 
 EDITABLE_STATUSES = ("Pending", "For Review")  # applicants may edit only in these states
+
+
+@app.errorhandler(413)
+def upload_too_large(_error):
+    flash(
+        "The uploaded request is too large. Each supporting document must be 5 MB or smaller.",
+        "danger"
+    )
+    if request.path.startswith("/applicant/documents/"):
+        return redirect(url_for("applicant_application"))
+    return redirect(url_for("apply"))
 
 
 @app.template_filter("peso")
@@ -365,91 +388,107 @@ def apply():
         )
         return redirect(url_for("dashboard"))
 
-    existing = db.get_application_by_user(
-        g.user["id"]
-    )
+    existing = db.get_application_by_user(g.user["id"])
+    progress = db.get_applicant_progress(g.user["id"])
 
-    progress = db.get_applicant_progress(
-        g.user["id"]
-    )
-
-    # Prevent editing during and after evaluation.
-    if existing is not None:
-
-        if progress is None or not progress["can_edit"]:
-
-            flash(
-                "Your application is currently locked "
-                "and can no longer be edited.",
-                "warning"
-            )
-
-            return redirect(
-                url_for("applicant_dashboard")
-            )
+    # Keep the existing application-editing policy unchanged.
+    if existing is not None and (progress is None or not progress["can_edit"]):
+        flash(
+            "Your application is currently locked and can no longer be edited.",
+            "warning"
+        )
+        return redirect(url_for("applicant_dashboard"))
 
     if existing is not None:
         form = existing
     else:
-        form = {
-            "full_name": g.user["full_name"],
-            "email": g.user["email"]
-        }
+        form = {"full_name": g.user["full_name"], "email": g.user["email"]}
 
     errors = {}
+    document_errors = {}
+    documents = (
+        db.get_application_documents(existing["id"])
+        if existing is not None else []
+    )
+    documents_by_type = {item["document_type"]: item for item in documents}
 
     if request.method == "POST":
-
         form = request.form.to_dict()
-
-        # Keep the application linked to its account.
         form["email"] = g.user["email"]
-
-        clean, errors = scoring.validate_application(
-            form
-        )
+        clean, errors = scoring.validate_application(form)
+        validated_uploads = {}
 
         if not errors:
+            for document_type in DOCUMENT_TYPES:
+                uploaded_file = request.files.get(f"document_{document_type}")
+                if uploaded_file and uploaded_file.filename:
+                    try:
+                        validated_uploads[document_type] = validate_document_upload(
+                            uploaded_file
+                        )
+                    except DocumentUploadError as error:
+                        document_errors[document_type] = str(error)
+                elif document_type not in documents_by_type:
+                    document_errors[document_type] = "This supporting document is required."
 
+        if not errors and not document_errors:
             try:
+                application_id = db.save_application(g.user["id"], clean)
 
-                db.save_application(
-                    g.user["id"],
-                    clean
-                )
-
-                if existing is None:
-                    flash(
-                        "Application submitted successfully!",
-                        "success"
+                for document_type, upload in validated_uploads.items():
+                    stored_filename = store_document_file(
+                        upload, app.config["DOCUMENT_UPLOAD_FOLDER"]
                     )
-                else:
-                    flash(
-                        "Application updated successfully!",
-                        "success"
-                    )
+                    try:
+                        old_filename = db.upsert_application_document(
+                            application_id=application_id,
+                            document_type=document_type,
+                            original_filename=upload["original_filename"],
+                            stored_filename=stored_filename,
+                            mime_type=upload["mime_type"],
+                            file_size=upload["file_size"],
+                            actor_id=g.user["id"]
+                        )
+                    except Exception:
+                        try:
+                            os.remove(os.path.join(
+                                app.config["DOCUMENT_UPLOAD_FOLDER"],
+                                stored_filename
+                            ))
+                        except OSError:
+                            pass
+                        raise
 
-                return redirect(
-                    url_for("applicant_dashboard")
+                    if old_filename:
+                        old_path = os.path.join(
+                            app.config["DOCUMENT_UPLOAD_FOLDER"], old_filename
+                        )
+                        try:
+                            os.remove(old_path)
+                        except FileNotFoundError:
+                            pass
+
+                flash(
+                    "Application submitted successfully with all required supporting documents!"
+                    if existing is None
+                    else "Application changes and supporting documents saved successfully!",
+                    "success"
                 )
+                return redirect(url_for("applicant_dashboard"))
 
-            except ValueError as error:
-
+            except (ValueError, db.DatabaseError, OSError) as error:
                 flash(str(error), "warning")
 
-                return redirect(
-                    url_for("applicant_dashboard")
-                )
-
-        flash(
-            "Please fix the highlighted fields.",
-            "danger"
-        )
+        if errors or document_errors:
+            flash("Please correct the highlighted fields and document uploads.", "danger")
 
     return render_template(
         "application_form.html",
         form=form,
         errors=errors,
+        document_errors=document_errors,
+        documents_by_type=documents_by_type,
+        document_types=DOCUMENT_TYPES,
         editing=existing is not None,
         criteria=current_criteria(),
         year_levels=scoring.YEAR_LEVELS
@@ -479,12 +518,152 @@ def applicant_application():
         and progress["can_edit"]
     )
 
+    documents = db.get_application_documents(application["id"])
+    can_replace_documents = (
+        progress is not None
+        and progress["workflow_status"] == "Submitted"
+        and progress["review_cycle"] > 1
+    )
+
     return render_template(
         "applicant_application.html",
         application=application,
         progress=progress,
-        can_edit=can_edit
+        can_edit=can_edit,
+        documents=documents,
+        document_types=DOCUMENT_TYPES,
+        can_replace_documents=can_replace_documents
     )
+
+
+@app.route(
+    "/applicant/documents/<int:application_id>",
+    methods=["POST"]
+)
+@login_required
+def replace_application_documents(application_id):
+    if g.user["role"] != "applicant":
+        abort(403)
+
+    application = db.get_application(application_id)
+    if application is None or application["user_id"] != g.user["id"]:
+        abort(404)
+
+    progress = db.get_applicant_progress(g.user["id"])
+    if (
+        progress is None
+        or progress["workflow_status"] != "Submitted"
+        or progress["review_cycle"] <= 1
+    ):
+        abort(403)
+
+    existing_documents = {
+        item["document_type"]: item
+        for item in db.get_application_documents(application_id)
+    }
+    saved_count = 0
+
+    for document_type in DOCUMENT_TYPES:
+        current = existing_documents.get(document_type)
+        if current is not None and current["status"] != "Needs Correction":
+            continue
+
+        uploaded_file = request.files.get(f"document_{document_type}")
+        if uploaded_file is None or not uploaded_file.filename:
+            continue
+
+        try:
+            upload = validate_document_upload(uploaded_file)
+            stored_filename = store_document_file(
+                upload, app.config["DOCUMENT_UPLOAD_FOLDER"]
+            )
+            try:
+                old_filename = db.upsert_application_document(
+                    application_id=application_id,
+                    document_type=document_type,
+                    original_filename=upload["original_filename"],
+                    stored_filename=stored_filename,
+                    mime_type=upload["mime_type"],
+                    file_size=upload["file_size"],
+                    actor_id=g.user["id"]
+                )
+            except Exception:
+                try:
+                    os.remove(os.path.join(
+                        app.config["DOCUMENT_UPLOAD_FOLDER"], stored_filename
+                    ))
+                except OSError:
+                    pass
+                raise
+
+            if old_filename:
+                try:
+                    os.remove(os.path.join(
+                        app.config["DOCUMENT_UPLOAD_FOLDER"], old_filename
+                    ))
+                except FileNotFoundError:
+                    pass
+            saved_count += 1
+        except (DocumentUploadError, db.DatabaseError, OSError, ValueError) as error:
+            flash(str(error), "danger")
+            return redirect(url_for("applicant_application"))
+
+    if saved_count:
+        flash(
+            f"{saved_count} supporting document(s) uploaded. "
+            "They are now waiting for committee verification.",
+            "success"
+        )
+    else:
+        flash("Select at least one document marked Needs Correction.", "warning")
+
+    return redirect(url_for("applicant_application"))
+
+
+@app.route("/documents/<int:document_id>/download")
+@login_required
+def download_application_document(document_id):
+    document = db.get_application_document(document_id)
+    if document is None:
+        abort(404)
+
+    application = db.get_application(document["application_id"])
+    if application is None:
+        abort(404)
+
+    allowed = False
+    if g.user["role"] == "admin":
+        allowed = True
+    elif g.user["role"] == "applicant":
+        allowed = application["user_id"] == g.user["id"]
+    elif g.user["role"] == "committee":
+        allowed = db.committee_can_access_documents(
+            application["id"], g.user["id"]
+        )
+
+    if not allowed:
+        abort(404)
+
+    upload_folder = os.path.realpath(app.config["DOCUMENT_UPLOAD_FOLDER"])
+    file_path = os.path.realpath(
+        os.path.join(upload_folder, document["stored_filename"])
+    )
+    if os.path.commonpath([upload_folder, file_path]) != upload_folder:
+        abort(404)
+    if not os.path.isfile(file_path):
+        abort(404)
+
+    response = send_file(
+        file_path,
+        mimetype="application/octet-stream",
+        as_attachment=True,
+        download_name=document["original_filename"],
+        conditional=False,
+        max_age=0
+    )
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
 
 
 @app.route("/applicant/guide")
@@ -605,15 +784,35 @@ def committee_review(review_id):
             "recommendation", ""
         )
 
-        document_status = request.form.get(
-            "document_status", ""
-        )
+        documents = db.get_application_documents(review["id"])
+        try:
+            for document in documents:
+                status_value = request.form.get(
+                    f"document_status_{document['id']}", document["status"]
+                )
+                document_remarks = request.form.get(
+                    f"document_remarks_{document['id']}", ""
+                )
+                db.update_application_document_review(
+                    document["id"], review_id, g.user["id"],
+                    status_value, document_remarks
+                )
+
+            document_status = aggregate_document_status(
+                db.get_application_documents(review["id"])
+            )
+        except (ValueError, db.DatabaseError) as error:
+            flash(str(error), "danger")
+            document_status = None
 
         remarks = request.form.get(
             "remarks", ""
         ).strip()
 
         try:
+            if document_status is None:
+                raise ValueError("Please correct the document verification fields.")
+
             db.submit_committee_review(
                 review_id,
                 g.user["id"],
@@ -673,7 +872,12 @@ def committee_review(review_id):
         criteria=criteria,
         rank=rank,
         previous_review=previous_review,
-        return_instruction=return_instruction
+        return_instruction=return_instruction,
+        documents=db.get_application_documents(review["id"]),
+        document_types=DOCUMENT_TYPES,
+        computed_document_status=aggregate_document_status(
+            db.get_application_documents(review["id"])
+        )
     )
 
 
@@ -858,7 +1062,9 @@ def coordinator_review(review_id):
         criteria=criteria,
         rank=rank,
         review_history=review_history,
-        decision_history=decision_history
+        decision_history=decision_history,
+        documents=db.get_application_documents(review["id"]),
+        document_types=DOCUMENT_TYPES
     )
 
 

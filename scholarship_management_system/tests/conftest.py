@@ -12,5 +12,9 @@ def client(tmp_path, monkeypatch):
     import database as db
     from app import app
     db.init_db()
-    app.config.update(TESTING=True, SESSION_COOKIE_SECURE=False)
+    app.config.update(
+        TESTING=True,
+        SESSION_COOKIE_SECURE=False,
+        DOCUMENT_UPLOAD_FOLDER=str(tmp_path / "private_uploads")
+    )
     return app.test_client()

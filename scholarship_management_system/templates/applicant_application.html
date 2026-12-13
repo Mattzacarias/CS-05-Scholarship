@@ -174,6 +174,61 @@ My Application | DAYEWISKO
 
     </article>
 
+    <article class="portal-panel mb-4">
+        <div class="portal-panel-header">
+            <div class="portal-heading-icon"><i class="bi bi-folder-check"></i></div>
+            <div><h2>Supporting Documents</h2><p>Track the verification status of your required files.</p></div>
+        </div>
+        <div class="portal-panel-body">
+            {% set documents_by_type = {} %}
+            {% for item in documents %}
+                {% set _ = documents_by_type.update({item.document_type: item}) %}
+            {% endfor %}
+            <div class="list-group mb-3">
+                {% for document_type, metadata in document_types.items() %}
+                    {% set item = documents_by_type.get(document_type) %}
+                    <div class="list-group-item">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div>
+                                <strong>{{ metadata.label }}</strong>
+                                {% if item %}
+                                    <div class="small text-body-secondary">{{ item.original_filename }}</div>
+                                    <a class="small" href="{{ url_for('download_application_document', document_id=item.id) }}">Download my uploaded file</a>
+                                    {% if item.reviewer_remarks %}<div class="small text-danger mt-1">Reviewer remark: {{ item.reviewer_remarks }}</div>{% endif %}
+                                {% else %}
+                                    <div class="small text-danger">No file uploaded yet.</div>
+                                {% endif %}
+                            </div>
+                            {% if item %}
+                                <span class="badge {% if item.status == 'Verified' %}text-bg-success{% elif item.status == 'Needs Correction' %}text-bg-danger{% else %}text-bg-secondary{% endif %}">{{ item.status }}</span>
+                            {% else %}
+                                <span class="badge text-bg-warning">Missing</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            {% if can_replace_documents %}
+                <div class="alert alert-warning">Your application was returned for re-evaluation. Replace only files marked <strong>Needs Correction</strong> or upload any missing document.</div>
+                <form method="POST" enctype="multipart/form-data" action="{{ url_for('replace_application_documents', application_id=application.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    {% for document_type, metadata in document_types.items() %}
+                        {% set item = documents_by_type.get(document_type) %}
+                        {% if not item or item.status == 'Needs Correction' %}
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold" for="document_{{ document_type }}">{{ metadata.label }}</label>
+                                <input class="form-control" type="file" id="document_{{ document_type }}" name="document_{{ document_type }}" accept=".pdf,.jpg,.jpeg,.png">
+                                <div class="form-text">PDF, JPG, JPEG, or PNG. Maximum 5 MB.</div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                    <button type="submit" class="btn portal-btn-primary"><i class="bi bi-cloud-arrow-up me-2"></i>Upload Corrected Documents</button>
+                </form>
+            {% endif %}
+        </div>
+    </article>
+
+
     {% if application.decision_note
           and status in ['Approved', 'Rejected'] %}
 

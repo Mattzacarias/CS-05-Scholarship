@@ -14,3 +14,6 @@ __pycache__/
 *.sqlite*
 *.bak
 *.zip
+# Private scholarship supporting documents and runtime instance data
+instance/
+private_uploads/

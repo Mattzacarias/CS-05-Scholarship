@@ -1,4 +1,5 @@
 """Website tests: register, login, apply, admin decision and audit trail."""
+import io
 from tests.csrf_helpers import csrf_request
 import database as db
 
@@ -12,6 +13,19 @@ APPLICATION = {
     "gwa": "1.50",
     "annual_income": "90000"
 }
+
+
+def application_with_documents(**overrides):
+    data = dict(APPLICATION, **overrides)
+    for field, filename in [
+        ("document_certificate_registration", "cor.pdf"),
+        ("document_certificate_grades", "grades.pdf"),
+        ("document_certificate_indigency", "indigency.pdf"),
+        ("document_proof_family_income", "income.pdf"),
+        ("document_certificate_residency", "residency.pdf"),
+    ]:
+        data[field] = (io.BytesIO(b"%PDF-1.7\nvalid test document"), filename)
+    return data
 
 
 def register_and_login(client, email="ana@example.com", password="password123"):
@@ -68,7 +82,7 @@ def test_applicant_cannot_open_admin_pages(client):
 
 def test_submit_application_and_see_eligibility(client):
     register_and_login(client)
-    response = csrf_request(client, "POST", "/apply", data=APPLICATION, follow_redirects=True)
+    response = csrf_request(client, "POST", "/apply", data=application_with_documents(), follow_redirects=True)
     assert b"Application submitted successfully" in response.data
     assert b"Qualified" in response.data
 
@@ -84,14 +98,14 @@ def test_invalid_application_shows_errors(client):
 
 def test_not_qualified_reason_is_displayed(client):
     register_and_login(client)
-    response = csrf_request(client, "POST", "/apply", data=dict(APPLICATION, gwa="3.0"), follow_redirects=True)
+    response = csrf_request(client, "POST", "/apply", data=application_with_documents(gwa="3.0"), follow_redirects=True)
     assert b"Not Qualified" in response.data
     assert b"above the maximum allowed GWA" in response.data
 
 
 def test_full_admin_workflow(client):
     register_and_login(client)
-    csrf_request(client, "POST", "/apply", data=APPLICATION)
+    csrf_request(client, "POST", "/apply", data=application_with_documents())
     csrf_request(client, "POST", "/logout")
     make_admin_client(client)
 
@@ -129,7 +143,7 @@ def test_full_admin_workflow(client):
 
 def test_cannot_approve_unqualified_applicant(client):
     register_and_login(client)
-    csrf_request(client, "POST", "/apply", data=dict(APPLICATION, gwa="4.0"))
+    csrf_request(client, "POST", "/apply", data=application_with_documents(gwa="4.0"))
     csrf_request(client, "POST", "/logout")
     make_admin_client(client)
     member = db.create_user("Reviewer", "reviewer@example.test", "password123", "committee")
@@ -145,7 +159,7 @@ def test_cannot_approve_unqualified_applicant(client):
 
 def test_changing_criteria_re_evaluates_applicants(client):
     register_and_login(client)
-    csrf_request(client, "POST", "/apply", data=APPLICATION)
+    csrf_request(client, "POST", "/apply", data=application_with_documents())
     csrf_request(client, "POST", "/logout")
     make_admin_client(client)
     csrf_request(client, "POST", "/admin/settings", data={"scholarship_type": "standard", "max_gwa": "1.25",
@@ -157,3 +171,51 @@ def test_changing_criteria_re_evaluates_applicants(client):
 
 def test_missing_page_shows_404(client):
     assert client.get("/no-such-page").status_code == 404
+
+
+def test_application_requires_all_five_supporting_documents(client):
+    register_and_login(client)
+    response = csrf_request(client, "POST", "/apply", data=APPLICATION)
+    assert response.status_code == 200
+    assert b"This supporting document is required" in response.data
+    assert db.get_all_applications() == []
+
+
+def test_applicant_can_upload_and_download_own_supporting_documents(client):
+    register_and_login(client)
+    response = csrf_request(
+        client, "POST", "/apply",
+        data=application_with_documents(), follow_redirects=True
+    )
+    assert b"Application submitted successfully" in response.data
+
+    application = db.get_application_by_user(
+        db.get_user_by_email("ana@example.com")["id"]
+    )
+    documents = db.get_application_documents(application["id"])
+    assert len(documents) == 5
+    assert all(item["status"] == "Pending Review" for item in documents)
+
+    download_url = f"/documents/{documents[0]['id']}/download"
+    own_download = client.get(download_url)
+    assert own_download.status_code == 200
+    assert own_download.data.startswith(b"%PDF-")
+
+    # Another applicant must not be able to download the first applicant's file.
+    csrf_request(client, "POST", "/logout")
+    db.create_user("Other Applicant", "other@example.com", "password123", "applicant")
+    csrf_request(client, "POST", "/login",
+                 data={"email": "other@example.com", "password": "password123"})
+    assert client.get(download_url).status_code == 404
+
+
+def test_application_rejects_fake_pdf_extension(client):
+    import io
+    register_and_login(client)
+    data = application_with_documents()
+    data["document_certificate_registration"] = (
+        io.BytesIO(b"not a real pdf"), "fake.pdf"
+    )
+    response = csrf_request(client, "POST", "/apply", data=data)
+    assert b"file content does not match its extension" in response.data
+    assert db.get_all_applications() == []
