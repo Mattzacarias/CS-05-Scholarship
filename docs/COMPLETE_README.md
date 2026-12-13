@@ -91,6 +91,16 @@ The scholarship coordinator retains final approval and rejection authority. Comm
 - Secure account login and logout.
 - Applicant dashboard.
 - Scholarship application submission.
+- Upload of five required supporting documents:
+  - Certificate of Registration (COR).
+  - Certificate of Grades / Transcript of Records.
+  - Certificate of Indigency.
+  - Proof of Family Income.
+  - Certificate of Residency.
+- PDF, JPG, JPEG, and PNG uploads, with a 5 MB per-file limit.
+- Private file storage outside the public `static` directory.
+- Applicant visibility of per-document verification status and reviewer remarks.
+- Replacement uploads for documents returned for correction.
 - Required field validation.
 - Academic and financial information validation.
 - Province selection.
@@ -112,6 +122,8 @@ The scholarship coordinator retains final approval and rejection authority. Comm
 - Applicant information review.
 - Eligibility information review.
 - Academic and financial information evaluation.
+- Secure download and individual verification of uploaded supporting documents.
+- Per-document `Pending Review`, `Verified`, or `Needs Correction` status.
 - Committee recommendations.
 - Review history.
 - Returned application re-evaluation.
@@ -128,7 +140,7 @@ The scholarship coordinator retains final approval and rejection authority. Comm
 - Configurable scholarship eligibility criteria.
 - Academic and financial weight configuration.
 - Qualified applicant rankings.
-- Committee recommendation review.
+- Committee recommendation review with supporting-document access.
 - Final scholarship approval.
 - Final scholarship rejection.
 - Return applications to the shared committee queue.
@@ -139,7 +151,8 @@ The scholarship coordinator retains final approval and rejection authority. Comm
 
 ### 2.4 System-Wide Features
 
-- Role-based authentication and authorization.
+- Role-based authentication and authorization for private document downloads.
+- File extension and file-signature validation for supporting documents.
 - Password hashing.
 - CSRF protection.
 - Session security.
@@ -845,6 +858,7 @@ The system uses environment variables to manage application configuration.
 | `ADMIN_PASSWORD` | Optional initial coordinator password | Private password |
 | `ADMIN_NAME` | Initial coordinator display name | `Scholarship Coordinator` |
 | `DATABASE_PATH` | SQLite database location | `scholarship.db` |
+| `UPLOAD_FOLDER` | Private supporting-document storage directory | `instance/private_uploads` |
 | `APP_ENV` | Application environment | `development` or `production` |
 | `AUTO_SEED` | Enables automatic demonstration data seeding | `false` or `true` |
 
@@ -855,6 +869,9 @@ The system uses environment variables to manage application configuration.
 - Do not commit private credentials.
 - Do not commit SQLite databases containing applicant records.
 - Do not expose real applicant information in screenshots.
+- Keep `UPLOAD_FOLDER` outside publicly served directories such as `static`.
+- Give the upload directory restricted filesystem permissions and include it in backups.
+- Use persistent storage for uploaded files in production; instance-local or ephemeral filesystems can lose documents after restarts or redeployments.
 - Use secure production configuration when deploying publicly.
 - Disable publicly known demonstration accounts before using the system with real applicants.
 - Review `SECURITY_UPDATE.md` before production deployment.
@@ -873,6 +890,7 @@ DAYEW ISKO uses SQLite to store scholarship application information and system r
 |---|---|
 | `users` | Stores user accounts and assigned roles |
 | `applications` | Stores scholarship application information |
+| `application_documents` | Stores private file metadata, document verification status, reviewer, and remarks |
 | `scholarship_settings` | Stores configurable scholarship eligibility criteria |
 | `committee_reviews` | Stores committee evaluations and recommendations |
 | `final_decisions` | Stores final coordinator decisions |
@@ -1191,7 +1209,7 @@ APP_ENV=production
 
 Set `SECRET_KEY` privately using a strong random value.
 
-Configure `ADMIN_EMAIL`, `ADMIN_NAME` and `ADMIN_PASSWORD` only when needed.
+Set `UPLOAD_FOLDER` to a private directory on persistent storage when deploying with real applicant documents. The local default is `instance/private_uploads`. Do not point this setting to `static` or another publicly served folder. Configure `ADMIN_EMAIL`, `ADMIN_NAME` and `ADMIN_PASSWORD` only when needed.
 
 Use `AUTO_SEED=true` only for an authorized demonstration deployment.
 
@@ -1205,9 +1223,7 @@ Free hosting environments may have restrictions involving:
 - External network requests.
 - Available computing resources.
 
-If the hosting service does not provide persistent storage, SQLite records may be lost when the application restarts or redeploys.
-
-A real scholarship deployment requires an appropriate persistent database, secure account management, backups and additional operational security verification.
+If the hosting service does not provide persistent storage, SQLite records and uploaded supporting documents may be lost when the application restarts or redeploys. Set `UPLOAD_FOLDER` to a persistent mounted directory or connect a private object-storage service before accepting real applicant files. A real scholarship deployment requires an appropriate persistent database, secure file storage, backups and additional operational security verification.
 
 Confirm the hosting provider's current service limits before deployment.
 

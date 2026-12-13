@@ -37,10 +37,11 @@ DAYEW ISKO is designed to improve scholarship application management through aut
 ### Main Features
 
 - Applicant registration and authentication
-- Scholarship application submission
+- Scholarship application submission with five required supporting documents
 - Automated eligibility screening
 - Academic and financial weighted scoring
 - Scholarship applicant ranking
+- Private PDF/image document uploads, verification, and correction requests
 - Committee application review and recommendations
 - Coordinator approval and rejection
 - Application progress tracking

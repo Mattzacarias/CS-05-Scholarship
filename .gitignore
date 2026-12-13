@@ -2,3 +2,6 @@
 __pycache__/
 *.pyc
 .env
+# Private scholarship supporting documents and runtime instance data
+instance/
+private_uploads/
